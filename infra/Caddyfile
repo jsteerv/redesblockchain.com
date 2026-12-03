@@ -1,0 +1,53 @@
+# Fragmento de sitio para el Caddy QUE YA EXISTE en el servidor.
+#
+# Este archivo NO se copia encima del Caddyfile del host: es el bloque que hay
+# que AÑADIR ahi, y lo aplica el propietario (o el agente, con autorizacion).
+# El Caddy del host sirve otros dominios y su configuracion no se toca.
+#
+# Topologia: Internet -> Cloudflare (DNS + proxy + CDN) -> Caddy del host (TLS) -> app:127.0.0.1:8080
+#
+# Cloudflare (panel DNS):
+#   - registro A  www  -> IP del VPS      (proxy: ON, nube naranja)
+#   - registro CNAME @ -> www              (proxy: ON)
+#   - SSL/TLS -> Full (strict)            (Caddy emite el certificado del origen)
+#
+# Si Let's Encrypt no puede emitir el certificado porque Cloudflare proxya el dominio,
+# usar un certificado de origen de Cloudflare:
+#   1. Cloudflare > SSL/TLS > Origin Server > Create Certificate
+#   2. Guardar el .crt y la .key y montar el directorio en /etc/caddy/origin
+#   3. Anadir el bloque "tls" de abajo y quitar "tls internal" del bloque principal.
+
+www.redesblockchain.com {
+	encode zstd gzip
+
+	# Cabeceras de seguridad basicas (ajustar CSP cuando exista la SPA en /admin)
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	# API del panel y endpoints de administracion
+	handle /api/* {
+		reverse_proxy 127.0.0.1:8080
+	}
+
+	# Paneles de estado (restringidos a la red interna por IP allow)
+	handle /actuator/* {
+		@allowed remote_ip 127.0.0.1 172.16.0.0/12 10.0.0.0/8
+		respond @allowed "Forbidden" 403
+		respond "Not Found" 404
+	}
+
+	# SPA del panel de administracion
+	handle /admin/* {
+		reverse_proxy 127.0.0.1:8080
+	}
+
+	# Sitio publico (Thymeleaf) y estaticos
+	handle {
+		reverse_proxy 127.0.0.1:8080
+	}
+}

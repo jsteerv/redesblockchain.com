@@ -1,0 +1,76 @@
+spring:
+  application:
+    name: redesblockchain
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_APP_USER}
+    password: ${DB_APP_PASSWORD}
+    hikari:
+      maximum-pool-size: 10
+      connection-timeout: 20000
+      pool-name: rbc-pool
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+        format_sql: false
+  flyway:
+    enabled: true
+    user: ${DB_MIGRATION_USER}
+    password: ${DB_MIGRATION_PASSWORD}
+    baseline-on-migrate: true
+  thymeleaf:
+    cache: true
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 10MB
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:rbc}
+    password: ${RABBITMQ_PASSWORD:}
+  web:
+    locale: es
+    locale-resolver: fixed
+
+server:
+  port: ${SERVER_PORT:8080}
+  forward-headers-strategy: framework
+  error:
+    include-message: never
+    include-stacktrace: never
+
+app:
+  base-url: ${APP_BASE_URL:http://localhost:8080}
+  media-dir: ${MEDIA_DIR:/var/lib/rbc/media}
+  admin:
+    email: ${ADMIN_EMAIL:admin@redesblockchain.com}
+    password: ${ADMIN_PASSWORD:}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+springdoc:
+  swagger-ui:
+    path: /api-docs
+  api-docs:
+    path: /api/v1/openapi
+
+logging:
+  level:
+    root: INFO
+    com.redesblockchain: INFO
+  pattern:
+    console: '{"timestamp":"%d{yyyy-MM-dd HH:mm:ss.SSS}","level":"%p","logger":"%logger{36}","message":"%replace(%m){"\\n",""}"}'

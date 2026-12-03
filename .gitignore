@@ -1,0 +1,30 @@
+# Secretos
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+
+# Java / Maven
+target/
+*.class
+.mvn/
+!.mvn/wrapper/maven-wrapper.jar
+
+# Node
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+
+# IDE
+.idea/
+.vscode/
+*.iml
+.DS_Store
+
+# Logs y temporales
+*.log
+logs/
+tmp/

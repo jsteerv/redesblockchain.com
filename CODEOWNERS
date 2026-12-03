@@ -1,0 +1,8 @@
+# Personas o equipos que revisan las Pull Requests de cada area.
+# El propietario del proyecto revisa el 100% de los PRs (proyecto personal).
+*                       @jsteerv
+
+# Areas sensibles: requieren revision explicita del propietario.
+/backend/src/main/resources/db/migration/  @jsteerv
+/infra/                                   @jsteerv
+/.github/                                 @jsteerv

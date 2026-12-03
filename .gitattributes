@@ -1,0 +1,17 @@
+# Normalizacion de fin de linea: LF en el repositorio y en el working tree.
+# El proyecto se despliega en Linux (VPS), asi que nada debe llevar CRLF.
+* text=auto eol=lf
+
+# Excepciones: los scripts de Windows siguen con CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Archivos que no son texto: no tocar.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.jar binary

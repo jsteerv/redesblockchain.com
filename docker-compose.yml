@@ -1,0 +1,63 @@
+name: redesblockchain
+
+# Solo se levanta la aplicacion. El proxy (Caddy) y la base de datos (PostgreSQL)
+# son los que ya existen en el servidor: no se duplican aqui.
+# Ver docs/CONTEXTO_TECNICO.md y infra/Caddyfile.
+
+services:
+  # ---- Aplicacion (Spring Boot + SPA compilada dentro) ----
+  app:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: rbc-app
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-prod}
+      SERVER_PORT: 8080
+      APP_BASE_URL: ${APP_BASE_URL:-https://www.redesblockchain.com}
+      DB_URL: ${DB_URL}
+      DB_APP_USER: ${DB_APP_USER}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD}
+      DB_MIGRATION_USER: ${DB_MIGRATION_USER}
+      DB_MIGRATION_PASSWORD: ${DB_MIGRATION_PASSWORD}
+      MEDIA_DIR: /var/lib/rbc/media
+    volumes:
+      - media:/var/lib/rbc/media
+    # La app no se publica en un puerto del host: el Caddy del host la enruta.
+    expose:
+      - "8080"
+    networks: [rbc]
+    deploy:
+      resources:
+        limits:
+          memory: 768M
+
+  # ---- PostgreSQL: solo para desarrollo local (perfil). En el servidor se usa el del host ----
+  db:
+    image: postgres:16-alpine
+    container_name: rbc-db
+    profiles: ["local"]
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: redesblockchain
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${LOCAL_DB_PASSWORD:-postgres}
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    networks: [rbc]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  media:
+  db_data:
+
+networks:
+  rbc:
+    driver: bridge
