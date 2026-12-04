@@ -80,11 +80,24 @@ docker compose logs -f app
 
 ## Documentación
 
+- `CLAUDE.md` — reglas permanentes y punteros; **Claude Code lo carga solo en cada sesión**
 - `docs/PRD.md` — producto, alcance del MVP y cobertura de requisitos
-- `docs/CONTEXTO_TECNICO.md` — la KB del servidor manda, qué se sabe del VPS, preflight y restricciones
-- `docs/ESTANDARES.md` — reglas de ingeniería (vinculantes)
-- `docs/PROMPT_INICIAL.md` — primer mensaje para el agente
+- `docs/CONTEXTO_TECNICO.md` — la KB del servidor, qué se sabe del VPS, preflight y restricciones
+- `docs/ESTANDARES.md` — reglas de ingeniería (vinculantes) y protocolo de sesiones
+- `docs/SESIONES.md` — plan de sesiones S0–S5: objetivo, alcance y criterio de salida de cada una
+- `docs/PROMPTS_SESIONES.md` — prompt a pegar al abrir cada sesión
+- `docs/ESTADO.md` — **dónde estamos ahora** (única fuente de verdad)
+- `docs/BITACORA.md` — historial de sesiones
+- `docs/PROMPT_INICIAL.md` — primer mensaje de la sesión S0
 - `docs/adr/` — decisiones de arquitectura
 - `docs/COBERTURA_REQUISITOS.md` — tabla requisito → evidencia en el código
 
-> **Este repositorio se despliega en un VPS que ya está en producción y tiene sus propias reglas.** Antes de proponer nada, el agente debe localizar y leer la **KB del servidor** (ver `docs/PROMPT_INICIAL.md` §2): si el host ya resuelve algo de otra manera, el proyecto se adapta a la KB, no al revés.
+## Cómo se construye (varias sesiones)
+
+El sistema se construye en **seis sesiones** (S0–S5). El contexto no viaja en la conversación: vive en los archivos del repositorio.
+
+1. Abrir Claude Code en la carpeta del proyecto (el `CLAUDE.md` se carga solo).
+2. Pegar el prompt de la sesión que toque (`docs/PROMPTS_SESIONES.md`; S0 usa `docs/PROMPT_INICIAL.md`).
+3. El agente lee `docs/ESTADO.md`, ejecuta la sesión y al cerrarla actualiza `ESTADO.md` y `BITACORA.md`, hace commit y push, y muestra el prompt de la siguiente.
+
+> **Este repositorio se despliega en un VPS que ya está en producción y tiene sus propias reglas.** Antes de proponer nada, el agente debe localizar y leer la **KB del servidor** en `/home/phantom/Sync/KB` (ver `docs/CONTEXTO_TECNICO.md` §0): es de **solo lectura**, no se instala nada nuevo y no se modifica lo que ya funciona.

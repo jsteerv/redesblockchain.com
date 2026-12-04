@@ -3,6 +3,7 @@ package com.redesblockchain.modules.content.application;
 import com.redesblockchain.modules.content.domain.Article;
 import com.redesblockchain.modules.content.domain.ArticleStatus;
 import com.redesblockchain.modules.content.infrastructure.ArticleRepository;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,6 +16,9 @@ import java.util.List;
 @Service
 public class ArticleService {
 
+    /** Tope de elementos por pagina: evita que una peticion pida la tabla entera. */
+    private static final int TAMANO_MAXIMO_PAGINA = 100;
+
     private final ArticleRepository repository;
     private final Clock clock;
 
@@ -25,7 +29,10 @@ public class ArticleService {
 
     @Transactional(readOnly = true)
     public List<Article> listPublished(int page, int size) {
-        return repository.findByStatusOrderByPublishedAtDesc(ArticleStatus.PUBLICADO, page, size);
+        int pagina = Math.max(page, 0);
+        int tamano = Math.min(Math.max(size, 1), TAMANO_MAXIMO_PAGINA);
+        return repository.findByStatusOrderByPublishedAtDesc(
+                ArticleStatus.PUBLICADO, PageRequest.of(pagina, tamano));
     }
 
     @Transactional(readOnly = true)

@@ -4,6 +4,17 @@
 
 Se implementa el **20 % del esfuerzo que produce el 80 % del resultado**. Antes de escribir una funcionalidad, el agente se pregunta: ¿esto aporta al objetivo (sitio funcionando + evidencia técnica)? Si no aporta, lo propone como fuera de alcance en lugar de construirlo. **Nada de sobreingeniería**: si una abstracción no tiene un segundo uso esperado, no se crea.
 
+## 0.1 Protocolo de sesiones (vinculante)
+
+La construcción se reparte en varias sesiones (S0–S5, ver `docs/SESIONES.md`). El contexto **no viaja en la conversación: viaja en los archivos**.
+
+- **Al iniciar una sesión:** leer `docs/ESTADO.md` y la sección de la sesión en `docs/SESIONES.md`; confirmar al propietario qué se retoma. Si hay un bloqueo pendiente de su decisión, preguntar antes de escribir código.
+- **Durante la sesión:** actualizar `docs/ESTADO.md` en cada punto de control («EN CURSO: …») cuando algo no se termina en el acto.
+- **Al cerrar la sesión:** actualizar `docs/ESTADO.md` (hecho, en curso, pendiente, bloqueos, decisiones, **primera acción de la próxima sesión**), añadir entrada a `docs/BITACORA.md`, escribir ADR si se decidió algo relevante, commit y push, y mostrar el prompt de la próxima sesión.
+- **Nada importante vive solo en el chat.** Si una decisión, un bloqueo o un hallazgo no está en un archivo del repositorio, la sesión siguiente no lo sabe y se pierde.
+- **Una sesión, un objetivo.** No se mezclan hitos; lo que se desvíe se anota en `ESTADO.md` como pendiente de la sesión que corresponda.
+- **`docs/PREFLIGHT.md` se escribe una vez** (S0) y se reutiliza: no se re-descubre el servidor en cada sesión.
+
 ## 1. Regla general
 
 Código, comentarios, documentación e interfaz **en español**. Nombres que digan la intención; funciones cortas; comentarios que expliquen el **porqué**, nunca que repitan el código.

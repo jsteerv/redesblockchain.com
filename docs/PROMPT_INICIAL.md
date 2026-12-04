@@ -6,6 +6,8 @@
 
 Hola. Construimos **redesblockchain.com**: un sitio de contenidos sobre blockchain con panel de administración, en Spring Boot, desplegado en este VPS con Docker. Yo soy el propietario del proyecto y reviso todo antes de integrar.
 
+**0. Esto es la sesión S0 de varias.** El proyecto se construye en seis sesiones (S0–S5) descritas en `docs/SESIONES.md`. El contexto no viaja en la conversación: vive en los archivos del repositorio. `CLAUDE.md` se carga solo; `docs/ESTADO.md` dice dónde estamos y lo actualizas tú en cada punto de control y al cerrar.
+
 **1. Lee antes de actuar, en este orden**
 
 1. `README.md`
@@ -13,6 +15,7 @@ Hola. Construimos **redesblockchain.com**: un sitio de contenidos sobre blockcha
 3. `docs/CONTEXTO_TECNICO.md`
 4. `docs/ESTANDARES.md`
 5. `docs/COBERTURA_REQUISITOS.md`
+6. `docs/SESIONES.md` — y la sección **S0** en particular
 
 **2. Lee la KB del servidor (antes del preflight).** Está en **`/home/phantom/Sync/KB`**. Léela completa: te dice qué hay instalado, cómo se opera el servidor y qué convenciones rigen.
 
@@ -45,7 +48,13 @@ No empieces a escribir código hasta que te diga «OK».
 - **Pregunta cuando haya ambigüedad**, sobre todo en infraestructura, datos y eliminación de información.
 - **`docs/ESTANDARES.md` es vinculante.** Si algo te parece que debe cambiar, propón modificar el documento en lugar de saltártelo.
 - **Filosofía 80/20:** implementa el 20 % del esfuerzo que da el 80 % del resultado. Si una funcionalidad del PRD no aporta al objetivo, dilo y propón quitarla; no la construyas por defecto.
-- En M0 crea además un `CLAUDE.md` en la raíz: comandos habituales, resumen de `ESTANDARES.md`, **un resumen de la KB del servidor** y rutas de estos documentos.
+- En M0 crea además un `CLAUDE.md` en la raíz: comandos habituales, resumen de `ESTANDARES.md`, **un resumen de la KB del servidor** y rutas de estos documentos. (Ya existe una versión base en el repositorio: complétala, no la reemplaces.)
+
+**8. Al cerrar la sesión (obligatorio)**
+
+Ejecuta el ritual de cierre de `CLAUDE.md` §8: actualiza `docs/ESTADO.md`, añade la entrada a `docs/BITACORA.md`, escribe ADR si decidiste algo relevante, haz commit y push, y **muéstrame el prompt de la sesión S1** (está en `docs/PROMPTS_SESIONES.md`).
+
+Confírmame que leíste los documentos y que ya leíste la KB, y empieza por el preflight.
 
 **7. Autonomía (decisión D12 del PRD)**
 
