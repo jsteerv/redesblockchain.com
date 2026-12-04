@@ -45,13 +45,14 @@ _Ninguno._
 
 ## Primera acción de la próxima sesión
 
-Arrancar **S0** en el VPS: clonar el repo, pegar `docs/PROMPT_INICIAL.md` en Claude Code, y que el agente lea la KB y haga el preflight antes de proponer el plan del Hito 0.
+Arrancar **S0** en el VPS: el repositorio ya está clonado en `~/Webs/redesblockchain.com` (host `timberwolf`, usuario `phantom`). Pegar `docs/PROMPT_INICIAL.md` en Claude Code y que el agente lea la KB y haga el preflight antes de proponer el plan del Hito 0.
 
 ## Entorno conocido
 
 | Dato | Valor |
 |---|---|
-| VPS | Entorno de producción con servicios existentes. Usuario `phantom` |
+| VPS | Host `timberwolf`, usuario `phantom`. Entorno de producción con servicios existentes |
+| Carpeta del proyecto | `~/Webs/redesblockchain.com` (clon verificado el 2026-12-04) |
 | KB | `/home/phantom/Sync/KB` — **solo lectura** |
 | PostgreSQL | Instalado en el host (versión por detectar en S0) |
 | Caddy | Instalado en el host; sirve otros dominios (por detectar en S0) |
