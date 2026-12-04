@@ -58,3 +58,25 @@
 
 - Una regla de arquitectura que no puede evaluarse **no es una regla**: es un test que falla por una razón que no es un defecto del código. Hay que distinguir «la regla se viola» de «la regla no tiene sujeto».
 - `expose` y `ports` no son intercambiables: `expose` no abre nada en el host. Cuando el proxy vive **fuera** del compose, hace falta `ports` en loopback.
+
+---
+
+## 2026-12-04 · Cuarto intento de CI — verde
+
+**Qué se hizo**
+
+- **CI en verde en `main`:** backend (compila + 6 tests, incluidas las 3 reglas de ArchUnit), frontend (build) e **imagen Docker publicada en GHCR** (primera vez que corría este job).
+- El repositorio queda sincronizado y con el árbol limpio.
+
+**Mejoras aplicadas al cerrar esta ronda**
+
+- El job de la imagen ahora etiqueta también con el **SHA del commit**, además de `latest`. Sin eso, el punto «rollback probado» del checklist de despliegue no era implementable: no había forma de volver a una versión exacta.
+- Se añadió `docker-compose.vps.yml`: override para desplegar en el VPS con la imagen ya construida (`pull` + `up -d --no-build`), sin compilar Maven ni npm en un servidor de producción. Encaja con la regla de optimizar recursos y con que el proyecto es efímero.
+
+**Nota**
+
+- La imagen de GHCR aparece en el perfil público del propietario. No contiene secretos: `.dockerignore` excluye `.env` y el Dockerfile solo copia `backend/` y `frontend/`.
+
+**Aprendizaje**
+
+- Un CI verde no significa que el entregable esté completo: el rollback y el modo de despliegue en el servidor son requisitos que el pipeline no verifica. Hay que revisar el checklist de operación contra lo que realmente existe.

@@ -7,7 +7,7 @@
 - **Sesión actual:** ninguna en curso (pendiente de arrancar S0 en el VPS)
 - **Hito:** M0 sin empezar
 - **Repositorio:** <https://github.com/jsteerv/redesblockchain.com> (público)
-- **Rama:** `main`
+- **Rama:** `main` — CI en verde (backend, frontend e imagen)
 
 ## Hecho
 
@@ -16,8 +16,8 @@
 - [x] Plan de sesiones y persistencia de contexto: `CLAUDE.md`, `docs/SESIONES.md`, `docs/PROMPTS_SESIONES.md`, `docs/ESTADO.md`, `docs/BITACORA.md`.
 - [x] `.gitattributes` con `* text=auto eol=lf` (LF en el repo; el despliegue es Linux).
 - [x] `.dockerignore` (contexto de build mínimo; sin `.git`, `node_modules` ni `target`).
-- [x] Job de **frontend** del CI en verde.
-- [x] El backend **compila** y `ArticleTest` pasa (3 tests). Los fallos anteriores eran del scaffold, ya corregidos: ver `docs/BITACORA.md`.
+- [x] **CI en verde en `main`:** backend (compila + 6 tests, incluidas las reglas de ArchUnit), frontend (build) e **imagen Docker publicada en GHCR**.
+- [x] `docker-compose.vps.yml`: override para desplegar en el VPS con la imagen ya construida, sin compilar en el servidor.
 
 ## En curso
 
@@ -26,10 +26,9 @@ _Nada._
 ## Pendiente
 
 - [ ] **S0** — Preflight del VPS + lectura de la KB + plan del Hito 0 (ver `docs/SESIONES.md`).
-- [ ] Confirmar en el runner que `mvn -B verify` queda en verde (tres rondas de CI fallaron por errores del scaffold; la tercera era una regla de ArchUnit sin clases que evaluar).
-- [ ] Confirmar que el job **Imagen Docker** pasa: corre por primera vez cuando el backend quede verde.
 - [ ] Completar la sección 9 de `CLAUDE.md` con el resumen de la KB del servidor.
 - [ ] Crear `docs/PREFLIGHT.md` en S0.
+- [ ] Decidir en S0 si el despliegue usa la imagen de GHCR (`docker-compose.vps.yml`, sin compilar en el VPS) o compila en el servidor. **Recomendado: la imagen**, por recursos.
 - [ ] Configurar el DNS de Cloudflare (`www` → IP del VPS, proxy activo, SSL/TLS Full strict). **Lo hace el propietario.**
 
 ## Bloqueos pendientes de decisión del propietario
