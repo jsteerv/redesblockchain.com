@@ -22,7 +22,7 @@ en la KB.
 - **Caddy:** el del host. `infra/Caddyfile` es un *fragmento* de sitio para
   añadir a su configuración; el archivo existente no se sobrescribe y la recarga
   del servicio la autoriza el propietario. La aplicación se enruta a
-  `127.0.0.1:8080` y no publica puertos.
+  `127.0.0.1:8080` (publicada solo en loopback, inaccesible desde fuera).
 - **PostgreSQL:** el del host. El proyecto crea su base (`redesblockchain`) y
   sus dos roles, pero no toca el servicio ni sus demás bases de datos.
 - **Sin broker de mensajería:** la asincronía del MVP se resuelve con el patrón

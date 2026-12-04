@@ -24,9 +24,10 @@ services:
       MEDIA_DIR: /var/lib/rbc/media
     volumes:
       - media:/var/lib/rbc/media
-    # La app no se publica en un puerto del host: el Caddy del host la enruta.
-    expose:
-      - "8080"
+    # La app se publica SOLO en loopback del host: el Caddy del host la enruta ahi.
+    # Con "expose" (solo red de contenedores) el Caddy del host no llegaria y daria 502.
+    ports:
+      - "127.0.0.1:8080:8080"
     networks: [rbc]
     deploy:
       resources:

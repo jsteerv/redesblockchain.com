@@ -1,0 +1,36 @@
+# Contexto de build minimo: solo lo que el Dockerfile copia.
+# Sin esto, el contexto incluiria .git, node_modules y target (build lento y
+# riesgo de arrastrar archivos locales dentro de la imagen).
+
+.git
+.gitignore
+.github
+
+# Secretos: nunca deben entrar en una imagen
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+
+# Dependencias y artefactos locales
+node_modules
+**/node_modules
+dist
+**/dist
+target
+**/target
+.mvn
+
+# Documentacion y utilidades que no van dentro de la imagen
+docs
+tools
+*.md
+
+# Editores y temporales
+.idea
+.vscode
+*.iml
+.DS_Store
+*.log

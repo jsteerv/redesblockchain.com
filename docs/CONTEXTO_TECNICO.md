@@ -68,7 +68,8 @@ curl -sI https://www.redesblockchain.com | head -20
 ## 3. Restricciones de diseño
 
 - **Un solo contenedor de aplicación** (`app`): Spring Boot + la SPA compilada. Nada más se levanta en el host.
-- **Caddy:** el del host. `app` no se publica en un puerto del host: se enruta desde Caddy al puerto de la aplicación (por ejemplo `127.0.0.1:8080`). El `Caddyfile` del proyecto (`infra/Caddyfile`) es un **fragmento para añadir**, no un archivo que se copie encima del existente.
+- **Caddy:** el del host. La app se publica **solo en loopback** (`127.0.0.1:8080`), de modo que el Caddy del host la enruta ahí y no es accesible desde fuera. El `Caddyfile` del proyecto (`infra/Caddyfile`) es un **fragmento para añadir**, no un archivo que se copie encima del existente.
+  - *Detalle que importa:* en el compose, el puerto debe publicarse con `ports: - "127.0.0.1:8080:8080"`. Con `expose` (solo red de contenedores) el Caddy del host no llegaría a la aplicación y el sitio devolvería 502.
 - **Mensajería:** patrón outbox transaccional sobre PostgreSQL (la tabla `outbox_event` ya está en el esquema). **No se levanta un broker nuevo.** Si el preflight/KB detecta un broker ya instalado, se documenta y se usa.
 - **Memoria:** límite de 768 MB en `app`; la JVM usa `-XX:MaxRAMPercentage=75`.
 - **Base de datos:** base `redesblockchain` y roles `rbc_app` (solo DML; sin permisos de escritura sobre `audit_log` y `article_revision`) y `rbc_migrator` (DDL para Flyway). La aplicación nunca usa el superusuario. Crear base y roles es **añadir**, no modificar el servicio existente: se hace con el owner's OK.

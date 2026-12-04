@@ -13,8 +13,11 @@
 
 - [x] Esqueleto del repositorio publicado (backend Spring Boot, frontend React+TS, tools Python, `infra/Caddyfile`, `docker-compose.yml`, CI, ADRs, docs).
 - [x] Documentos de producto en `docs/`: PRD, ESTANDARES, CONTEXTO_TECNICO, COBERTURA_REQUISITOS, PROMPT_INICIAL.
+- [x] Plan de sesiones y persistencia de contexto: `CLAUDE.md`, `docs/SESIONES.md`, `docs/PROMPTS_SESIONES.md`, `docs/ESTADO.md`, `docs/BITACORA.md`.
 - [x] `.gitattributes` con `* text=auto eol=lf` (LF en el repo; el despliegue es Linux).
-- [x] Job de frontend del CI en verde.
+- [x] `.dockerignore` (contexto de build mínimo; sin `.git`, `node_modules` ni `target`).
+- [x] Job de **frontend** del CI en verde.
+- [x] El backend **compila** y `ArticleTest` pasa (3 tests). Los fallos anteriores eran del scaffold, ya corregidos: ver `docs/BITACORA.md`.
 
 ## En curso
 
@@ -23,7 +26,8 @@ _Nada._
 ## Pendiente
 
 - [ ] **S0** — Preflight del VPS + lectura de la KB + plan del Hito 0 (ver `docs/SESIONES.md`).
-- [ ] Verificar que `mvn -B verify` pasa en el runner (el CI del esqueleto falló dos veces por errores del scaffold, ya corregidos: ver `docs/BITACORA.md`).
+- [ ] Confirmar en el runner que `mvn -B verify` queda en verde (tres rondas de CI fallaron por errores del scaffold; la tercera era una regla de ArchUnit sin clases que evaluar).
+- [ ] Confirmar que el job **Imagen Docker** pasa: corre por primera vez cuando el backend quede verde.
 - [ ] Completar la sección 9 de `CLAUDE.md` con el resumen de la KB del servidor.
 - [ ] Crear `docs/PREFLIGHT.md` en S0.
 - [ ] Configurar el DNS de Cloudflare (`www` → IP del VPS, proxy activo, SSL/TLS Full strict). **Lo hace el propietario.**

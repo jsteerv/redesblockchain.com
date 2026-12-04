@@ -123,7 +123,7 @@ flowchart LR
 ```
 redesblockchain.com/
 ├── backend/                     # Spring Boot (Maven)
-│   ├── pom.xml · Dockerfile · mvnw
+│   ├── pom.xml · Dockerfile
 │   └── src/main/java/com/redesblockchain/
 │       ├── Application.java
 │       ├── config/              # security, web, jackson

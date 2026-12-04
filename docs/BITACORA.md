@@ -37,3 +37,24 @@
 **Aprendizaje**
 
 - Cuando no se puede compilar localmente, hay que revisar las firmas a mano antes de publicar: una llamada mal tipada cuesta una vuelta entera de CI.
+
+---
+
+## 2026-12-04 · Tercer intento de CI (previa a S0)
+
+**Qué se hizo**
+
+- El backend **compila** y `ArticleTest` pasa (3 tests). El fallo se había movido a `ArchitectureTest`.
+- Causa: la regla `laApiSoloUsaCasosDeUso` no tenía ninguna clase que evaluar, porque la capa `api` (controladores) **no existe hasta S2**. ArchUnit falla por defecto cuando una regla no encuentra sujeto. Corregido con `.allowEmptyShould(true)`: la regla se activa sola cuando aparezca el primer controlador, sin dejar de exigir.
+- Se añadió `.dockerignore` (contexto de build mínimo).
+- Se quitó `mvn -B dependency:go-offline` del Dockerfile: goal propenso a fallar y sin beneficio en CI.
+
+**Bugs encontrados de paso (no los había detectado el CI)**
+
+- **Puerto de la app:** el compose usaba `expose: 8080` (solo red de contenedores), pero el Caddy **del host** apunta a `127.0.0.1:8080`. Con `expose` el sitio habría devuelto **502** en el despliegue (S4). Corregido a `ports: - "127.0.0.1:8080:8080"`.
+- **`./mvnw` inexistente:** cuatro documentos invocaban un wrapper de Maven que nunca se creó. Corregidos a `mvn`, y el README ahora deja claro que en el VPS el camino es Docker (no se instala nada).
+
+**Aprendizaje**
+
+- Una regla de arquitectura que no puede evaluarse **no es una regla**: es un test que falla por una razón que no es un defecto del código. Hay que distinguir «la regla se viola» de «la regla no tiene sujeto».
+- `expose` y `ports` no son intercambiables: `expose` no abre nada en el host. Cuando el proxy vive **fuera** del compose, hace falta `ports` en loopback.

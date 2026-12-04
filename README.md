@@ -10,22 +10,12 @@ Sitio de contenidos sobre blockchain con panel de administración propio.
 
 ---
 
-## Puesta en marcha rápida (desarrollo local)
+## Puesta en marcha (contenedores) — camino recomendado
+
+Es el único camino que no exige instalar nada en el servidor:
 
 ```bash
 cp .env.example .env         # completar passwords
-docker compose --profile local up -d db
-cd backend && ./mvnw spring-boot:run
-cd frontend && npm install && npm run dev   # http://localhost:5173/admin
-```
-
-Sin Docker, el backend necesita PostgreSQL local; la SPA puede hablar con el backend por el proxy de Vite (`/api` → `localhost:8080`).
-
-## Puesta en marcha completa (contenedores)
-
-```bash
-cp .env.example .env
-# Con la base de datos del servidor, basta con:
 docker compose up -d --build
 # Para usar el PostgreSQL incluido en lugar del del servidor:
 #   docker compose --profile local up -d
@@ -33,10 +23,23 @@ docker compose up -d --build
 
 | Servicio | Puerto | Nota |
 |---|---|---|
-| `app` | 8080 (interno) | Spring Boot + SPA compilada. **No se publica en el host**: el Caddy del host la enruta |
+| `app` | `127.0.0.1:8080` | Spring Boot + SPA compilada. Publicada **solo en loopback**: el Caddy del host la enruta ahí y no es accesible desde fuera |
 | `db` | 5432 | Solo con `--profile local`; en el servidor se usa el PostgreSQL existente |
 
 **Caddy no se levanta aquí:** se reutiliza el del servidor. `infra/Caddyfile` contiene el *fragmento* de sitio que se añade a su configuración (lo aplica el propietario), nunca un archivo que se copie encima.
+
+## Desarrollo local con herramientas instaladas (opcional)
+
+Requiere **Maven y Node** en la máquina. En el VPS no se instalan: allí se usa Docker.
+
+```bash
+cp .env.example .env
+docker compose --profile local up -d db
+cd backend && mvn spring-boot:run
+cd frontend && npm install && npm run dev   # http://localhost:5173/admin
+```
+
+La SPA habla con el backend por el proxy de Vite (`/api` → `localhost:8080`).
 
 ## Estructura
 
@@ -51,9 +54,9 @@ infra/      Caddyfile y notas de despliegue
 ## Comandos habituales
 
 ```bash
-# Backend
-cd backend && ./mvnw verify              # compila y ejecuta todos los tests
-cd backend && ./mvnw spring-boot:run     # arranca en local
+# Backend (requiere Maven instalado)
+cd backend && mvn -B verify              # compila, tests, ArchUnit, cobertura
+cd backend && mvn spring-boot:run        # arranca en local
 
 # Frontend
 cd frontend && npm install

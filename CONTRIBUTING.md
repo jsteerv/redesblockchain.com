@@ -11,7 +11,7 @@
 ## Antes de abrir el PR
 
 ```bash
-cd backend  && ./mvnw verify        # compila, tests, ArchUnit, cobertura
+cd backend  && mvn -B verify           # compila, tests, ArchUnit, cobertura
 cd frontend && npm run build        # typecheck + build de la SPA
 docker compose up -d --build        # el conjunto levanta
 ```

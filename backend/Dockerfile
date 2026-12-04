@@ -14,7 +14,6 @@ RUN npm run build
 FROM maven:3.9-eclipse-temurin-21 AS backend
 WORKDIR /app
 COPY backend/pom.xml ./
-RUN mvn -B dependency:go-offline
 COPY backend/src ./src
 # La SPA compilada se copia a los recursos estaticos y se sirve desde /admin
 COPY --from=frontend /app/dist ./src/main/resources/static/admin
