@@ -4,7 +4,8 @@
 # ---------- Etapa 1: frontend (React + TypeScript) ----------
 FROM node:22-alpine AS frontend
 WORKDIR /app
-COPY frontend/package.json frontend/package-lock.json* ./
+# El glob cubre package.json y, cuando exista, package-lock.json.
+COPY frontend/package*.json ./
 RUN npm install
 COPY frontend/ ./
 RUN npm run build
