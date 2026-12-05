@@ -27,6 +27,9 @@ public class SecurityConfig {
                 .requestMatchers("/", "/articulos/**", "/glosario/**", "/paginas/**",
                                  "/buscar", "/sitemap.xml", "/robots.txt", "/api/v1/public/**",
                                  "/api/v1/auth/csrf",
+                                 // El health check del contenedor y las sondas lo necesitan sin sesion.
+                                 // Caddy bloquea /actuator/* desde fuera.
+                                 "/actuator/health", "/actuator/health/**",
                                  "/css/**", "/js/**", "/img/**", "/admin/assets/**").permitAll()
                 .requestMatchers("/admin/**").hasAnyRole("ADMIN", "EDITOR")
                 .anyRequest().authenticated())
