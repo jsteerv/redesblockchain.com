@@ -26,6 +26,7 @@ Sitio de contenidos sobre blockchain con panel de administración. Monolito modu
 | `docs/ESTADO.md` | **Dónde estamos ahora mismo** (única fuente de verdad) |
 | `docs/BITACORA.md` | Historial técnico de sesiones (solo se añade) |
 | `docs/PREFLIGHT.md` | Hechos del servidor (se escribe una vez, en S0) |
+| `docs/PREFLIGHT.local.md` | Versión detallada del preflight. **Local, ignorado por git** |
 | `docs/adr/` | Decisiones de arquitectura |
 
 ## 3. Reglas duras del servidor (no negociables)
@@ -36,12 +37,51 @@ Sitio de contenidos sobre blockchain con panel de administración. Monolito modu
 4. **La KB del servidor (`/home/phantom/Sync/KB`) es de solo lectura.** Se consulta para saber qué hay instalado y reutilizable. **Nada de este proyecto se registra en la KB**, ni siquiera en modo autónomo.
 5. El proyecto es **efímero**: añade (contenedor, red, volumen, base de datos, entrada de sitio) y nunca resta ni altera.
 6. Nada se publica en `www` sin aprobación del propietario. Copia de seguridad antes de cada migración en producción.
+7. **El repositorio es público.** Los documentos se escriben para el lector externo: sin IPs, sin dominios ni servicios ajenos al proyecto, sin listados de firewall y sin credenciales. El detalle de infraestructura vive en `docs/PREFLIGHT.local.md`, ignorado por git.
 
-## 4. Autonomía
+## 4. Autonomía y aprobaciones
 
-- Hasta cerrar **M0** (sesión S0): pedir confirmación antes de cualquier acción.
-- Al cerrar M0, avisar al propietario de que ya puede pasar a modo autónomo (`claude --dangerously-skip-permissions`) y de qué queda fuera del perímetro seguro.
-- En modo autónomo la autonomía se confina a **lo que vive dentro de Docker**. Fuera de Docker (Caddy del host, systemd, firewall, DNS, cron, certificados, otras bases de datos, paquetes del sistema): confirmación explícita, comando por comando.
+### 4.1 Plan antes de actuar
+
+Cada bloque de trabajo (una tarea, un PR, un despliegue) se presenta antes de ejecutarlo: qué se va a hacer, los comandos exactos, qué no hacen y el resultado esperado. Se espera el OK del propietario.
+
+Con el plan aprobado, el agente ejecuta sin volver a preguntar lo que el plan incluye y está en el perímetro de §4.3. Si hace falta algo que no estaba en el plan, se avisa con el mismo formato y se espera la aprobación.
+
+### 4.2 Qué se ejecuta sin avisar (solo lectura)
+
+`git status`, `log`, `diff`, `branch`, `fetch`, `ls-remote`; `gh pr list`, `run list`, `run view`, `run watch`; `docker ps`, `logs`, `inspect`; `docker compose config`, `ps`; `curl` al endpoint de salud; `dig`; leer archivos del proyecto; `SELECT` a la base del proyecto.
+
+### 4.3 Perímetro: qué se ejecuta con el plan aprobado, sin volver a preguntar
+
+- Contenedores, imágenes, volúmenes y red del proyecto (`docker compose pull`, `up`, `down`, `restart`).
+- Archivos de la carpeta del proyecto.
+- `git commit`, `git push` de una rama del proyecto y apertura de PR.
+
+### 4.4 Qué necesita confirmación explícita, comando por comando
+
+Todo lo que quede fuera de §4.3: el `Caddyfile` del host y su recarga, systemd, firewall, cron, certificados, DNS de Cloudflare, bases de datos y roles (incluidos los del proyecto), paquetes del sistema, y las operaciones de git o GitHub que no sean commit, push de rama o apertura de PR (por ejemplo `remote set-url`, borrar ramas, `rebase`, `reset`).
+
+### 4.5 Lo que el agente nunca hace por su cuenta
+
+- **Integrar en `main`**: el merge de un PR es la firma del propietario.
+- **Escribir en la KB** (`/home/phantom/Sync/KB`).
+- **Tocar secretos**: no lee ni escribe `.env`, claves SSH ni tokens, ni ejecuta comandos que los manejen. Los passwords los genera el propietario con `tools/preparar_entorno.sh`.
+- **Cambiar credenciales** de `gh`, git o SSH.
+- **Operaciones destructivas**: `git push --force`, `git reset --hard`, `git clean -fd`, `docker system prune`, borrar volúmenes con datos.
+- **Instalar paquetes** en el host; `docker run` y `docker cp`.
+- **Publicar en `www`**.
+
+### 4.6 Si un permiso bloquea algo
+
+No se busca otra forma de conseguir lo mismo. Se dice qué se intentó y por qué, y se le pide al propietario que lo ejecute o que autorice de forma explícita.
+
+### 4.7 Comprobar antes de dar por hecho
+
+Si el propietario dice que hizo algo (un merge, un push, un cambio de DNS), se verifica con un comando de solo lectura y se informa del resultado.
+
+### 4.8 Modo autónomo
+
+A partir del cierre de M0, el propietario puede usar `claude --dangerously-skip-permissions`. En ese modo el clasificador de permisos deja de actuar; las reglas de esta sección siguen siendo obligatorias.
 
 ## 5. Cómo se trabaja
 
@@ -69,9 +109,18 @@ docker compose logs -f app
 docker compose --profile local up -d     # con PostgreSQL propio, solo desarrollo
 
 # Utilidades
-python3 tools/health_check.py --url http://localhost:8080/actuator/health
+python3 tools/health_check.py --url http://localhost:8090/actuator/health
 python3 tools/seed_content.py > seed.json
+
+# GitHub: la variable GITHUB_TOKEN es de otra cuenta; el push va por SSH (alias github-jsteerv)
+env -u GITHUB_TOKEN gh pr create --base main --head <rama> --title "…" --body-file <archivo>
 ```
+
+**Trampas del entorno**
+
+- La red `bridge` por defecto de Docker no admite los alias que añade Compose: en el VPS la app se engancha con `network_mode: bridge` (`docs/adr/0004-ajustes-de-despliegue-tras-el-preflight.md`).
+- Testcontainers necesita la versión 1.21.4 o superior con Docker 29 (API mínima 1.40).
+- El guardián de secretos del servidor bloquea comandos que tocan `.env` o `~/.ssh`: esos los ejecuta el propietario.
 
 ## 7. Ritual de inicio de sesión (obligatorio)
 
@@ -127,4 +176,4 @@ Antes de dar una sesión por terminada:
 
 **Lo que no se copia aquí**
 
-Las IPs, los dominios y servicios ajenos al proyecto y el listado de reglas del firewall. Están en la KB y en la versión detallada del preflight, que es solo local (rama `docs/s0-preflight-detallado`).
+Las IPs, los dominios y servicios ajenos al proyecto y el listado de reglas del firewall. Están en la KB y en la versión detallada del preflight, que es solo local (`docs/PREFLIGHT.local.md`, ignorado por git).

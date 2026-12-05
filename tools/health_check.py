@@ -2,7 +2,7 @@
 """Verifica que la aplicacion responde y que la base de datos esta accesible.
 
 Uso:
-    python3 tools/health_check.py --url http://localhost:8080/actuator/health
+    python3 tools/health_check.py --url http://localhost:8090/actuator/health
 """
 from __future__ import annotations
 
@@ -23,6 +23,10 @@ def check(url: str, timeout: float) -> int:
     except urllib.error.URLError as exc:
         print(f"[FALLO] {url} no respondio: {exc.reason}")
         return 1
+    except OSError as exc:
+        # La conexion se corto a mitad de la respuesta (tipico con la app arrancando).
+        print(f"[FALLO] {url} no respondio: {exc}")
+        return 1
 
     try:
         payload = json.loads(body)
@@ -41,7 +45,7 @@ def check(url: str, timeout: float) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Health check del sitio")
-    parser.add_argument("--url", default="http://localhost:8080/actuator/health")
+    parser.add_argument("--url", default="http://localhost:8090/actuator/health")
     parser.add_argument("--timeout", type=float, default=5.0)
     args = parser.parse_args()
 

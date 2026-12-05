@@ -4,7 +4,8 @@
 > Se escribe una vez (S0) y se reutiliza en las sesiones siguientes (`docs/ESTANDARES.md` §0.1).
 > **Sin secretos ni datos identificativos:** no se copiaron contraseñas, hashes ni tokens, y no se
 > publican las IPs del servidor, los dominios y servicios ajenos a este proyecto ni el listado
-> de reglas del firewall. La versión detallada es de uso interno del propietario.
+> de reglas del firewall. La versión detallada es de uso interno del propietario:
+> `docs/PREFLIGHT.local.md`, ignorado por git.
 
 ## Resumen
 
