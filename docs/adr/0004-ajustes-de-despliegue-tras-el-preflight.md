@@ -30,6 +30,11 @@ PostgreSQL del host sin tocar el firewall ni la configuración de PostgreSQL.
 El compose base conserva su red `rbc` para desarrollo local, donde `app` y `db`
 se resuelven por nombre.
 
+El enganche se hace con `network_mode: bridge` y no con `networks:`. Compose
+añade un alias con el nombre del servicio en las redes que declara, y la red
+`bridge` no admite alias: el primer arranque falló con «network-scoped aliases
+are only supported for user-defined networks».
+
 ### Sin broker
 
 Se mantiene el patrón **outbox transaccional sobre PostgreSQL**. El Redis del
