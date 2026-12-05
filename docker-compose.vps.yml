@@ -13,3 +13,14 @@ services:
   app:
     image: ghcr.io/jsteerv/redesblockchain.com:latest
     pull_policy: always
+    # Red: en el VPS la app usa la red `bridge` por defecto de Docker. Es la unica subred de
+    # contenedores desde la que el firewall del host deja llegar a su PostgreSQL (5432), asi que
+    # no se crea una red propia ni se toca el firewall.
+    #
+    # Se engancha con `network_mode` y no con `networks:` porque Compose añade un alias con el
+    # nombre del servicio en las redes que declara, y la red `bridge` no admite alias.
+    network_mode: bridge
+    networks: !reset null
+
+# En desarrollo local (sin este override) se usa la red `rbc` del compose base, donde `app`
+# y `db` se resuelven por nombre.

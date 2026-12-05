@@ -63,14 +63,15 @@ ls -la /etc/caddy 2>&1
 curl -sI https://www.redesblockchain.com | head -20
 ```
 
-**Resultado:** volcar lo encontrado en `docs/PREFLIGHT.md`, sin secretos. Lo que no se pueda detectar se pregunta.
+**Resultado:** volcar lo encontrado en `docs/PREFLIGHT.md`, sin secretos y sin datos identificativos del servidor (el repositorio es público). Lo que no se pueda detectar se pregunta.
 
 ## 3. Restricciones de diseño
 
 - **Un solo contenedor de aplicación** (`app`): Spring Boot + la SPA compilada. Nada más se levanta en el host.
-- **Caddy:** el del host. La app se publica **solo en loopback** (`127.0.0.1:8080`), de modo que el Caddy del host la enruta ahí y no es accesible desde fuera. El `Caddyfile` del proyecto (`infra/Caddyfile`) es un **fragmento para añadir**, no un archivo que se copie encima del existente.
-  - *Detalle que importa:* en el compose, el puerto debe publicarse con `ports: - "127.0.0.1:8080:8080"`. Con `expose` (solo red de contenedores) el Caddy del host no llegaría a la aplicación y el sitio devolvería 502.
-- **Mensajería:** patrón outbox transaccional sobre PostgreSQL (la tabla `outbox_event` ya está en el esquema). **No se levanta un broker nuevo.** Si el preflight/KB detecta un broker ya instalado, se documenta y se usa.
+- **Caddy:** el del host. La app se publica **solo en loopback** (`127.0.0.1:8090`), de modo que el Caddy del host la enruta ahí y no es accesible desde fuera. El `Caddyfile` del proyecto (`infra/Caddyfile`) es un **fragmento para añadir**, no un archivo que se copie encima del existente.
+  - *Detalle que importa:* en el compose, el puerto debe publicarse con `ports: - "127.0.0.1:8090:8080"`. Con `expose` (solo red de contenedores) el Caddy del host no llegaría a la aplicación y el sitio devolvería 502.
+  - *Puerto:* el 8080 del host está ocupado por otro servicio; el 8090 se eligió por estar libre. Ver `docs/adr/0004-ajustes-de-despliegue-tras-el-preflight.md`.
+- **Mensajería:** patrón outbox transaccional sobre PostgreSQL (la tabla `outbox_event` ya está en el esquema). **No se levanta un broker nuevo.** Si el preflight detecta un broker ya instalado, se documenta y se evalúa; se usa solo si aporta al MVP.
 - **Memoria:** límite de 768 MB en `app`; la JVM usa `-XX:MaxRAMPercentage=75`.
 - **Base de datos:** base `redesblockchain` y roles `rbc_app` (solo DML; sin permisos de escritura sobre `audit_log` y `article_revision`) y `rbc_migrator` (DDL para Flyway). La aplicación nunca usa el superusuario. Crear base y roles es **añadir**, no modificar el servicio existente: se hace con el owner's OK.
 - **Copias de seguridad:** `pg_dump` solo de la base del proyecto, antes de cada migración y cada noche; retención de 14 días. No se tocan los cron del host: se usa `cron` del contenedor o una tarea propia documentada.
@@ -88,7 +89,7 @@ curl -sI https://www.redesblockchain.com | head -20
 | `MEDIA_DIR` | Directorio de medios (volumen persistente) |
 | `ADMIN_EMAIL` · `ADMIN_PASSWORD` | Administrador inicial (contraseña aleatoria mostrada una sola vez) |
 
-*Sin broker en el MVP: no hay variables de mensajería. Si el preflight encuentra un broker ya instalado, se documentan aquí.*
+*Sin broker en el MVP: no hay variables de mensajería. El preflight encontró un Redis en el host; no se usa (ver `docs/adr/0004-ajustes-de-despliegue-tras-el-preflight.md`).*
 
 ## 5. Entornos
 

@@ -4,7 +4,7 @@
 # que AÑADIR ahi, y lo aplica el propietario (o el agente, con autorizacion).
 # El Caddy del host sirve otros dominios y su configuracion no se toca.
 #
-# Topologia: Internet -> Cloudflare (DNS + proxy + CDN) -> Caddy del host (TLS) -> app:127.0.0.1:8080
+# Topologia: Internet -> Cloudflare (DNS + proxy + CDN) -> Caddy del host (TLS) -> app:127.0.0.1:8090
 #
 # Cloudflare (panel DNS):
 #   - registro A  www  -> IP del VPS      (proxy: ON, nube naranja)
@@ -20,34 +20,28 @@
 www.redesblockchain.com {
 	encode zstd gzip
 
-	# Cabeceras de seguridad basicas (ajustar CSP cuando exista la SPA en /admin)
-	header {
-		Strict-Transport-Security "max-age=31536000; includeSubDomains"
-		X-Content-Type-Options "nosniff"
-		X-Frame-Options "DENY"
-		Referrer-Policy "strict-origin-when-cross-origin"
-		-Server
-	}
+	# Cabeceras de seguridad: las define el snippet "(security)" del Caddy del host,
+	# que su politica exige importar en cada sitio. (CSP: se ajustara con la SPA en /admin.)
+	import security
 
 	# API del panel y endpoints de administracion
 	handle /api/* {
-		reverse_proxy 127.0.0.1:8080
+		reverse_proxy 127.0.0.1:8090
 	}
 
-	# Paneles de estado (restringidos a la red interna por IP allow)
+	# Paneles de estado: nunca se sirven desde fuera. El health check del contenedor
+	# y las comprobaciones locales usan 127.0.0.1:8090 directamente.
 	handle /actuator/* {
-		@allowed remote_ip 127.0.0.1 172.16.0.0/12 10.0.0.0/8
-		respond @allowed "Forbidden" 403
 		respond "Not Found" 404
 	}
 
 	# SPA del panel de administracion
 	handle /admin/* {
-		reverse_proxy 127.0.0.1:8080
+		reverse_proxy 127.0.0.1:8090
 	}
 
 	# Sitio publico (Thymeleaf) y estaticos
 	handle {
-		reverse_proxy 127.0.0.1:8080
+		reverse_proxy 127.0.0.1:8090
 	}
 }
