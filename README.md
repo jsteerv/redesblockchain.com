@@ -61,6 +61,10 @@ infra/      Caddyfile y notas de despliegue
 cd backend && mvn -B verify              # compila, tests, ArchUnit, cobertura
 cd backend && mvn spring-boot:run        # arranca en local
 
+# Backend sin Maven en el host (el VPS no lo tiene y no se instala):
+# la suite completa corre en un contenedor del perfil "test"
+docker compose --profile test up test --abort-on-container-exit --exit-code-from test
+
 # Frontend
 cd frontend && npm install
 cd frontend && npm run dev               # servidor de desarrollo
@@ -69,7 +73,7 @@ cd frontend && npm test                  # Vitest
 
 # Utilidades Python
 python3 tools/health_check.py --url http://localhost:8090/actuator/health
-python3 tools/seed_content.py            # genera el dataset de ejemplo
+python3 tools/seed_content.py            # genera la migración de contenido de ejemplo (V3)
 
 # Contenedores
 docker compose up -d --build

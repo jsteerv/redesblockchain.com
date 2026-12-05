@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina(${titulo}, ${descripcion}, ${canonical}, ${tipoOg}, ~{::main})}">
+<body>
+<main class="contenedor">
+    <article class="articulo">
+        <header>
+            <p class="articulo__meta">
+                <a th:if="${articulo.categoria != null}"
+                   th:href="@{/categorias/{slug}(slug=${articulo.categoriaSlug})}"
+                   th:text="${articulo.categoria}">Categoría</a>
+                <time th:text="${articulo.fecha}">Fecha</time>
+            </p>
+            <h1 th:text="${articulo.titulo}">Título</h1>
+            <p class="articulo__resumen" th:text="${articulo.resumen}">Resumen</p>
+        </header>
+        <!-- El HTML sale del renderizador de Markdown, que escapa el HTML crudo del contenido. -->
+        <div class="prosa" th:utext="${articulo.cuerpoHtml}"></div>
+        <footer th:if="${!articulo.etiquetas.isEmpty()}">
+            <ul class="etiquetas">
+                <li th:each="etiqueta : ${articulo.etiquetas}">
+                    <a th:href="@{/etiquetas/{slug}(slug=${etiqueta.slug})}" th:text="${etiqueta.nombre}">Etiqueta</a>
+                </li>
+            </ul>
+        </footer>
+    </article>
+</main>
+</body>
+</html>

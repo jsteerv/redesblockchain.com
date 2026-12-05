@@ -47,6 +47,29 @@ services:
         limits:
           memory: 768M
 
+  # ---- Tests: mvn -B verify dentro de un contenedor (perfil "test") ----
+  # El host no tiene Java ni Maven, y no se instala nada: la suite corre en la imagen oficial.
+  #   docker compose --profile test up test --abort-on-container-exit --exit-code-from test
+  # El nombre del servicio es obligatorio: sin el, Compose tambien levanta `app` (sin perfil),
+  # que en el VPS no llega al PostgreSQL del host y ademas detiene el contenedor de produccion.
+  # El codigo se copia dentro del contenedor para no dejar archivos de otro usuario en el host.
+  # El socket de Docker se monta solo para que Testcontainers levante su PostgreSQL.
+  test:
+    image: maven:3.9-eclipse-temurin-21
+    container_name: rbc-test
+    profiles: ["test"]
+    working_dir: /app
+    command: ["sh", "-c", "cp -r /src/. /app/ && exec mvn -B verify"]
+    volumes:
+      - ./backend:/src:ro
+      - m2:/root/.m2
+      - /var/run/docker.sock:/var/run/docker.sock
+    # Red del host: Testcontainers publica su PostgreSQL en un puerto del host y el
+    # contenedor lo alcanza directamente, sin depender de las reglas del firewall.
+    network_mode: host
+    cap_drop:
+      - ALL
+
   # ---- PostgreSQL: solo para desarrollo local (perfil). En el servidor se usa el del host ----
   db:
     image: postgres:16-alpine
@@ -71,6 +94,8 @@ services:
 volumes:
   media:
   db_data:
+  # Cache del repositorio de Maven del perfil de tests: evita descargar todo en cada ejecucion.
+  m2:
 
 networks:
   rbc:

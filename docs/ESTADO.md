@@ -4,10 +4,10 @@
 > Si algo no está aquí, la sesión siguiente no lo sabe.
 
 - **Última actualización:** 2026-12-05
-- **Sesión actual:** ninguna en curso (S0 cerrada)
-- **Hito:** M0 cerrado · siguiente: M1 (sesión S1)
+- **Sesión actual:** S1 en curso
+- **Hito:** M1 (sesión S1) en curso
 - **Repositorio:** <https://github.com/jsteerv/redesblockchain.com> (público)
-- **Rama:** `main` — CI en verde (backend, frontend e imagen)
+- **Rama:** `feat/s1-lectura-publica` (sin integrar) — `main` sigue con el CI en verde
 - **Plan:** siete sesiones, S0–S6 (`docs/SESIONES.md`)
 
 ## Hecho
@@ -31,7 +31,8 @@
 
 ## En curso
 
-_Nada._
+- **S1 (M1):** contenido, lectura pública y las dos páginas de presentación. Rama `feat/s1-lectura-publica`.
+  Código y tests escritos; pendiente de verificar la suite, abrir el PR y desplegar.
 
 ## Pendiente
 

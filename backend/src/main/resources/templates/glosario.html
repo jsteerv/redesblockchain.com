@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina(${titulo}, ${descripcion}, ${canonical}, 'website', ~{::main})}">
+<body>
+<main class="contenedor">
+    <div class="glosario">
+        <h1>Glosario</h1>
+        <p class="vacio" th:if="${terminos.isEmpty()}">Todavía no hay términos en el glosario.</p>
+        <dl th:unless="${terminos.isEmpty()}">
+            <div class="glosario__termino" th:each="termino : ${terminos}">
+                <dt th:id="${termino.slug}" th:text="${termino.termino}">Término</dt>
+                <dd th:text="${termino.definicion}">Definición</dd>
+            </div>
+        </dl>
+    </div>
+</main>
+</body>
+</html>

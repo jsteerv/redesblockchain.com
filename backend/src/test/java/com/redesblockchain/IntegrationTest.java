@@ -1,0 +1,36 @@
+package com.redesblockchain;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.web.servlet.MockMvc;
+import org.testcontainers.containers.PostgreSQLContainer;
+
+/**
+ * Base de los tests de integracion: levanta el contexto completo contra un PostgreSQL
+ * real (Testcontainers), con las migraciones de Flyway y los seeds aplicados.
+ *
+ * <p>El contenedor se arranca una sola vez para todas las clases que heredan de esta:
+ * el contexto de Spring se reutiliza y la suite no paga el coste de arranque por clase.
+ */
+@SpringBootTest
+@AutoConfigureMockMvc
+abstract class IntegrationTest {
+
+    static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16-alpine");
+
+    @DynamicPropertySource
+    static void datasource(DynamicPropertyRegistry registry) {
+        POSTGRES.start();
+        registry.add("spring.datasource.url", POSTGRES::getJdbcUrl);
+        registry.add("spring.datasource.username", POSTGRES::getUsername);
+        registry.add("spring.datasource.password", POSTGRES::getPassword);
+        registry.add("spring.flyway.user", POSTGRES::getUsername);
+        registry.add("spring.flyway.password", POSTGRES::getPassword);
+    }
+
+    @Autowired
+    protected MockMvc mockMvc;
+}

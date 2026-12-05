@@ -29,19 +29,38 @@ class ArchitectureTest {
             .should().dependOnClassesThat().resideInAnyPackage("org.springframework..")
             .because("el dominio debe poder probarse sin contexto de Spring");
 
-    /**
-     * La capa api (controladores) no existe hasta la sesion S2. ArchUnit falla por defecto
-     * cuando una regla no encuentra ninguna clase que evaluar, y aqui eso no es un defecto:
-     * es que todavia no hay controladores. Con allowEmptyShould(true) la regla se activa
-     * sola en cuanto aparezca el primer controlador, sin dejar de exigir nada.
-     * Si algun dia se crea un controlador fuera de ..modules..api.., esta regla no lo vera:
-     * la convencion de paquetes esta en docs/ESTANDARES.md §2.
-     */
+    @ArchTest
+    static final ArchRule elDominioNoDependeDeLaAplicacion =
+        noClasses()
+            .that().resideInAPackage("..modules..domain..")
+            .should().dependOnClassesThat().resideInAPackage("..modules..application..")
+            .because("los casos de uso orquestan el dominio, no al reves");
+
     @ArchTest
     static final ArchRule laApiSoloUsaCasosDeUso =
         noClasses()
             .that().resideInAPackage("..modules..api..")
             .should().dependOnClassesThat().resideInAPackage("..modules..domain..")
-            .because("la API usa casos de uso, no entidades de persistencia")
-            .allowEmptyShould(true);
+            .because("la API usa casos de uso, no entidades de persistencia");
+
+    @ArchTest
+    static final ArchRule laApiNoDependeDeLaInfraestructura =
+        noClasses()
+            .that().resideInAPackage("..modules..api..")
+            .should().dependOnClassesThat().resideInAPackage("..modules..infrastructure..")
+            .because("los controladores hablan con casos de uso, no con repositorios");
+
+    @ArchTest
+    static final ArchRule laAplicacionNoDependeDeLaApi =
+        noClasses()
+            .that().resideInAPackage("..modules..application..")
+            .should().dependOnClassesThat().resideInAPackage("..modules..api..")
+            .because("la aplicacion no conoce quien la invoca");
+
+    @ArchTest
+    static final ArchRule loCompartidoNoDependeDeLosModulos =
+        noClasses()
+            .that().resideInAPackage("com.redesblockchain.shared..")
+            .should().dependOnClassesThat().resideInAPackage("..modules..")
+            .because("lo compartido es generico: no puede conocer ningun modulo");
 }

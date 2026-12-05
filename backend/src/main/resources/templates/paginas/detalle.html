@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina(${titulo}, ${descripcion}, ${canonical}, 'website', ~{::main})}">
+<body>
+<main class="contenedor">
+    <article class="pagina">
+        <h1 th:text="${pagina.titulo}">Título</h1>
+        <!-- El HTML sale del renderizador de Markdown, que escapa el HTML crudo del contenido. -->
+        <div class="prosa" th:utext="${pagina.cuerpoHtml}"></div>
+    </article>
+</main>
+</body>
+</html>

@@ -1,0 +1,43 @@
+package com.redesblockchain.modules.content.api;
+
+import com.redesblockchain.modules.content.application.ArticleDetail;
+import com.redesblockchain.modules.content.application.ArticleService;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.server.ResponseStatusException;
+
+@Controller
+@RequestMapping("/articulos")
+public class ArticuloController {
+
+    private final ArticleService articulos;
+
+    public ArticuloController(ArticleService articulos) {
+        this.articulos = articulos;
+    }
+
+    @GetMapping
+    public String listar(@RequestParam(name = "page", defaultValue = "0") int pagina, Model model) {
+        model.addAttribute("titulo", "Artículos · Redes Blockchain");
+        model.addAttribute("descripcion", "Todos los artículos sobre blockchain, protocolos y finanzas descentralizadas.");
+        model.addAttribute("encabezado", "Artículos");
+        model.addAttribute("pagina", articulos.listarPublicados(pagina));
+        return "articulos/lista";
+    }
+
+    @GetMapping("/{slug}")
+    public String detalle(@PathVariable String slug, Model model) {
+        ArticleDetail articulo = articulos.buscarPublicadoPorSlug(slug)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Artículo no encontrado"));
+        model.addAttribute("titulo", articulo.titulo() + " · Redes Blockchain");
+        model.addAttribute("descripcion", articulo.resumen());
+        model.addAttribute("tipoOg", "article");
+        model.addAttribute("articulo", articulo);
+        return "articulos/detalle";
+    }
+}

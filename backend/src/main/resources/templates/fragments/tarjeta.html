@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Rejilla de tarjetas de articulo para la portada y los listados. -->
+<div class="rejilla" th:fragment="rejilla(articulos)">
+    <article class="tarjeta" th:each="articulo : ${articulos}">
+        <p class="tarjeta__meta">
+            <a th:if="${articulo.categoria != null}"
+               th:href="@{/categorias/{slug}(slug=${articulo.categoriaSlug})}"
+               th:text="${articulo.categoria}">Categoría</a>
+            <time th:text="${articulo.fecha}">Fecha</time>
+        </p>
+        <h3 class="tarjeta__titulo">
+            <a th:href="@{/articulos/{slug}(slug=${articulo.slug})}" th:text="${articulo.titulo}">Título</a>
+        </h3>
+        <p th:text="${articulo.resumen}">Resumen</p>
+    </article>
+</div>
+</body>
+</html>

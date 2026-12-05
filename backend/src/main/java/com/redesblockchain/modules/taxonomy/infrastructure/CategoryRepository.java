@@ -1,0 +1,11 @@
+package com.redesblockchain.modules.taxonomy.infrastructure;
+
+import com.redesblockchain.modules.taxonomy.domain.Category;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.Optional;
+
+public interface CategoryRepository extends JpaRepository<Category, Long> {
+
+    Optional<Category> findBySlug(String slug);
+}

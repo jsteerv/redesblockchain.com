@@ -1,6 +1,6 @@
 package com.redesblockchain.shared.api;
 
-import com.redesblockchain.modules.content.application.ArticleService;
+import com.redesblockchain.shared.domain.RecursoNoEncontrado;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -12,11 +12,11 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(ArticleService.ArticleNotFound.class)
-    public ProblemDetail notFound(ArticleService.ArticleNotFound ex) {
+    @ExceptionHandler(RecursoNoEncontrado.class)
+    public ProblemDetail notFound(RecursoNoEncontrado ex) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
         problem.setTitle("Recurso no encontrado");
-        problem.setProperty("code", "ARTICLE_NOT_FOUND");
+        problem.setProperty("code", "RESOURCE_NOT_FOUND");
         return problem;
     }
 

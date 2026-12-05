@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina('Error · Redes Blockchain', 'Se ha producido un error al procesar la petición.', '', 'website', ~{::main})}">
+<body>
+<main class="contenedor">
+    <h1>Se ha producido un error</h1>
+    <p th:text="'No hemos podido procesar la petición (código ' + ${status} + ').'">Código</p>
+    <p><a class="boton" th:href="@{/}">Volver al inicio</a></p>
+</main>
+</body>
+</html>
