@@ -1,0 +1,157 @@
+package com.redesblockchain;
+
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import org.junit.jupiter.api.Test;
+
+/**
+ * El sitio publico se ve con el contenido de ejemplo: portada, listado, articulo,
+ * glosario, DevLog, Acerca de, sitemap y robots. Se apoya en los seeds de V3.
+ */
+class SitioPublicoTest extends IntegrationTest {
+
+    private static final String SLUG_AAVE =
+            "aave-como-un-protocolo-de-lending-mueve-capital-entre-depositos-y-prestamos";
+    private static final String BASE = "http://localhost:8080";
+
+    @Test
+    void shouldMostrarArticulosDeEjemploWhenSePideLaPortada() throws Exception {
+        mockMvc.perform(get("/"))
+            .andExpect(status().isOk())
+            .andExpect(content().string(containsString("Últimos artículos")))
+            .andExpect(content().string(containsString("Aave: cómo un protocolo de lending")))
+            .andExpect(content().string(containsString("href=\"/articulos/" + SLUG_AAVE + "\"")));
+    }
+
+    @Test
+    void shouldMostrarLasCuatroEntradasWhenSePideCualquierPagina() throws Exception {
+        mockMvc.perform(get("/"))
+            .andExpect(status().isOk())
+            .andExpect(content().string(containsString("href=\"/articulos\">Artículos</a>")))
+            .andExpect(content().string(containsString("href=\"/glosario\">Glosario</a>")))
+            .andExpect(content().string(containsString("href=\"/devlog\">DevLog</a>")))
+            .andExpect(content().string(containsString("href=\"/acerca-de\">Acerca de</a>")));
+    }
+
+    @Test
+    void shouldMostrarElListadoWhenSePideArticulos() throws Exception {
+        mockMvc.perform(get("/articulos"))
+            .andExpect(status().isOk())
+            .andExpect(content().string(containsString("<h1>Artículos</h1>")))
+            .andExpect(content().string(containsString("Auditoría de contratos")));
+    }
+
+    @Test
+    void shouldMostrarElArticuloConEtiquetasWhenElSlugExiste() throws Exception {
+        mockMvc.perform(get("/articulos/" + SLUG_AAVE))
+            .andExpect(status().isOk())
+            .andExpect(content().string(containsString("<h1>Lending en DeFi</h1>")))
+            .andExpect(content().string(containsString("href=\"/etiquetas/defi\"")))
+            .andExpect(content().string(containsString("27 de noviembre de 2026")))
+            .andExpect(content().string(containsString("href=\"/categorias/protocolos\"")));
+    }
+
+    @Test
+    void shouldIncluirMetadatosYOpenGraphWhenSePideUnArticulo() throws Exception {
+        mockMvc.perform(get("/articulos/" + SLUG_AAVE))
+            .andExpect(status().isOk())
+            .andExpect(content().string(containsString("property=\"og:type\" content=\"article\"")))
+            .andExpect(content().string(containsString("property=\"og:title\"")))
+            .andExpect(content().string(containsString("name=\"description\"")))
+            .andExpect(content().string(containsString("rel=\"canonical\" href=\"" + BASE + "/articulos/" + SLUG_AAVE + "\"")));
+    }
+
+    @Test
+    void shouldDevolver404WhenElSlugNoExiste() throws Exception {
+        mockMvc.perform(get("/articulos/no-existe"))
+            .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void shouldDevolver404WhenLaRutaNoExiste() throws Exception {
+        mockMvc.perform(get("/ruta-que-no-existe"))
+            .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void shouldFiltrarPorCategoriaWhenSePideUnaCategoria() throws Exception {
+        mockMvc.perform(get("/categorias/seguridad"))
+            .andExpect(status().isOk())
+            .andExpect(content().string(containsString("<h1>Seguridad</h1>")))
+            .andExpect(content().string(containsString("Auditoría de contratos")))
+            .andExpect(content().string(not(containsString("Nodos y RPC"))));
+    }
+
+    @Test
+    void shouldFiltrarPorEtiquetaWhenSePideUnaEtiqueta() throws Exception {
+        mockMvc.perform(get("/etiquetas/nodos"))
+            .andExpect(status().isOk())
+            .andExpect(content().string(containsString("Nodos y RPC")))
+            .andExpect(content().string(not(containsString("Aave: cómo un protocolo"))));
+    }
+
+    @Test
+    void shouldDevolver404WhenLaCategoriaNoExiste() throws Exception {
+        mockMvc.perform(get("/categorias/no-existe"))
+            .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void shouldMostrarTerminosEnEspanolWhenSePideElGlosario() throws Exception {
+        mockMvc.perform(get("/glosario"))
+            .andExpect(status().isOk())
+            .andExpect(content().string(containsString("Colateral")))
+            .andExpect(content().string(containsString("id=\"contrato-inteligente\"")));
+    }
+
+    @Test
+    void shouldMostrarLaEntradaDeS0WhenSePideElDevLog() throws Exception {
+        mockMvc.perform(get("/devlog"))
+            .andExpect(status().isOk())
+            .andExpect(content().string(containsString(">S0</span>")))
+            .andExpect(content().string(containsString("Dejar el esqueleto corriendo en el VPS")))
+            .andExpect(content().string(containsString("5 de diciembre de 2026")))
+            .andExpect(content().string(containsString("<li>Leí la base de conocimiento del servidor")))
+            .andExpect(content().string(containsString("tests 8")));
+    }
+
+    @Test
+    void shouldMostrarElTextoProvisionalWhenSePideAcercaDe() throws Exception {
+        mockMvc.perform(get("/acerca-de"))
+            .andExpect(status().isOk())
+            .andExpect(content().string(containsString("<h1>Acerca de</h1>")))
+            .andExpect(content().string(containsString("Texto provisional")))
+            .andExpect(content().string(containsString("href=\"/devlog\"")));
+    }
+
+    @Test
+    void shouldIncluirLosArticulosPublicadosWhenSePideElSitemap() throws Exception {
+        mockMvc.perform(get("/sitemap.xml"))
+            .andExpect(status().isOk())
+            .andExpect(content().contentTypeCompatibleWith("application/xml"))
+            .andExpect(content().string(containsString("<loc>" + BASE + "/</loc>")))
+            .andExpect(content().string(containsString("<loc>" + BASE + "/articulos/" + SLUG_AAVE + "</loc>")))
+            .andExpect(content().string(containsString("<loc>" + BASE + "/acerca-de</loc>")))
+            .andExpect(content().string(containsString("<lastmod>2026-11-27</lastmod>")));
+    }
+
+    @Test
+    void shouldIndicarElSitemapWhenSePideRobots() throws Exception {
+        mockMvc.perform(get("/robots.txt"))
+            .andExpect(status().isOk())
+            .andExpect(content().contentTypeCompatibleWith("text/plain"))
+            .andExpect(content().string(containsString("Sitemap: " + BASE + "/sitemap.xml")))
+            .andExpect(content().string(containsString("Disallow: /admin")));
+    }
+
+    @Test
+    void shouldServirLaHojaDeEstilosWhenSePideElCss() throws Exception {
+        mockMvc.perform(get("/css/site.css"))
+            .andExpect(status().isOk())
+            .andExpect(content().contentTypeCompatibleWith("text/css"));
+    }
+}

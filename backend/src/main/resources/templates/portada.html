@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina(${titulo}, ${descripcion}, ${canonical}, 'website', ~{::main})}">
+<body>
+<main class="contenedor">
+    <section class="portada">
+        <h1>Redes Blockchain</h1>
+        <p>Artículos sobre protocolos, infraestructura, seguridad y regulación en blockchain.</p>
+    </section>
+    <section aria-labelledby="ultimos-articulos">
+        <h2 id="ultimos-articulos">Últimos artículos</h2>
+        <p class="vacio" th:if="${articulos.isEmpty()}">Todavía no hay artículos publicados.</p>
+        <div th:replace="~{fragments/tarjeta :: rejilla(${articulos})}"></div>
+        <p><a class="boton" th:href="@{/articulos}">Ver todos los artículos</a></p>
+    </section>
+</main>
+</body>
+</html>

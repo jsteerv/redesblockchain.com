@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Paginacion sobre la ruta actual: conserva los parametros de la pagina de resultados. -->
+<nav class="paginacion" th:fragment="paginacion(pagina)" th:if="${pagina.totalPaginas > 1}"
+     aria-label="Paginación">
+    <a th:if="${pagina.tieneAnterior()}" th:href="@{${uriActual}(page=${pagina.anterior()})}">Anterior</a>
+    <a th:each="n : ${pagina.numeros()}" th:href="@{${uriActual}(page=${n})}" th:text="${n + 1}"
+       th:classappend="${n == pagina.numero} ? ' activo'"
+       th:attr="aria-current=${n == pagina.numero} ? 'page' : null">1</a>
+    <a th:if="${pagina.tieneSiguiente()}" th:href="@{${uriActual}(page=${pagina.siguiente()})}">Siguiente</a>
+</nav>
+</body>
+</html>

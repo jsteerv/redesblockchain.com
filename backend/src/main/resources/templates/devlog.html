@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina(${titulo}, ${descripcion}, ${canonical}, 'website', ~{::main})}">
+<body>
+<main class="contenedor">
+    <div class="devlog">
+        <h1>DevLog</h1>
+        <p>Cómo se construyó este sitio, sesión a sesión.</p>
+        <p class="vacio" th:if="${entradas.isEmpty()}">Todavía no hay entradas publicadas.</p>
+        <article class="entrada" th:each="entrada : ${entradas}">
+            <header class="entrada__cabecera">
+                <span class="entrada__sesion" th:text="${entrada.sesion}">S0</span>
+                <time class="entrada__fecha" th:text="${entrada.fecha}">Fecha</time>
+            </header>
+            <h2 class="entrada__titulo" th:text="${entrada.titulo}">Título</h2>
+            <p class="entrada__resumen" th:text="${entrada.resumen}">Resumen</p>
+            <!-- El HTML sale del renderizador de Markdown, que escapa el HTML crudo del contenido. -->
+            <div class="prosa" th:utext="${entrada.pasosHtml}"></div>
+            <ul class="chips" th:if="${!entrada.metricas.isEmpty()}">
+                <li class="chip" th:each="metrica : ${entrada.metricas}"
+                    th:text="${metrica.etiqueta} + ' ' + ${metrica.valor}">tests 8</li>
+            </ul>
+        </article>
+    </div>
+</main>
+</body>
+</html>

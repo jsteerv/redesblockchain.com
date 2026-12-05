@@ -1,16 +1,25 @@
 package com.redesblockchain.modules.content.domain;
 
+import com.redesblockchain.modules.taxonomy.domain.Category;
+import com.redesblockchain.modules.taxonomy.domain.Tag;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
 import java.time.Instant;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 /**
  * Articulo del sitio. Entidad de persistencia: no se expone en la API
@@ -39,6 +48,16 @@ public class Article {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private ArticleStatus status;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "category_id")
+    private Category category;
+
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(name = "article_tag",
+            joinColumns = @JoinColumn(name = "article_id"),
+            inverseJoinColumns = @JoinColumn(name = "tag_id"))
+    private Set<Tag> tags = new LinkedHashSet<>();
 
     @Column(name = "published_at")
     private Instant publishedAt;
@@ -85,6 +104,14 @@ public class Article {
         this.updatedAt = now;
     }
 
+    public void asignarCategoria(Category category) {
+        this.category = category;
+    }
+
+    public void agregarEtiqueta(Tag tag) {
+        this.tags.add(tag);
+    }
+
     public Long getId() {
         return id;
     }
@@ -107,6 +134,14 @@ public class Article {
 
     public ArticleStatus getStatus() {
         return status;
+    }
+
+    public Category getCategory() {
+        return category;
+    }
+
+    public Set<Tag> getTags() {
+        return tags;
     }
 
     public Instant getPublishedAt() {

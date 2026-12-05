@@ -36,6 +36,13 @@
       <artifactId>spring-boot-starter-validation</artifactId>
     </dependency>
 
+    <!-- Markdown del contenido a HTML (sin dependencias transitivas) -->
+    <dependency>
+      <groupId>org.commonmark</groupId>
+      <artifactId>commonmark</artifactId>
+      <version>0.24.0</version>
+    </dependency>
+
     <!-- Persistencia -->
     <dependency>
       <groupId>org.springframework.boot</groupId>

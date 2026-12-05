@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:fragment="pagina(titulo, descripcion, canonical, tipoOg, contenido)">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titulo}">Redes Blockchain</title>
+    <meta name="description" th:content="${descripcion}">
+    <link rel="canonical" th:if="${!#strings.isEmpty(canonical)}" th:href="${canonical}">
+    <meta property="og:site_name" content="Redes Blockchain">
+    <meta property="og:type" th:content="${tipoOg}">
+    <meta property="og:title" th:content="${titulo}">
+    <meta property="og:description" th:content="${descripcion}">
+    <meta property="og:url" th:if="${!#strings.isEmpty(canonical)}" th:content="${canonical}">
+    <meta name="twitter:card" content="summary">
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <link rel="stylesheet" th:href="@{/css/site.css}">
+</head>
+<body>
+<header class="cabecera">
+    <div class="contenedor cabecera__interior">
+        <a class="marca" th:href="@{/}">Redes Blockchain</a>
+        <nav class="menu" aria-label="Principal">
+            <a th:href="@{/articulos}" th:classappend="${menuActivo == 'articulos'} ? ' activo'">Artículos</a>
+            <a th:href="@{/glosario}" th:classappend="${menuActivo == 'glosario'} ? ' activo'">Glosario</a>
+            <a th:href="@{/devlog}" th:classappend="${menuActivo == 'devlog'} ? ' activo'">DevLog</a>
+            <a th:href="@{/acerca-de}" th:classappend="${menuActivo == 'acerca-de'} ? ' activo'">Acerca de</a>
+        </nav>
+    </div>
+</header>
+<main class="contenedor" th:replace="${contenido}">
+    <p>Contenido</p>
+</main>
+<footer class="pie">
+    <div class="contenedor">
+        <p>Redes Blockchain · Contenidos sobre blockchain, protocolos y finanzas descentralizadas.</p>
+    </div>
+</footer>
+</body>
+</html>

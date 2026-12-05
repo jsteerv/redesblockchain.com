@@ -2,13 +2,65 @@ package com.redesblockchain.modules.content.infrastructure;
 
 import com.redesblockchain.modules.content.domain.Article;
 import com.redesblockchain.modules.content.domain.ArticleStatus;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
-import java.util.List;
+import java.util.Optional;
 
 public interface ArticleRepository extends JpaRepository<Article, Long> {
 
-    /** Listado paginado de publicados: aprovecha el indice parcial idx_article_published. */
-    List<Article> findByStatusOrderByPublishedAtDesc(ArticleStatus status, Pageable pageable);
+    /**
+     * Listado paginado de publicados. El indice parcial idx_article_published cubre el
+     * ORDER BY; la categoria se trae en la misma consulta para no caer en N+1.
+     */
+    @Query(value = """
+            SELECT a FROM Article a
+            LEFT JOIN FETCH a.category
+            WHERE a.status = :estado
+            ORDER BY a.publishedAt DESC
+            """,
+            countQuery = "SELECT COUNT(a) FROM Article a WHERE a.status = :estado")
+    Page<Article> findByStatus(@Param("estado") ArticleStatus estado, Pageable pageable);
+
+    @Query(value = """
+            SELECT a FROM Article a
+            JOIN FETCH a.category c
+            WHERE a.status = :estado AND c.slug = :categoria
+            ORDER BY a.publishedAt DESC
+            """,
+            countQuery = """
+            SELECT COUNT(a) FROM Article a JOIN a.category c
+            WHERE a.status = :estado AND c.slug = :categoria
+            """)
+    Page<Article> findByStatusAndCategorySlug(@Param("estado") ArticleStatus estado,
+                                              @Param("categoria") String categoria,
+                                              Pageable pageable);
+
+    @Query(value = """
+            SELECT DISTINCT a FROM Article a
+            LEFT JOIN FETCH a.category
+            JOIN a.tags t
+            WHERE a.status = :estado AND t.slug = :etiqueta
+            ORDER BY a.publishedAt DESC
+            """,
+            countQuery = """
+            SELECT COUNT(DISTINCT a) FROM Article a JOIN a.tags t
+            WHERE a.status = :estado AND t.slug = :etiqueta
+            """)
+    Page<Article> findByStatusAndTagSlug(@Param("estado") ArticleStatus estado,
+                                         @Param("etiqueta") String etiqueta,
+                                         Pageable pageable);
+
+    /** Detalle: categoria y etiquetas en una sola consulta. */
+    @Query("""
+            SELECT a FROM Article a
+            LEFT JOIN FETCH a.category
+            LEFT JOIN FETCH a.tags
+            WHERE a.slug = :slug AND a.status = :estado
+            """)
+    Optional<Article> findBySlugAndStatus(@Param("slug") String slug,
+                                          @Param("estado") ArticleStatus estado);
 }

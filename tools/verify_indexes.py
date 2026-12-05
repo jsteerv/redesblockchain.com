@@ -15,7 +15,7 @@ CONSULTA = """
 EXPLAIN (ANALYZE, BUFFERS)
 SELECT id, title
 FROM article
-WHERE search_vector @@ plainto_tsquery('spanish', 'ahorro prestamo')
+WHERE search_vector @@ plainto_tsquery('spanish', rbc_sin_tildes('ahorro prestamo'))
 ORDER BY published_at DESC
 LIMIT 20;
 """

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina(${titulo}, ${descripcion}, ${canonical}, 'website', ~{::main})}">
+<body>
+<main class="contenedor">
+    <div class="buscador">
+        <h1>Buscar</h1>
+        <form th:action="@{/buscar}" method="get" role="search">
+            <label for="q">Buscar en los artículos</label>
+            <input type="search" id="q" name="q" th:value="${consulta}" maxlength="200"
+                   placeholder="Por ejemplo: liquidación, nodos, auditoría">
+            <button type="submit">Buscar</button>
+        </form>
+    </div>
+
+    <p class="vacio" th:if="${pagina == null}">Escribe una o varias palabras para buscar en los artículos.</p>
+
+    <th:block th:if="${pagina != null}">
+        <p class="vacio" th:if="${pagina.totalElementos == 0}"
+           th:text="'No hay resultados para «' + ${consulta} + '».'">Sin resultados</p>
+        <th:block th:if="${pagina.totalElementos > 0}">
+            <p th:text="${pagina.totalElementos} + ' resultado(s) para «' + ${consulta} + '».'">Resultados</p>
+            <div class="rejilla">
+                <article class="tarjeta" th:each="resultado : ${pagina.contenido}">
+                    <p class="tarjeta__meta">
+                        <span th:if="${resultado.categoria != null}" th:text="${resultado.categoria}">Categoría</span>
+                        <time th:text="${resultado.fecha}">Fecha</time>
+                    </p>
+                    <h2 class="tarjeta__titulo">
+                        <a th:href="@{/articulos/{slug}(slug=${resultado.slug})}"
+                           th:text="${resultado.titulo}">Título</a>
+                    </h2>
+                    <p th:text="${resultado.resumen}">Resumen</p>
+                </article>
+            </div>
+        </th:block>
+        <nav th:replace="~{fragments/paginacion :: paginacion(${pagina})}"></nav>
+    </th:block>
+</main>
+</body>
+</html>

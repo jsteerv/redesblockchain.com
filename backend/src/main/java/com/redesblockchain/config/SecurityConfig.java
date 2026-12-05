@@ -1,6 +1,7 @@
 package com.redesblockchain.config;
 
 import org.springframework.context.annotation.Bean;
+import org.springframework.http.HttpMethod;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -24,14 +25,19 @@ public class SecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/", "/articulos/**", "/glosario/**", "/paginas/**",
+                .requestMatchers("/", "/articulos/**", "/categorias/**", "/etiquetas/**",
+                                 "/glosario", "/devlog", "/acerca-de", "/paginas/**",
                                  "/buscar", "/sitemap.xml", "/robots.txt", "/api/v1/public/**",
                                  "/api/v1/auth/csrf",
                                  // El health check del contenedor y las sondas lo necesitan sin sesion.
                                  // Caddy bloquea /actuator/* desde fuera.
                                  "/actuator/health", "/actuator/health/**",
-                                 "/css/**", "/js/**", "/img/**", "/admin/assets/**").permitAll()
+                                 "/css/**", "/js/**", "/img/**", "/favicon.svg", "/admin/assets/**").permitAll()
+                .requestMatchers("/actuator/**", "/api/**").authenticated()
                 .requestMatchers("/admin/**").hasAnyRole("ADMIN", "EDITOR")
+                // El sitio publico es de solo lectura: cualquier GET que no exista devuelve 404
+                // (su pagina de error) en lugar de redirigir al login del panel.
+                .requestMatchers(HttpMethod.GET, "/**").permitAll()
                 .anyRequest().authenticated())
             .formLogin(form -> form
                 .loginPage("/admin/login")
