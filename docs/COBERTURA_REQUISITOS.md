@@ -14,7 +14,7 @@ cubierto.
 | Git avanzado · trunk-based, PR reviews | `CONTRIBUTING.md`, PRs obligatorias con revisión, commits convencionales, `CODEOWNERS` | cubierto |
 | Docker · Docker Compose | `backend/Dockerfile` multi-etapa, `docker-compose.yml` (app + `db` de perfil `local`) | cubierto |
 | SOLID · Clean Code · patrones de diseño | Módulos por capas, repositorios/adapter, outbox, estrategia de nulabilidad explícita; `ArchitectureTest` verifica las reglas | cubierto |
-| Testing automatizado · JUnit, Mockito | `ArticleTest` (JUnit 5 + AssertJ), `ArchitectureTest` (ArchUnit), suites con Mockito, Testcontainers y MockMvc | cubierto |
+| Testing automatizado · JUnit, Mockito | `ArticleTest` (JUnit 5 + AssertJ), `ArchitectureTest` (ArchUnit), `HealthEndpointTest` (Testcontainers + MockMvc sobre PostgreSQL real) | cubierto |
 | *Deseable* sector financiero / pagos transaccionales | módulo `savings`: depósitos, préstamos, tasa de interés, amortización, colateral y liquidación (`savings_plan`, `savings_movement`), modelando un protocolo de lending DeFi | cubierto |
 | *Deseable* mensajería asíncrona (RabbitMQ) | patrón **outbox transaccional sobre PostgreSQL** (`outbox_event` + dispatcher programado): asincronía sin instalar un broker | cubierto |
 | *Deseable* infraestructura y DevOps | `docker-compose.yml`, `infra/Caddyfile` (fragmento para el Caddy del host), GitHub Actions (build + tests + imagen), healthcheck, límites de memoria | cubierto |
