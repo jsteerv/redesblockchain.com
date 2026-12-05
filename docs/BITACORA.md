@@ -103,3 +103,42 @@
 **Aprendizaje**
 
 - Un sitio que se usa como pieza de presentación necesita contenido sobre el proceso y sobre la persona, no solo el producto. Y ese contenido, si se escribe a última hora, sale mal: la entrevista va en su propia sesión, antes de publicar.
+
+---
+
+## 2026-12-05 · S0 · Cimientos (M0)
+
+**Qué se hizo**
+
+- Se leyó la KB del servidor y se ejecutó el preflight de solo lectura. Resultado en `docs/PREFLIGHT.md`: Caddy 2.11.2, PostgreSQL 18.3, Docker 29.4.2 y Redis 7 ya instalados; el puerto 8080 ocupado por otro servicio; el dominio aparcado, no en Cloudflare.
+- Se comprobaron las versiones vigentes en fuentes oficiales y se decidió actualizar Spring Boot a 3.5.16 y el frontend a React 19 + Vite 8 (`docs/adr/0003-versiones-vigentes.md`).
+- Se crearon la base `redesblockchain` y los roles `rbc_app` y `rbc_migrator` en el PostgreSQL del host, con passwords aleatorios guardados en `.env` (permisos 600). Las migraciones V1 y V2 quedaron aplicadas.
+- La aplicación corre en el contenedor `rbc-app`, con la imagen de GHCR, en la red `bridge` de Docker y publicada solo en `127.0.0.1:8090`. `/actuator/health` responde `UP` y el contenedor está `healthy`.
+- Se añadió el primer test de integración con Testcontainers (`HealthEndpointTest`): comprueba que `/actuator/health` es público y que las migraciones se aplican sobre un PostgreSQL real.
+
+**Decisiones** (`docs/adr/0004-ajustes-de-despliegue-tras-el-preflight.md`)
+
+- Puerto 8090, porque el 8080 del host está ocupado.
+- Red `bridge` de Docker en el VPS: es la única desde la que el firewall del host deja llegar a su PostgreSQL. No se toca el firewall.
+- Sin broker: se mantiene el outbox. Hay un Redis en el host, pero no se usa.
+- `docs/PREFLIGHT.md` se publica sanitizado: sin IPs, sin los dominios y servicios ajenos al proyecto y sin el listado del firewall. La versión detallada queda en una rama solo local.
+
+**Incidencias**
+
+- El primer push del PR de documentación fue bloqueado por el clasificador de permisos: el preflight detallaba la infraestructura del servidor y el repositorio es público. Se sanitizó el documento y se reconstruyó la rama con un solo commit.
+- El push por HTTPS falló porque la sesión estaba autenticada con otra cuenta de GitHub. Se cambió el remoto a SSH con una clave de `jsteerv`.
+- El primer arranque falló: Compose añade un alias con el nombre del servicio y la red `bridge` no admite alias. Se resuelve con `network_mode: bridge`.
+- El CI del PR de versiones falló una vez al descargar el POM de Spring Boot 3.5.16 de Maven Central. El artefacto existía; el reintento pasó.
+- El CI del PR de salud falló porque Testcontainers 1.20.3 habla la API de Docker 1.32 y el runner usa Docker 29, que exige la 1.40 como mínimo. Se resolvió al integrar antes el PR de versiones, que sube a Testcontainers 1.21.4.
+- `/actuator/health` devolvía 302 en el esqueleto: `SecurityConfig` no lo incluía entre las rutas públicas. Corregido con una línea y un test.
+
+**Aprendizaje**
+
+- Un documento de infraestructura en un repositorio público es un mapa del servidor: hay que escribirlo para quien lo lea desde fuera, no para uno mismo.
+- Cuando el entorno ya tiene servicios, el firewall y la red existentes deciden el despliegue, no la configuración «limpia» que trae el esqueleto.
+- Fijar versiones antiguas de herramientas de test se paga en el CI cuando el entorno evoluciona.
+
+**Pendiente conocido**
+
+- Flyway, en la versión que gestiona Spring Boot 3.5.16, avisa de que PostgreSQL 18 es más nuevo que la versión con la que se ha probado. Las migraciones se aplican sin error; se vigila en S1.
+- El esqueleto todavía genera un usuario por defecto de Spring Security al arrancar. Se sustituye en S2 por el módulo de usuarios.

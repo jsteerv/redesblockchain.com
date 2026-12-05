@@ -57,7 +57,7 @@
 
 - [ ] `docs/PREFLIGHT.md` escrito, sin secretos.
 - [ ] `CLAUDE.md` §9 con el resumen de la KB.
-- [ ] `curl localhost:8080/actuator/health` → `UP` en el VPS.
+- [ ] `curl localhost:8090/actuator/health` → `UP` en el VPS.
 - [ ] CI en verde en `main`.
 - [ ] `docs/ESTADO.md` y `docs/BITACORA.md` actualizados.
 - [ ] El agente informa al propietario de que ya puede pasar a modo autónomo (D12) y de qué queda fuera del perímetro.

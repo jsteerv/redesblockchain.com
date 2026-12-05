@@ -98,8 +98,33 @@ Antes de dar una sesión por terminada:
 
 ## 9. Resumen de la KB del servidor
 
-> Lo rellena el agente en S0 tras leer `/home/phantom/Sync/KB` (solo lectura). Si una sesión posterior necesita un dato del servidor que no esté aquí, vuelve a leer la KB: **no lo supongas**.
+> Escrito en S0 tras leer `/home/phantom/Sync/KB` (solo lectura). Si una sesión posterior necesita un dato del servidor que no esté aquí, vuelve a leer la KB: **no lo supongas**. Los hechos comprobados están en `docs/PREFLIGHT.md`; las decisiones que se tomaron a partir de ellos, en `docs/adr/0004-ajustes-de-despliegue-tras-el-preflight.md`.
 
-```
-(pendiente de completar en S0)
-```
+**Qué hay instalado** (datos de `docs/PREFLIGHT.md`, 2026-12-05)
+
+- Un solo VPS de producción, Ubuntu 24.04, 6 núcleos, 11 GiB de RAM. Aloja otros servicios: es un entorno compartido.
+- **Caddy 2.11.2** (systemd) como único proxy inverso, en los puertos 80 y 443. Configuración en `/etc/caddy/Caddyfile`.
+- **PostgreSQL 18.3** (systemd): una sola instancia para todas las bases. El usuario `phantom` es superusuario.
+- **Redis 7** (systemd), descrito como caché, almacén de sesiones y broker. **Este proyecto no lo usa.**
+- **Docker 29.4.2** con Compose v5.1.3. El usuario `phantom` está en el grupo `docker`.
+- Tailscale para SSH y para la red privada. No hay ZRAM.
+
+**Cómo se opera el servidor**
+
+- SSH solo por Tailscale. Firewall UFW: solo 80 y 443 son públicos.
+- Los backends se enlazan a `127.0.0.1`; el proxy los enruta desde ahí.
+- Todo bloque de sitio del Caddy importa el snippet `(security)`.
+- El `Caddyfile` lo modifica el propietario: se prepara el cambio, se valida y se le pide.
+- Los secretos del servidor viven en un gestor centralizado. **Este proyecto usa `.env` con permisos 600**, por decisión del propietario.
+- Los contenedores llevan límite de memoria, rotación de logs (10 MB × 3) y `cap_drop: ALL`.
+
+**Reglas de la KB que aquí no se siguen**
+
+- La KB es contexto, no norma: el proyecto es efímero. Lo que estorbe se ignora y se anota en `docs/PREFLIGHT.md` §9.
+- No se registra nada de este proyecto en la KB: ni inventario, ni puertos.
+- `docker run` y `docker cp` están prohibidos en el servidor: se usa `docker compose`.
+- pnpm y uv son los gestores de paquetes del host; aquí solo se compila dentro de la imagen Docker.
+
+**Lo que no se copia aquí**
+
+Las IPs, los dominios y servicios ajenos al proyecto y el listado de reglas del firewall. Están en la KB y en la versión detallada del preflight, que es solo local (rama `docs/s0-preflight-detallado`).
