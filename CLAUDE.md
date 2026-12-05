@@ -22,8 +22,9 @@ Sitio de contenidos sobre blockchain con panel de administración. Monolito modu
 | `docs/CONTEXTO_TECNICO.md` | Servidor, KB, preflight, restricciones |
 | `docs/COBERTURA_REQUISITOS.md` | Requisito → evidencia en el código |
 | `docs/SESIONES.md` | Plan de sesiones: qué hace cada una y qué deja listo |
+| `docs/CONTENIDO.md` | **DevLog y Acerca de:** formato, reglas de escritura y guía de entrevista |
 | `docs/ESTADO.md` | **Dónde estamos ahora mismo** (única fuente de verdad) |
-| `docs/BITACORA.md` | Historial de sesiones (solo se añade) |
+| `docs/BITACORA.md` | Historial técnico de sesiones (solo se añade) |
 | `docs/PREFLIGHT.md` | Hechos del servidor (se escribe una vez, en S0) |
 | `docs/adr/` | Decisiones de arquitectura |
 
@@ -85,12 +86,15 @@ Antes de dar una sesión por terminada:
 
 1. **Actualizar `docs/ESTADO.md`** — sesión, hito, qué quedó hecho, qué quedó a medias, bloqueos, decisiones pendientes y la **primera acción de la próxima sesión**.
 2. **Añadir una entrada a `docs/BITACORA.md`** — fecha, sesión, resumen, commits/PRs, incidencias.
-3. Si se decidió algo relevante → ADR en `docs/adr/`.
-4. Si cambió el alcance o una decisión del PRD → actualizar `docs/PRD.md` y `docs/COBERTURA_REQUISITOS.md`.
-5. Commit y push: `docs: cerrar sesion S{n} con estado actualizado`.
-6. Mostrar al propietario el **prompt de la próxima sesión** (está en `docs/PROMPTS_SESIONES.md`).
+3. **Escribir la entrada del DevLog** de esta sesión (desde S1, cuando el sitio existe) con el formato y las reglas de `docs/CONTENIDO.md` §1. Es la versión legible de la bitácora: primera persona, concisa, con fecha de ejecución y los pasos realizados. Sin métricas inventadas.
+4. Si se decidió algo relevante → ADR en `docs/adr/`.
+5. Si cambió el alcance o una decisión del PRD → actualizar `docs/PRD.md` y `docs/COBERTURA_REQUISITOS.md`.
+6. Commit y push: `docs: cerrar sesion S{n} con estado actualizado`.
+7. Mostrar al propietario el **prompt de la próxima sesión** (está en `docs/PROMPTS_SESIONES.md`).
 
 **Regla de oro:** si la sesión se interrumpe a mitad, `docs/ESTADO.md` debe reflejarlo. Se actualiza **en cada punto de control**, no solo al final: escribe «EN CURSO: {tarea}» al empezar algo que no se termina en el acto.
+
+**Sobre las dos páginas de presentación:** el DevLog y el «Acerca de» son contenido público del sitio. Nunca mencionan la empresa, la vacante ni el proceso de selección, y no llevan métricas que no se hayan medido.
 
 ## 9. Resumen de la KB del servidor
 

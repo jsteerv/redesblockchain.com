@@ -6,14 +6,23 @@ Se implementa el **20 % del esfuerzo que produce el 80 % del resultado**. Antes 
 
 ## 0.1 Protocolo de sesiones (vinculante)
 
-La construcción se reparte en varias sesiones (S0–S5, ver `docs/SESIONES.md`). El contexto **no viaja en la conversación: viaja en los archivos**.
+La construcción se reparte en varias sesiones (S0–S6, ver `docs/SESIONES.md`). El contexto **no viaja en la conversación: viaja en los archivos**.
 
 - **Al iniciar una sesión:** leer `docs/ESTADO.md` y la sección de la sesión en `docs/SESIONES.md`; confirmar al propietario qué se retoma. Si hay un bloqueo pendiente de su decisión, preguntar antes de escribir código.
 - **Durante la sesión:** actualizar `docs/ESTADO.md` en cada punto de control («EN CURSO: …») cuando algo no se termina en el acto.
-- **Al cerrar la sesión:** actualizar `docs/ESTADO.md` (hecho, en curso, pendiente, bloqueos, decisiones, **primera acción de la próxima sesión**), añadir entrada a `docs/BITACORA.md`, escribir ADR si se decidió algo relevante, commit y push, y mostrar el prompt de la próxima sesión.
+- **Al cerrar la sesión:** actualizar `docs/ESTADO.md` (hecho, en curso, pendiente, bloqueos, decisiones, **primera acción de la próxima sesión**), añadir entrada a `docs/BITACORA.md`, **escribir la entrada del DevLog** (formato y reglas en `docs/CONTENIDO.md`), escribir ADR si se decidió algo relevante, commit y push, y mostrar el prompt de la próxima sesión.
 - **Nada importante vive solo en el chat.** Si una decisión, un bloqueo o un hallazgo no está en un archivo del repositorio, la sesión siguiente no lo sabe y se pierde.
 - **Una sesión, un objetivo.** No se mezclan hitos; lo que se desvíe se anota en `ESTADO.md` como pendiente de la sesión que corresponda.
 - **`docs/PREFLIGHT.md` se escribe una vez** (S0) y se reutiliza: no se re-descubre el servidor en cada sesión.
+
+## 0.2 Contenido de presentación: DevLog y «Acerca de»
+
+Las dos páginas públicas del sitio están reguladas por `docs/CONTENIDO.md`. Reglas que no se rompen:
+
+- Primera persona, voz del propietario; conciso y legible; valor sobre volumen.
+- **Sin métricas que no se hayan medido** y sin resultados no verificados.
+- **Nunca se menciona la empresa, la vacante ni el proceso de selección.** El sitio habla del proyecto y de su autor.
+- El «Acerca de» se redacta a partir de la entrevista de S4: el agente pregunta, ordena y redacta; **no inventa ni adorna**, y publica solo con aprobación del propietario.
 
 ## 1. Regla general
 

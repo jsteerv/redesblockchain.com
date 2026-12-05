@@ -80,3 +80,26 @@
 **Aprendizaje**
 
 - Un CI verde no significa que el entregable esté completo: el rollback y el modo de despliegue en el servidor son requisitos que el pipeline no verifica. Hay que revisar el checklist de operación contra lo que realmente existe.
+
+---
+
+## 2026-12-05 · Dos páginas de presentación (previa a S0)
+
+**Qué se hizo**
+
+- Se definieron las dos páginas públicas que el sitio debe tener, ambas en el menú principal:
+  - **DevLog** — una entrada por sesión, con fecha de ejecución y los pasos realizados, concisa y legible. Es la versión presentable de la bitácora técnica.
+  - **Acerca de** — la presentación personal del propietario, redactada a partir de una entrevista.
+- `docs/CONTENIDO.md`: formato de las entradas, reglas de escritura y guía de la entrevista (13 preguntas en 4 bloques).
+- `V2__devlog.sql`: tabla `devlog_entry` con índice parcial por fecha de publicación.
+- El plan de sesiones pasó de seis a **siete**: la entrevista del «Acerca de» es la sesión **S4**, antes de publicar (la página personal debe existir cuando el sitio salga a `www`).
+
+**Decisiones**
+
+- El DevLog lo escribe **el agente al cerrar cada sesión**, como paso obligatorio del ritual de cierre. La primera entrada (S0) se crea en S1, cuando ya existe el sitio.
+- El «Acerca de» lo redacta el agente tras entrevistar al propietario, y **se publica solo con su aprobación**. El agente no inventa ni adorna respuestas.
+- Regla dura para ambas páginas: **no se menciona la empresa, la vacante ni el proceso de selección**, y no se publican métricas que no se hayan medido.
+
+**Aprendizaje**
+
+- Un sitio que se usa como pieza de presentación necesita contenido sobre el proceso y sobre la persona, no solo el producto. Y ese contenido, si se escribe a última hora, sale mal: la entrevista va en su propia sesión, antes de publicar.

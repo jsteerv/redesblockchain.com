@@ -7,7 +7,7 @@ Cada prompt es deliberadamente corto: el contexto ya vive en los archivos (`CLAU
 
 ---
 
-## S1 · Contenido y lectura pública
+## S1 · Contenido, lectura pública y páginas de presentación
 
 ```
 Retomamos el proyecto redesblockchain.com. Hoy es la sesión S1 (hito M1).
@@ -15,19 +15,26 @@ Retomamos el proyecto redesblockchain.com. Hoy es la sesión S1 (hito M1).
 Lee primero docs/ESTADO.md y la sección S1 de docs/SESIONES.md, y confírmame
 qué quedó pendiente de la sesión anterior antes de escribir código.
 
-Objetivo: que el sitio público se vea con contenido real de ejemplo.
-Alcance: módulos content, taxonomy y media; migraciones Flyway y seeds;
-Thymeleaf (portada, listado, artículo, páginas, glosario); búsqueda de texto
-completo con tsvector + GIN; sitemap.xml y robots.txt; metadatos y Open Graph;
+Objetivo: que el sitio público se vea con contenido real de ejemplo y con las
+dos páginas de presentación en el menú.
+Alcance: módulos content, taxonomy y media; migraciones Flyway y seeds (aplica
+V2__devlog.sql); Thymeleaf (portada, listado, artículo, páginas, glosario);
+búsqueda de texto completo con tsvector + GIN; sitemap.xml y robots.txt;
+metadatos y Open Graph; menú con Artículos · Glosario · DevLog · Acerca de;
+página DevLog que lista las entradas de devlog_entry (crea la de S0 a partir de
+docs/BITACORA.md); página Acerca de con texto provisional marcado como tal;
 tests de dominio e integración con Testcontainers.
+
+El formato y las reglas de las dos páginas nuevas están en docs/CONTENIDO.md:
+léelo antes de escribirlas.
 
 Fuera de alcance: autenticación, panel, escritura desde la interfaz.
 
 Reglas de siempre: las de CLAUDE.md (no instalar nada en el host, no modificar
 lo que ya funciona, KB de solo lectura) y docs/ESTANDARES.md.
 
-Al terminar, ejecuta el ritual de cierre de CLAUDE.md §8 y muéstrame el prompt
-de la próxima sesión.
+Al terminar, ejecuta el ritual de cierre de CLAUDE.md §8 —incluida la entrada
+del DevLog— y muéstrame el prompt de la próxima sesión.
 ```
 
 ---
@@ -43,9 +50,10 @@ qué quedó pendiente antes de escribir código.
 Objetivo: que el panel tenga autenticación con roles y una API bien definida.
 Alcance: módulo users (sesión con cookie HttpOnly, CSRF, bcrypt, roles ADMIN
 y EDITOR, límite de tasa, bloqueo temporal); API REST /api/v1 para contenido,
-taxonomías y medios con DTO, validación, errores RFC 7807 y paginación;
-OpenAPI generado y publicado en CI; auditoría de acciones; autorización
-comprobada en el servidor endpoint por endpoint; tests de seguridad con MockMvc.
+taxonomías, medios y entradas del DevLog, con DTO, validación, errores RFC 7807
+y paginación; OpenAPI generado y publicado en CI; auditoría de acciones;
+autorización comprobada en el servidor endpoint por endpoint; tests de
+seguridad con MockMvc.
 
 Fuera de alcance: la SPA del panel (es S3).
 
@@ -83,12 +91,42 @@ Cierre: ritual de CLAUDE.md §8 y prompt de la próxima sesión.
 
 ---
 
-## S4 · Operación y publicación
+## S4 · Entrevista y página «Acerca de»
 
 ```
-Retomamos el proyecto redesblockchain.com. Hoy es la sesión S4 (hito M3).
+Retomamos el proyecto redesblockchain.com. Hoy es la sesión S4 (hito M2.5).
 
-Lee primero docs/ESTADO.md y la sección S4 de docs/SESIONES.md, y confírmame
+Lee primero docs/ESTADO.md, la sección S4 de docs/SESIONES.md y la guía de
+docs/CONTENIDO.md §2.
+
+Objetivo: que la página «Acerca de» diga quién soy, con mi voz.
+
+Cómo: hazme la entrevista de docs/CONTENIDO.md en bloques de tres o cuatro
+preguntas, esperando mis respuestas antes de seguir. No inventes ni adornes
+nada: si una respuesta es escueta, no la completes. Después redacta un
+borrador con la estructura recomendada (quién soy · por qué este proyecto ·
+cómo trabajo · fuera del código), entre 150 y 300 palabras, en primera persona.
+
+Muéstrame el borrador completo en texto plano y pídeme cambios. Publica la
+página solo cuando yo diga que está bien.
+
+De paso, revisa el DevLog acumulado: que cada entrada se lea bien, sea concisa
+y no tenga métricas inventadas.
+
+Regla que no se rompe: en ninguna de las dos páginas se menciona la empresa, la
+vacante ni el proceso de selección.
+
+Cierre: ritual de CLAUDE.md §8 y prompt de la próxima sesión.
+```
+
+---
+
+## S5 · Operación y publicación
+
+```
+Retomamos el proyecto redesblockchain.com. Hoy es la sesión S5 (hito M3).
+
+Lee primero docs/ESTADO.md y la sección S5 de docs/SESIONES.md, y confírmame
 qué quedó pendiente antes de escribir código.
 
 Objetivo: publicar en www y dejar la operación resuelta.
@@ -112,16 +150,17 @@ Cierre: ritual de CLAUDE.md §8 y prompt de la próxima sesión.
 
 ---
 
-## S5 · Pulido (opcional)
+## S6 · Pulido (opcional)
 
 ```
-Retomamos el proyecto redesblockchain.com. Hoy es la sesión S5 (hito M4).
+Retomamos el proyecto redesblockchain.com. Hoy es la sesión S6 (hito M4).
 
-Lee primero docs/ESTADO.md y la sección S5 de docs/SESIONES.md.
+Lee primero docs/ESTADO.md y la sección S6 de docs/SESIONES.md.
 
 Objetivo: la identidad visual definitiva del sitio y del panel (dirección
-cyberpunk / TRON / Star Wars), eslogan y textos de marca, contenido propio en
-lugar de seeds, glosario ampliado, README final y ADRs cerrados.
+cyberpunk / TRON / Star Wars), incluidas las páginas DevLog y Acerca de;
+eslogan y textos de marca; contenido propio en lugar de seeds; glosario
+ampliado; README final y ADRs cerrados.
 
 Nada de las sesiones anteriores depende de esta: el proyecto ya es entregable.
 

@@ -1,6 +1,6 @@
 # Plan de sesiones
 
-> La construcción del sistema se reparte en **seis sesiones** (S0–S5). Cada sesión tiene **un objetivo**, un alcance cerrado y un criterio de salida verificable.
+> La construcción del sistema se reparte en **siete sesiones** (S0–S6). Cada sesión tiene **un objetivo**, un alcance cerrado y un criterio de salida verificable.
 > El contexto no viaja en la conversación: viaja en los archivos. Ver `CLAUDE.md` §7 y §8 (rituales de inicio y cierre) y `docs/ESTADO.md`.
 
 ## Principio de diseño: por qué no se pierde el contexto
@@ -9,8 +9,9 @@
 |---|---|
 | `CLAUDE.md` en la raíz | Claude Code lo carga **solo** en cada sesión: reglas permanentes, comandos, punteros y resumen de la KB |
 | `docs/ESTADO.md` | **Dónde estamos.** Se lee al abrir y se reescribe al cerrar. Si algo no está aquí, la sesión siguiente no lo sabe |
-| `docs/BITACORA.md` | Historial append-only: qué se hizo, qué falló y por qué |
-| `docs/PREFLIGHT.md` | Hechos del servidor, se escriben **una vez** (S0) y se reutilizan: no se re-descubre el entorno en cada sesión |
+| `docs/BITACORA.md` | Historial técnico append-only: qué se hizo, qué falló y por qué |
+| `docs/CONTENIDO.md` | Reglas y formato de las dos páginas de presentación (DevLog y Acerca de) |
+| `docs/PREFLIGHT.md` | Hechos del servidor, se escriben **una vez** (S0) y se reutilizan |
 | `docs/adr/` | Decisiones de arquitectura con su justificación |
 | `docs/SESIONES.md` (este archivo) | Qué toca en cada sesión y qué debe quedar listo para la siguiente |
 | Commits y PRs | Memoria transaccional: cada sesión deja la rama integrada o documentada |
@@ -19,21 +20,22 @@
 
 1. **Nada importante vive solo en el chat.** Si una decisión, un bloqueo o un hallazgo no está en un archivo del repositorio, se pierde.
 2. **Ritual de inicio:** leer `docs/ESTADO.md` + la sección de la sesión de hoy + confirmar al propietario qué se retoma.
-3. **Ritual de cierre:** actualizar `ESTADO.md`, añadir entrada a `BITACORA.md`, ADR si aplica, commit, push y mostrar el prompt de la próxima sesión.
-4. **Puntos de control:** si una sesión se interrumpe a mitad, `ESTADO.md` debe decirlo («EN CURSO: …»). Se actualiza al empezar algo que no se termina en el acto.
-5. **Una sesión, un objetivo.** No se mezclan hitos; si algo se desvía, se anota en `ESTADO.md` como pendiente de la sesión que corresponda.
-6. **Los bloqueos se declaran.** Si hace falta una decisión del propietario, se escribe en `ESTADO.md` → «Bloqueos pendientes» y no se avanza a ciegas.
+3. **Ritual de cierre:** actualizar `ESTADO.md`, añadir entrada a `BITACORA.md`, **escribir la entrada del DevLog**, ADR si aplica, commit, push y mostrar el prompt de la próxima sesión.
+4. **Puntos de control:** si una sesión se interrumpe a mitad, `docs/ESTADO.md` debe decirlo («EN CURSO: …»).
+5. **Una sesión, un objetivo.** No se mezclan hitos; lo que se desvíe se anota en `ESTADO.md`.
+6. **Los bloqueos se declaran** en `ESTADO.md` → «Bloqueos pendientes de decisión del propietario», y no se avanza a ciegas.
 
 ## Resumen
 
 | Sesión | Hito | Objetivo | Sale de la sesión |
 |---|---|---|---|
 | **S0** | M0 | Cimientos: conocer el servidor y dejar el esqueleto corriendo | `/actuator/health` UP en el VPS, CI verde, `PREFLIGHT.md` y `CLAUDE.md` §9 completos |
-| **S1** | M1 | Contenido y lectura pública | El sitio se ve en el navegador con artículos de ejemplo |
+| **S1** | M1 | Contenido, lectura pública y las dos páginas de presentación | El sitio se ve en el navegador, con DevLog y Acerca de en el menú |
 | **S2** | M2a | Identidad y API del panel | Login con sesión y roles; API de contenido documentada |
 | **S3** | M2b | Panel en React + dominio financiero | **Un artículo creado en el panel aparece publicado en el sitio** (mínimo demostrable) |
-| **S4** | M3 | Operación y publicación | `www.redesblockchain.com` servida por la aplicación |
-| **S5** | M4 | Pulido (opcional) | Estética definitiva, textos de marca, README final |
+| **S4** | M2.5 | **Entrevista y página «Acerca de»** | La página personal publicada y aprobada por el propietario |
+| **S5** | M3 | Operación y publicación | `www.redesblockchain.com` servida por la aplicación |
+| **S6** | M4 | Pulido (opcional) | Estética definitiva, textos de marca, README final |
 
 ---
 
@@ -49,7 +51,7 @@
 2. Preflight de solo lectura → `docs/PREFLIGHT.md`, contrastado con la KB.
 3. Verificar versiones vigentes (Java 21 LTS, Spring Boot 3.x, Maven, Node 22, React, Vite) → ADR.
 4. Presentar el plan del Hito 0 y **esperar el OK** del propietario.
-5. Con el OK: levantar el esqueleto con Docker Compose, comprobar `/actuator/health`, dejar el CI en verde y crear `CLAUDE.md` §9 (resumen de la KB).
+5. Con el OK: levantar el esqueleto con Docker Compose, comprobar `/actuator/health`, dejar el CI en verde y completar `CLAUDE.md` §9 (resumen de la KB).
 
 **Criterio de salida**
 
@@ -60,26 +62,30 @@
 - [ ] `docs/ESTADO.md` y `docs/BITACORA.md` actualizados.
 - [ ] El agente informa al propietario de que ya puede pasar a modo autónomo (D12) y de qué queda fuera del perímetro.
 
-**No entra:** contenido, panel, despliegue en `www`.
+**No entra:** contenido, panel, páginas públicas, despliegue en `www`.
 
 ---
 
-## S1 · Contenido y lectura pública (M1)
+## S1 · Contenido, lectura pública y páginas de presentación (M1)
 
-**Objetivo:** que el sitio se vea con contenido real de ejemplo.
+**Objetivo:** que el sitio se vea con contenido real de ejemplo y con las dos páginas de presentación en el menú.
 
 **Alcance**
 
 - Módulos `content` (artículos y páginas), `taxonomy` (categorías y etiquetas) y `media`.
-- Migraciones Flyway y seeds de ejemplo (`tools/seed_content.py`).
+- Migraciones Flyway y seeds de ejemplo (`tools/seed_content.py`); aplicar `V2__devlog.sql`.
 - Thymeleaf: portada, listado paginado, página de artículo, páginas por slug, glosario.
 - Búsqueda de texto completo con `tsvector` + índice GIN.
 - `sitemap.xml`, `robots.txt`, metadatos y Open Graph.
+- **Menú principal con cuatro enlaces:** Artículos · Glosario · DevLog · Acerca de.
+- **Página DevLog:** lista las entradas de `devlog_entry` de la más reciente a la más antigua, una tarjeta por sesión, con fecha y pasos. Se crea la entrada de **S0** a partir de `docs/BITACORA.md`.
+- **Página Acerca de:** se crea con texto provisional visible (marcado como provisional), a la espera de la entrevista de S4.
 - Tests de dominio y de integración con Testcontainers.
 
 **Criterio de salida**
 
 - [ ] El sitio se ve en el navegador con artículos de ejemplo.
+- [ ] DevLog y Acerca de accesibles desde el menú, con la entrada de S0 publicada.
 - [ ] La búsqueda devuelve resultados relevantes.
 - [ ] `mvn -B verify` en verde y reglas de ArchUnit pasando.
 - [ ] `docs/COBERTURA_REQUISITOS.md` al día.
@@ -95,7 +101,7 @@
 **Alcance**
 
 - Módulo `users`: sesión con cookie HttpOnly, CSRF, hash bcrypt, dos roles (ADMIN, EDITOR), límite de tasa en el login, bloqueo temporal.
-- API REST `/api/v1` para contenido, taxonomías y medios: DTO, validación, errores RFC 7807, paginación.
+- API REST `/api/v1` para contenido, taxonomías, medios y **entradas del DevLog**: DTO, validación, errores RFC 7807, paginación.
 - OpenAPI generado y publicado como artefacto de CI.
 - Auditoría de acciones del panel.
 - Autorización comprobada **en el servidor**, endpoint por endpoint.
@@ -103,7 +109,7 @@
 **Criterio de salida**
 
 - [ ] Login y logout funcionan; los roles restringen de verdad.
-- [ ] La API responde y está documentada en OpenAPI.
+- [ ] La API responde y está documentada en OpenAPI, incluidas las entradas del DevLog.
 - [ ] Tests de seguridad (MockMvc) en verde.
 
 **No entra:** la SPA del panel (S3).
@@ -131,7 +137,29 @@
 
 ---
 
-## S4 · Operación y publicación (M3)
+## S4 · Entrevista y página «Acerca de» (M2.5)
+
+**Objetivo:** que la página personal del sitio diga quién es el propietario, con su voz.
+
+**Alcance**
+
+1. **Entrevista** siguiendo la guía de `docs/CONTENIDO.md` §2: preguntas en bloques de tres o cuatro, esperando respuestas. El agente **no inventa ni adorna**.
+2. Borrador con la estructura recomendada (quién soy · por qué este proyecto · cómo trabajo · fuera del código), entre 150 y 300 palabras, en primera persona.
+3. Revisión con el propietario: se muestra el texto completo y se piden cambios.
+4. Publicación en la página `acerca-de` **solo tras su aprobación**.
+5. Revisión del DevLog acumulado: que las entradas se lean bien y aporten valor.
+
+**Criterio de salida**
+
+- [ ] Página «Acerca de» publicada con texto aprobado por el propietario.
+- [ ] DevLog revisado: entradas legibles, concisas y sin métricas inventadas.
+- [ ] Ninguna de las dos páginas menciona empresa, vacante ni proceso de selección.
+
+**Nota:** es una sesión corta (30–45 min). No requiere escribir código más allá de publicar la página.
+
+---
+
+## S5 · Operación y publicación (M3)
 
 **Objetivo:** publicar en `www` y dejar la operación resuelta.
 
@@ -147,19 +175,19 @@
 
 - [ ] `https://www.redesblockchain.com` servida por la aplicación.
 - [ ] Copia de seguridad automática y una restauración probada.
-- [ ] Rollback probado: volver a la imagen anterior.
+- [ ] Rollback probado: volver a la imagen anterior (tag por SHA).
 - [ ] Checklist de hardening completo.
 - [ ] Nada instalado en el host y nada modificado de lo que ya funcionaba.
 
 ---
 
-## S5 · Pulido (M4, opcional)
+## S6 · Pulido (M4, opcional)
 
 **Objetivo:** que el proyecto se vea como lo que el propietario quiere.
 
 **Alcance**
 
-- Estética definitiva del sitio y del panel (la idea: cyberpunk / TRON / Star Wars).
+- Estética definitiva del sitio y del panel (la idea: cyberpunk / TRON / Star Wars), **incluidas las páginas DevLog y Acerca de**.
 - Eslogan y textos de marca; contenido propio en lugar de seeds.
 - Glosario ampliado, pulido del README y del diagrama.
 
@@ -168,7 +196,7 @@
 - [ ] El sitio y el panel con la identidad visual definitiva.
 - [ ] README final y ADRs cerrados.
 
-**Nota:** nada de S1–S4 depende de esta sesión. Si el tiempo aprieta, el proyecto es entregable al cerrar S4.
+**Nota:** nada de S1–S5 depende de esta sesión. Si el tiempo aprieta, el proyecto es entregable al cerrar S5.
 
 ---
 

@@ -87,20 +87,30 @@ docker compose logs -f app
 - `docs/PRD.md` — producto, alcance del MVP y cobertura de requisitos
 - `docs/CONTEXTO_TECNICO.md` — la KB del servidor, qué se sabe del VPS, preflight y restricciones
 - `docs/ESTANDARES.md` — reglas de ingeniería (vinculantes) y protocolo de sesiones
-- `docs/SESIONES.md` — plan de sesiones S0–S5: objetivo, alcance y criterio de salida de cada una
+- `docs/CONTENIDO.md` — **DevLog y Acerca de:** formato, reglas de escritura y guía de entrevista
+- `docs/SESIONES.md` — plan de sesiones S0–S6: objetivo, alcance y criterio de salida de cada una
 - `docs/PROMPTS_SESIONES.md` — prompt a pegar al abrir cada sesión
 - `docs/ESTADO.md` — **dónde estamos ahora** (única fuente de verdad)
-- `docs/BITACORA.md` — historial de sesiones
+- `docs/BITACORA.md` — historial técnico de sesiones
 - `docs/PROMPT_INICIAL.md` — primer mensaje de la sesión S0
 - `docs/adr/` — decisiones de arquitectura
 - `docs/COBERTURA_REQUISITOS.md` — tabla requisito → evidencia en el código
 
 ## Cómo se construye (varias sesiones)
 
-El sistema se construye en **seis sesiones** (S0–S5). El contexto no viaja en la conversación: vive en los archivos del repositorio.
+El sistema se construye en **siete sesiones** (S0–S6). El contexto no viaja en la conversación: vive en los archivos del repositorio.
 
 1. Abrir Claude Code en la carpeta del proyecto (el `CLAUDE.md` se carga solo).
 2. Pegar el prompt de la sesión que toque (`docs/PROMPTS_SESIONES.md`; S0 usa `docs/PROMPT_INICIAL.md`).
-3. El agente lee `docs/ESTADO.md`, ejecuta la sesión y al cerrarla actualiza `ESTADO.md` y `BITACORA.md`, hace commit y push, y muestra el prompt de la siguiente.
+3. El agente lee `docs/ESTADO.md`, ejecuta la sesión y al cerrarla actualiza `ESTADO.md` y `BITACORA.md`, **escribe la entrada del DevLog**, hace commit y push, y muestra el prompt de la siguiente.
+
+## Las dos páginas de presentación
+
+El sitio incluye dos páginas públicas, accesibles desde el menú principal, que cuentan el proyecto y a su autor:
+
+- **DevLog** — una entrada por sesión, con la fecha de ejecución y los pasos realizados, en forma concisa y legible. Lo escribe el agente al cerrar cada sesión.
+- **Acerca de** — la presentación personal del propietario. Se redacta en la sesión S4 a partir de una entrevista, y se publica solo con su aprobación.
+
+Formato, reglas de escritura y guía de la entrevista: `docs/CONTENIDO.md`.
 
 > **Este repositorio se despliega en un VPS que ya está en producción y tiene sus propias reglas.** Antes de proponer nada, el agente debe localizar y leer la **KB del servidor** en `/home/phantom/Sync/KB` (ver `docs/CONTEXTO_TECNICO.md` §0): es de **solo lectura**, no se instala nada nuevo y no se modifica lo que ya funciona.

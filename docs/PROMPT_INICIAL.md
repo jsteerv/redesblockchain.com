@@ -6,7 +6,7 @@
 
 Hola. Construimos **redesblockchain.com**: un sitio de contenidos sobre blockchain con panel de administración, en Spring Boot, desplegado en este VPS con Docker. Yo soy el propietario del proyecto y reviso todo antes de integrar.
 
-**0. Esto es la sesión S0 de varias.** El proyecto se construye en seis sesiones (S0–S5) descritas en `docs/SESIONES.md`. El contexto no viaja en la conversación: vive en los archivos del repositorio. `CLAUDE.md` se carga solo; `docs/ESTADO.md` dice dónde estamos y lo actualizas tú en cada punto de control y al cerrar.
+**0. Esto es la sesión S0 de varias.** El proyecto se construye en siete sesiones (S0–S6) descritas en `docs/SESIONES.md`. El contexto no viaja en la conversación: vive en los archivos del repositorio. `CLAUDE.md` se carga solo; `docs/ESTADO.md` dice dónde estamos y lo actualizas tú en cada punto de control y al cerrar.
 
 **1. Lee antes de actuar, en este orden**
 
@@ -15,7 +15,8 @@ Hola. Construimos **redesblockchain.com**: un sitio de contenidos sobre blockcha
 3. `docs/CONTEXTO_TECNICO.md`
 4. `docs/ESTANDARES.md`
 5. `docs/COBERTURA_REQUISITOS.md`
-6. `docs/SESIONES.md` — y la sección **S0** en particular
+6. `docs/CONTENIDO.md` — las dos páginas de presentación del sitio (DevLog y Acerca de)
+7. `docs/SESIONES.md` — y la sección **S0** en particular
 
 **2. Lee la KB del servidor (antes del preflight).** Está en **`/home/phantom/Sync/KB`**. Léela completa: te dice qué hay instalado, cómo se opera el servidor y qué convenciones rigen.
 
@@ -53,6 +54,8 @@ No empieces a escribir código hasta que te diga «OK».
 **8. Al cerrar la sesión (obligatorio)**
 
 Ejecuta el ritual de cierre de `CLAUDE.md` §8: actualiza `docs/ESTADO.md`, añade la entrada a `docs/BITACORA.md`, escribe ADR si decidiste algo relevante, haz commit y push, y **muéstrame el prompt de la sesión S1** (está en `docs/PROMPTS_SESIONES.md`).
+
+En S0 el sitio todavía no existe, así que la entrada del DevLog de esta sesión **no se escribe ahora**: se creará en S1, a partir de `docs/BITACORA.md`.
 
 Confírmame que leíste los documentos y que ya leíste la KB, y empieza por el preflight.
 
