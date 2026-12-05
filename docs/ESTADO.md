@@ -76,4 +76,4 @@ Arrancar **S1**: pegar el prompt de S1 de `docs/PROMPTS_SESIONES.md`. La aplicac
 | Puerto de la app | `127.0.0.1:8090` (el 8080 del host está ocupado por otro servicio) |
 | Dominio | `www.redesblockchain.com` — aparcado; no está en Cloudflare ni apunta al VPS |
 | GitHub | Remoto por SSH (`github-jsteerv`). `gh` tiene guardada la cuenta `jsteerv`: se usa con `env -u GITHUB_TOKEN gh …`, porque la variable `GITHUB_TOKEN` es de otra cuenta |
-| Rama local | `docs/s0-preflight-detallado`: versión detallada del preflight. **No subir** |
+| Archivo local | `docs/PREFLIGHT.local.md` (ignorado por git): versión detallada del preflight. **No se sube** |

@@ -28,3 +28,6 @@ dist/
 *.log
 logs/
 tmp/
+
+# Documentos locales con detalle de infraestructura: nunca se suben
+docs/*.local.md

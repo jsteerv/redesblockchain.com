@@ -14,6 +14,7 @@ La construcción se reparte en varias sesiones (S0–S6, ver `docs/SESIONES.md`)
 - **Nada importante vive solo en el chat.** Si una decisión, un bloqueo o un hallazgo no está en un archivo del repositorio, la sesión siguiente no lo sabe y se pierde.
 - **Una sesión, un objetivo.** No se mezclan hitos; lo que se desvíe se anota en `ESTADO.md` como pendiente de la sesión que corresponda.
 - **`docs/PREFLIGHT.md` se escribe una vez** (S0) y se reutiliza: no se re-descubre el servidor en cada sesión.
+- **Plan antes de actuar.** Cada bloque de trabajo (una tarea, un PR, un despliegue) se presenta antes de ejecutarlo: qué se va a hacer, los comandos exactos, qué no hacen y el resultado esperado. Se espera el OK del propietario. Aprobado el plan, el agente ejecuta sin volver a preguntar lo que está en el perímetro de autonomía de `CLAUDE.md` §4.3; fuera de él, confirmación explícita comando por comando.
 
 ## 0.2 Contenido de presentación: DevLog y «Acerca de»
 
@@ -116,6 +117,7 @@ Código, comentarios, documentación e interfaz **en español**. Nombres que dig
 - **README:** qué es, cómo se ejecuta, cómo se prueba, cómo se despliega.
 - **ADRs** en `docs/adr/` para las decisiones que se puedan discutir en una entrevista.
 - `docs/COBERTURA_REQUISITOS.md` se mantiene al día: cada requisito, con su evidencia en el código.
+- **El repositorio es público.** Los documentos se escriben para el lector externo: sin IPs, sin dominios ni servicios ajenos al proyecto, sin listados de firewall y sin credenciales. El detalle de infraestructura va a un archivo local ignorado por git (`docs/PREFLIGHT.local.md`).
 
 ## 12. Definition of done
 

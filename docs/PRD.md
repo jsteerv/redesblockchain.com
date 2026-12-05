@@ -188,7 +188,7 @@ Cada hito deja algo ejecutable y termina con una revisión del propietario. Esti
 | D9 | Nombre | **«Redes Blockchain»**; eslogan y descripción se definen en M4 |
 | D10 | Idioma | **Español** (código, comentarios, interfaz y documentación) |
 | D11 | Lombok | **No se usa**: records y constructores explícitos |
-| D12 | Autonomía del agente | Máxima: confirmación de acciones **solo hasta cerrar M0**; después, modo autónomo (`--dangerously-skip-permissions`) **con la autonomía confinada a lo que vive dentro de Docker**. El agente debe avisar con claridad **cuándo** puede happen ese cambio de modo |
+| D12 | Autonomía del agente | Máxima: confirmación de acciones **solo hasta cerrar M0**; después, modo autónomo (`--dangerously-skip-permissions`) **con la autonomía confinada a lo que vive dentro de Docker y a las operaciones de git del proyecto (commit, push de rama y apertura de PR), siempre con el plan aprobado**. El merge a `main` y todo lo demás requieren confirmación explícita. El agente debe avisar con claridad **cuándo** puede pasar ese cambio de modo |
 
 ### 7.2 Relación con el servidor: proyecto efímero y servidor intocable
 
@@ -202,9 +202,13 @@ Este proyecto **es efímero**: el sitio y su contenido se reescribirán en los p
 ### 7.3 Sobre D12 en la práctica
 
 - Hasta el cierre de **M0**, el agente pide confirmación para cualquier acción.
-- Al cerrar M0, el agente **informa al propietario** de que ya puede cambiar a modo autónomo, con el comando exacto (`claude --dangerously-skip-permissions`, o el conmutador del propio cliente) y de qué queda fuera del perímetro de Docker.
-- Fuera de Docker, el agente **no toca** proxy inverso del host, systemd, firewall, DNS, certificados del host, cron ni otras bases de datos: solo lo que el owner approve explícitamente.
+- Al cerrar M0, el agente **informa al propietario** de que ya puede cambiar a modo autónomo, con el comando exacto (`claude --dangerously-skip-permissions`, o el conmutador del propio cliente) y de qué queda fuera del perímetro.
+- **Plan antes de actuar:** cada bloque de trabajo se presenta (qué se va a hacer, comandos, qué no hacen, resultado esperado) y se espera el OK.
+- Con el plan aprobado, el agente ejecuta sin volver a preguntar lo que vive dentro de Docker y las operaciones de git del proyecto: commit, push de rama y apertura de PR.
+- Fuera de ese perímetro, el agente **no toca** el proxy inverso del host, systemd, firewall, DNS, certificados del host, cron, bases de datos ni paquetes del sistema: solo lo que el propietario apruebe explícitamente, comando por comando.
+- El **merge a `main`** lo hace el propietario.
 - Los cambios de DNS en Cloudflare los hace el propietario (o el agente, previa confirmación explícita, porque son la cuenta del cliente).
+- El detalle operativo está en `CLAUDE.md` §4.
 
 ---
 

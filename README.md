@@ -68,7 +68,7 @@ cd frontend && npm run build             # genera dist/ (lo consume el Dockerfil
 cd frontend && npm test                  # Vitest
 
 # Utilidades Python
-python3 tools/health_check.py --url http://localhost:8080/actuator/health
+python3 tools/health_check.py --url http://localhost:8090/actuator/health
 python3 tools/seed_content.py            # genera el dataset de ejemplo
 
 # Contenedores
