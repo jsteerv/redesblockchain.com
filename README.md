@@ -21,9 +21,12 @@ docker compose up -d --build
 #   docker compose --profile local up -d
 ```
 
+En el VPS, `bash tools/preparar_entorno.sh` genera los passwords, escribe `.env` con
+permisos 600 y deja listo el SQL que crea la base de datos y los roles del proyecto.
+
 | Servicio | Puerto | Nota |
 |---|---|---|
-| `app` | `127.0.0.1:8080` | Spring Boot + SPA compilada. Publicada **solo en loopback**: el Caddy del host la enruta ahí y no es accesible desde fuera |
+| `app` | `127.0.0.1:8090` | Spring Boot + SPA compilada. Publicada **solo en loopback**: el Caddy del host la enruta ahí y no es accesible desde fuera |
 | `db` | 5432 | Solo con `--profile local`; en el servidor se usa el PostgreSQL existente |
 
 **Caddy no se levanta aquí:** se reutiliza el del servidor. `infra/Caddyfile` contiene el *fragmento* de sitio que se añade a su configuración (lo aplica el propietario), nunca un archivo que se copie encima.

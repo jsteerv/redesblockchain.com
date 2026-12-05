@@ -26,9 +26,22 @@ services:
       - media:/var/lib/rbc/media
     # La app se publica SOLO en loopback del host: el Caddy del host la enruta ahi.
     # Con "expose" (solo red de contenedores) el Caddy del host no llegaria y daria 502.
+    # Puerto 8090: el 8080 del host lo ocupa otro servicio.
     ports:
-      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:8090:8080"
+    # Nombre con el que el contenedor alcanza al host (su PostgreSQL) desde dentro.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     networks: [rbc]
+    # El contenedor corre como usuario no root y no necesita ninguna capacidad.
+    cap_drop:
+      - ALL
+    # Rotacion de logs: sin esto el disco del host se llena.
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     deploy:
       resources:
         limits:

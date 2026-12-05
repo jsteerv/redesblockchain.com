@@ -13,3 +13,12 @@ services:
   app:
     image: ghcr.io/jsteerv/redesblockchain.com:latest
     pull_policy: always
+
+# Red: en el VPS la app usa la red `bridge` por defecto de Docker. Es la unica subred de
+# contenedores desde la que el firewall del host deja llegar a su PostgreSQL (5432), asi que
+# no se crea una red propia ni se toca el firewall. En desarrollo local se usa la red `rbc`
+# del compose base, donde `app` y `db` se resuelven por nombre.
+networks:
+  rbc:
+    name: bridge
+    external: true

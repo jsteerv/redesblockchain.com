@@ -29,11 +29,6 @@ spring:
     multipart:
       max-file-size: 5MB
       max-request-size: 10MB
-  rabbitmq:
-    host: ${RABBITMQ_HOST:localhost}
-    port: ${RABBITMQ_PORT:5672}
-    username: ${RABBITMQ_USER:rbc}
-    password: ${RABBITMQ_PASSWORD:}
   web:
     locale: es
     locale-resolver: fixed
