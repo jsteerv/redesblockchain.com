@@ -180,15 +180,17 @@ describe('Editor de artículos', () => {
     const user = userEvent.setup()
     renderApp('/articulos/7', RUTAS_EDITOR)
 
-    await user.click(await screen.findByRole('button', { name: boton }))
+    const accion = await screen.findByRole('button', { name: boton })
+    // Un artículo archivado no se edita: los campos están deshabilitados.
+    expect((screen.getByLabelText('Título') as HTMLInputElement).disabled).toBe(estado === 'ARCHIVADO')
+
+    await user.click(accion)
 
     await waitFor(() =>
       expect(
         llamadas.some((llamada) => llamada.metodo === 'POST' && llamada.url === `/api/v1/articulos/7/${ruta}`),
       ).toBe(true),
     )
-    // Un artículo archivado no se edita: los campos están deshabilitados.
-    expect((screen.getByLabelText('Título') as HTMLInputElement).disabled).toBe(estado === 'ARCHIVADO')
   })
 
   it('sube una imagen y la inserta en el contenido', async () => {
@@ -216,7 +218,13 @@ describe('Editor de artículos', () => {
     ])
     const user = userEvent.setup()
     renderApp('/articulos/7', RUTAS_EDITOR)
-    await screen.findByDisplayValue('# Bitcoin\n\nCuerpo.')
+    // El valor del área de texto se comprueba directamente: findByDisplayValue normaliza
+    // los saltos de línea y no encontraría un texto multilínea.
+    await waitFor(() =>
+      expect((screen.getByLabelText('Contenido (Markdown)') as HTMLTextAreaElement).value).toBe(
+        '# Bitcoin\n\nCuerpo.',
+      ),
+    )
 
     const selector = document.querySelector('input[type="file"]') as HTMLInputElement
     await user.upload(selector, new File(['png'], 'foto.png', { type: 'image/png' }))
