@@ -113,7 +113,7 @@ class BusquedaIntegrationTest extends IntegrationTest {
      */
     private void publicar(String titulo, String slug, String resumen, String cuerpo) {
         Article articulo = new Article(titulo, slug, resumen, cuerpo, AHORA);
-        articulo.publish(AHORA);
+        articulo.publicar(AHORA);
         repository.saveAndFlush(articulo);
     }
 }
