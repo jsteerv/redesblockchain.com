@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MvcResult;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.greaterThanOrEqualTo;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
@@ -220,6 +221,53 @@ class ArticuloApiTest extends ApiTest {
                 .contentType(MediaType.APPLICATION_JSON).content(NUEVO))
             .andExpect(status().isForbidden())
             .andExpect(jsonPath("$.code").value("CSRF_INVALID"));
+    }
+
+    @Test
+    void shouldFiltrarPorTextoWhenSePideElListado() throws Exception {
+        crear();
+
+        mockMvc.perform(get("/api/v1/articulos").param("q", "PRUEBA").with(comoEditor()))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.totalElements").value(1))
+            .andExpect(jsonPath("$.content[0].slug").value(SLUG));
+
+        mockMvc.perform(get("/api/v1/articulos").param("q", "prueba").param("status", "BORRADOR")
+                .with(comoEditor()))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.totalElements").value(1));
+
+        mockMvc.perform(get("/api/v1/articulos").param("q", "prueba").param("status", "PUBLICADO")
+                .with(comoEditor()))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.totalElements").value(0));
+
+        mockMvc.perform(get("/api/v1/articulos").param("q", "  ").with(comoEditor()))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.totalElements").value(greaterThanOrEqualTo(5)));
+    }
+
+    @Test
+    void shouldDevolverElHtmlDelSitioWhenSePideLaVistaPrevia() throws Exception {
+        String markdown = """
+                {"markdown": "# Titulo\\n\\n**negrita** y <script>alert(1)</script>"}
+                """;
+
+        mockMvc.perform(post("/api/v1/articulos/vista-previa").with(comoEditor()).with(csrf())
+                .contentType(MediaType.APPLICATION_JSON).content(markdown))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.html").value(containsString("<h2>Titulo</h2>")))
+            .andExpect(jsonPath("$.html").value(containsString("<strong>negrita</strong>")))
+            // El HTML crudo del Markdown se escapa: lo que se ve es lo que se publicara.
+            .andExpect(jsonPath("$.html").value(not(containsString("<script>"))));
+    }
+
+    @Test
+    void shouldDevolver400WhenLaVistaPreviaNoTieneMarkdown() throws Exception {
+        mockMvc.perform(post("/api/v1/articulos/vista-previa").with(comoEditor()).with(csrf())
+                .contentType(MediaType.APPLICATION_JSON).content("{}"))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
     }
 
     @Test

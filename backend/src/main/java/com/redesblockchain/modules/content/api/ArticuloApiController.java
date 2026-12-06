@@ -6,6 +6,8 @@ import com.redesblockchain.modules.content.application.ArticuloEditado;
 import com.redesblockchain.modules.content.application.ArticuloNuevo;
 import com.redesblockchain.modules.content.application.ArticuloResumen;
 import com.redesblockchain.modules.content.application.RevisionDto;
+import com.redesblockchain.modules.content.application.VistaPreviaDto;
+import com.redesblockchain.modules.content.application.VistaPreviaRequest;
 import com.redesblockchain.modules.content.application.ArticleService;
 import com.redesblockchain.modules.users.application.UsuarioAutenticado;
 import com.redesblockchain.shared.api.RespuestaPaginada;
@@ -17,6 +19,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -53,12 +56,22 @@ public class ArticuloApiController {
 
     @GetMapping
     @Operation(summary = "Listar los artículos de cualquier estado",
-            description = "El parametro status admite BORRADOR, PUBLICADO o ARCHIVADO.")
+            description = "El parametro status admite BORRADOR, PUBLICADO o ARCHIVADO. "
+                    + "El parametro q filtra por título o slug que lo contengan.")
     public RespuestaPaginada<ArticuloResumen> listar(
             @RequestParam(name = "page", defaultValue = "0") @Min(0) int page,
             @RequestParam(name = "size", defaultValue = "20") @Min(1) @Max(Paginacion.TAMANO_MAXIMO) int size,
-            @RequestParam(name = "status", required = false) String status) {
-        return RespuestaPaginada.de(articulos.listar(page, size, status));
+            @RequestParam(name = "status", required = false) String status,
+            @RequestParam(name = "q", required = false) @Size(max = 100, message = "{limite.caracteres}") String q) {
+        return RespuestaPaginada.de(articulos.listar(page, size, status, q));
+    }
+
+    @PostMapping("/vista-previa")
+    @Operation(summary = "Renderizar Markdown como lo verá el sitio público",
+            description = "Usa el mismo renderizador que las páginas públicas, así que la vista previa "
+                    + "del editor coincide con el artículo publicado.")
+    public VistaPreviaDto vistaPrevia(@Valid @RequestBody VistaPreviaRequest datos) {
+        return new VistaPreviaDto(articulos.vistaPrevia(datos.markdown()));
     }
 
     @GetMapping("/{id}")

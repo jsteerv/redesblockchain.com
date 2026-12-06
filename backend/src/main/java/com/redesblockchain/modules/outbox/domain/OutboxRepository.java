@@ -21,4 +21,6 @@ public interface OutboxRepository {
 
     /** Ultimos eventos registrados, del mas reciente al mas antiguo. */
     List<OutboxEvent> ultimos(int limite);
+
+    long contarPorEstado(EstadoEvento estado);
 }

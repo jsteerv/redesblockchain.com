@@ -51,8 +51,9 @@
 
 ## En curso
 
-- **EN CURSO (S3, bloque 4):** SPA del panel, pendiente de empezar. Plan de S3 aprobado por el propietario el 2026-12-06: cuatro PR (flujo editorial y outbox; `savings`; subida de medios; SPA del panel), despliegue y cierre. Decisiones: sí a `desarchivar`; el dashboard no muestra visitas; los tests del frontend van solo en el CI.
-- **PR abiertos, pendientes del merge del propietario (en este orden):** #17 flujo editorial y outbox, #18 módulo `savings`, #19 subida de medios. Cada rama sale de la anterior; el bloque 4 (SPA) se apoyará en las tres.
+- **EN CURSO (S3, bloque 5):** despliegue en el VPS y verificación visual. Plan de S3 aprobado por el propietario el 2026-12-06: cuatro PR (flujo editorial y outbox; `savings`; subida de medios; SPA del panel), despliegue y cierre. Decisiones: sí a `desarchivar`; el dashboard no muestra visitas; los tests del frontend van solo en el CI.
+- **PR abiertos, pendientes del merge del propietario (en este orden):** #17 flujo editorial y outbox, #18 módulo `savings`, #19 subida de medios, #20 SPA del panel. Cada rama sale de la anterior.
+- **Sin `package-lock.json`:** el host no tiene npm y el propietario decidió que los tests del frontend vayan solo en el CI. Generar el lock file requiere ejecutar npm (en un contenedor temporal o en el host): pendiente de autorización del propietario.
 
 ## Pendiente
 
