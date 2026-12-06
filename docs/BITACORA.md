@@ -206,7 +206,7 @@
 - Auditoría en `shared/audit`: `AuditService.registrar` con `Propagation.MANDATORY`,instantánea JSON del antes y el después. `V6__usuarios_y_auditoria.sql` siembra los roles, crea el índice del listado y revoca `UPDATE` y `DELETE` al rol de la aplicación sobre `audit_log` y `article_revision`.
 - OpenAPI acotado a `/api/v1/**`; `OpenApiTest` escribe `target/openapi.json` y el CI lo publica como artefacto `openapi`.
 - Páginas provisionales `/admin/login` y `/admin` con Thymeleaf, hasta la SPA de S3.
-- Tests: 244 en verde (7 reglas de ArchUnit, 189 de integración con Testcontainers y MockMvc, 48 unitarios).
+- Tests: 245 en verde (7 reglas de ArchUnit, 190 de integración con Testcontainers y MockMvc, 48 unitarios).
 - `docs/adr/0005-identidad-y-api-del-panel.md` con las decisiones de la sesión.
 - `V7__devlog_s2.sql`: entrada del DevLog de S2, publicada con la aprobación del propietario.
 

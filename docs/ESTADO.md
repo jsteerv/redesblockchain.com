@@ -44,7 +44,7 @@
   - Auditoría de acciones en `shared/audit`, en la misma transacción que la acción. La migración V6 siembra los roles y revoca `UPDATE` y `DELETE` al rol de la aplicación sobre `audit_log` y `article_revision`.
   - Contrato OpenAPI en `/api/v1/openapi`, publicado como artefacto `openapi` del CI.
   - Páginas provisionales `/admin/login` y `/admin` hasta que llegue la SPA de S3.
-  - 244 tests en verde: 7 reglas de ArchUnit, 189 de integración con Testcontainers y MockMvc, 48 unitarios.
+  - 245 tests en verde: 7 reglas de ArchUnit, 190 de integración con Testcontainers y MockMvc, 48 unitarios. La entrada del DevLog registra 244, el recuento en el momento de aprobarla.
   - Decisiones en `docs/adr/0005-identidad-y-api-del-panel.md`.
   - Entrada del DevLog de S2 (`V7__devlog_s2.sql`), publicada con la aprobación del propietario.
 
