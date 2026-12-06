@@ -7,7 +7,7 @@
 - **Sesión actual:** S3 en curso
 - **Hito:** M2b (sesión S3)
 - **Repositorio:** <https://github.com/jsteerv/redesblockchain.com> (público)
-- **Rama:** `main` — S2 integrada (PR #16) y desplegada. S3 está en cuatro PR abiertos (#17–#20), con el CI en verde, pendientes del merge del propietario
+- **Rama:** `main` — S3 integrada (PR #17–#20) y desplegada el 2026-12-06. El PR #21 (corrección del panel) está abierto y pendiente del merge del propietario
 - **Plan:** siete sesiones, S0–S6 (`docs/SESIONES.md`)
 
 ## Hecho
@@ -51,9 +51,9 @@
 
 ## En curso
 
-- **EN CURSO (S3, bloque 5):** despliegue en el VPS y verificación visual. No puede empezar hasta que el propietario integre los cuatro PR y autorice la copia de seguridad y el despliegue.
-- **PR abiertos, pendientes del merge del propietario (en este orden):** #17 flujo editorial y outbox, #18 módulo `savings`, #19 subida de medios, #20 SPA del panel. Cada rama sale de la anterior; el CI está en verde en los cuatro (backend, frontend con Vitest, compose e imagen).
-- **Suite de backend:** 432 tests en verde en el contenedor del perfil `test`.
+- **EN CURSO (S3, bloque 5):** desplegado en el VPS con la imagen de los PR #17–#20: copia de seguridad previa, migraciones V8 y V9 aplicadas, contenedor `healthy` y sitio público verificado con `verificar-sitio` (12 capturas, sin errores de consola, cero infracciones de accesibilidad). **Falta:** integrar el PR #21, volver a desplegar y hacer la demostración del hito (el propietario crea y publica un artículo en el panel; el agente lo comprueba en el sitio).
+- **PR #21 abierto:** `/admin/login` sin sesión se redirigía a sí mismo en un bucle (el filtro de autorización también se aplica al reenvío al `index.html` de la SPA). La corrección hace público `/admin/index.html`. CI en verde.
+- **Suite de backend:** 432 tests en verde en el contenedor del perfil `test`. Frontend: 21 tests de Vitest y build en el CI.
 - **Sin `package-lock.json`:** el host no tiene npm y el propietario decidió que los tests del frontend vayan solo en el CI. Generar el lock file requiere ejecutar npm (en un contenedor temporal o en el host): pendiente de autorización del propietario.
 
 ## Pendiente
@@ -65,7 +65,7 @@
 
 ## Bloqueos pendientes de decisión del propietario
 
-- **S3, para seguir:** integrar los PR #17, #18, #19 y #20 en ese orden; autorizar la copia de seguridad de la base del proyecto y el despliegue (aplica las migraciones V8 y V9); decidir si se genera `frontend/package-lock.json`.
+- **S3, para seguir:** integrar el PR #21; después, el propietario crea y publica un artículo en el panel y el agente lo comprueba en el sitio. Decidir si el frontend pasa a pnpm (`pnpm-lock.yaml`) o se queda con npm sin lock file.
 - **S5 (no bloquea S3):** el DNS ya está en Cloudflare con el proxy activo (comprobado el 2026-12-06) y el propietario puso el modo SSL/TLS Full (strict). Queda el bloque de Caddy del host.
 
 ## Decisiones ya tomadas que no se re-litigan
