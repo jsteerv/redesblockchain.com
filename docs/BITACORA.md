@@ -280,3 +280,37 @@
 
 - Un panel no está probado hasta que alguien entra con credenciales reales: los atajos de los tests (`with(csrf())`, MockMvc) no sustituyen al flujo real, y dos fallos de producción solo aparecieron así.
 - Los tests de la SPA con `fetch` simulado encuentran pronto los errores del cliente, pero no los del servidor: para eso hace falta un test de integración que pase por la cookie.
+
+---
+
+## 2026-12-06 · S4 · Entrevista y página «Acerca de» (M2.5)
+
+**Qué se hizo**
+
+- Entrevista al propietario por bloques, siguiendo la guía de `docs/CONTENIDO.md` §2. Borrador de 283 palabras con la estructura recomendada, revisado en dos rondas.
+- `V10__devlog_s3.sql`: entrada del DevLog de S3, aprobada por el propietario y publicada.
+- `V11__acerca_de.sql`: texto definitivo de la página «Acerca de». La primera imagen de una página fija se muestra como retrato circular (`site.css`).
+- Marcador de posición para la fotografía (`static/placeholder/foto-acerca.svg`): una silueta neutra, no la foto de otra persona.
+- Revisión del DevLog acumulado (S0–S2): entradas legibles, viñetas dentro del límite y métricas comprobadas (8, 68 y 244 tests).
+- Tests: 442 en verde (441 tras el PR #25; uno más con la entrada de S4).
+- Desplegado en el VPS (PR #25): copia de seguridad previa (`~/rbc-redesblockchain-20261206-1823.dump`), V10 y V11 aplicadas.
+- Revisión visual con `agent-browser`: «Acerca de» y DevLog en escritorio, «Acerca de» en móvil y en modo oscuro, y portada. Sin errores de consola ni desbordamiento horizontal. La auditoría de accesibilidad encontró una infracción en «Acerca de» (nivel de encabezado), corregida en V12.
+
+**Decisiones**
+
+- El texto de «Acerca de» no menciona la empresa ni la vacante: solo lo que el propietario respondió y aprobó.
+- La foto es un marcador de posición hasta que el propietario envíe la suya.
+- Tono formal con un único toque de humor.
+
+**Incidencias**
+
+- La auditoría de accesibilidad detectó que «Acerca de» saltaba del `h1` al `h3`: el renderizador baja un nivel los encabezados del Markdown y el contenido usaba `##`. Corregido en V12 con `#`. No se editó V11, que ya estaba aplicada.
+- El texto de la entrada del DevLog de S3 se había aprobado en el chat de la sesión anterior y no estaba en el repositorio; se redactó de nuevo desde la bitácora y el propietario lo aprobó.
+- La primera pasada de la suite con V12 falló por una comprobación mal escrita en el test (esperaba saltos de línea dentro del `h2`); corregida.
+- Cuatro capturas de la revisión visual se guardaron con rutas relativas en la carpeta del proyecto en lugar de `/tmp/rbc-capturas`; se borraron.
+
+**Aprendizaje**
+
+- Un salto de nivel de encabezado no se ve en la captura: lo detecta la auditoría de accesibilidad. Conviene ejecutarla en cada página que cambie, no solo en la portada.
+- El texto que se aprueba en el chat no queda en el repositorio: si se va a publicar después, hay que guardarlo en un archivo.
+- Las rutas relativas de `agent-browser` se resuelven desde la carpeta del proyecto, no desde el directorio de trabajo del comando: hay que usar rutas absolutas.

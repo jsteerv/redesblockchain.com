@@ -137,7 +137,10 @@ class SitioPublicoTest extends IntegrationTest {
             .andExpect(content().string(containsString("Jesús David Steer Varela")))
             .andExpect(content().string(containsString("Cartagena de Indias")))
             .andExpect(content().string(containsString("<img src=\"/placeholder/foto-acerca.svg\"")))
-            .andExpect(content().string(not(containsString("Texto provisional"))));
+            .andExpect(content().string(not(containsString("Texto provisional"))))
+            // El renderizador baja un nivel los encabezados del Markdown: «#» es el h2 de la vista.
+            .andExpect(content().string(containsString("<h2>Cómo trabajo</h2>")))
+            .andExpect(content().string(not(containsString("<h3"))));
     }
 
     @Test
@@ -154,6 +157,15 @@ class SitioPublicoTest extends IntegrationTest {
             .andExpect(content().string(containsString(">S3</span>")))
             .andExpect(content().string(containsString("Convertir la API en un panel usable")))
             .andExpect(content().string(containsString("tests 439")));
+    }
+
+    @Test
+    void shouldMostrarLaEntradaDeS4WhenSePideElDevLog() throws Exception {
+        mockMvc.perform(get("/devlog"))
+            .andExpect(status().isOk())
+            .andExpect(content().string(containsString(">S4</span>")))
+            .andExpect(content().string(containsString("Contar quién soy en la página del sitio")))
+            .andExpect(content().string(containsString("tests 442")));
     }
 
     @Test
