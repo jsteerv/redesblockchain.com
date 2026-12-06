@@ -45,6 +45,8 @@ class AutorizacionApiTest extends IntegrationTest {
                 ruta(HttpMethod.PUT, "/api/v1/articulos" + ID, false),
                 ruta(HttpMethod.POST, "/api/v1/articulos" + ID + "/publicar", false),
                 ruta(HttpMethod.POST, "/api/v1/articulos" + ID + "/archivar", false),
+                ruta(HttpMethod.POST, "/api/v1/articulos" + ID + "/desarchivar", false),
+                ruta(HttpMethod.GET, "/api/v1/articulos" + ID + "/revisiones", false),
                 ruta(HttpMethod.GET, "/api/v1/paginas", false),
                 ruta(HttpMethod.GET, "/api/v1/paginas" + ID, false),
                 ruta(HttpMethod.POST, "/api/v1/paginas", false),
@@ -70,7 +72,8 @@ class AutorizacionApiTest extends IntegrationTest {
                 ruta(HttpMethod.GET, "/api/v1/usuarios", true),
                 ruta(HttpMethod.POST, "/api/v1/usuarios", true),
                 ruta(HttpMethod.PUT, "/api/v1/usuarios" + ID + "/password", true),
-                ruta(HttpMethod.GET, "/api/v1/auditoria", true));
+                ruta(HttpMethod.GET, "/api/v1/auditoria", true),
+                ruta(HttpMethod.GET, "/api/v1/outbox", true));
     }
 
     private static Arguments ruta(HttpMethod metodo, String path, boolean soloAdmin) {

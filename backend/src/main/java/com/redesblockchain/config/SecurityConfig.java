@@ -106,7 +106,7 @@ public class SecurityConfig {
                                  "/swagger-ui/**", "/v3/api-docs/**").authenticated()
                 // Cambiar la propia contrasena no es una operacion de administracion.
                 .requestMatchers(HttpMethod.PUT, "/api/v1/usuarios/*/password").authenticated()
-                .requestMatchers("/api/v1/usuarios/**", "/api/v1/auditoria/**").hasRole("ADMIN")
+                .requestMatchers("/api/v1/usuarios/**", "/api/v1/auditoria/**", "/api/v1/outbox/**").hasRole("ADMIN")
                 .requestMatchers("/api/**").authenticated()
                 .requestMatchers("/admin/**").hasAnyRole("ADMIN", "EDITOR")
                 // El sitio publico es de solo lectura: cualquier GET que no exista devuelve 404

@@ -35,6 +35,9 @@ abstract class IntegrationTest {
         registry.add("spring.flyway.password", POSTGRES::getPassword);
         registry.add("app.admin.email", () -> ADMIN_EMAIL);
         registry.add("app.admin.password", () -> ADMIN_PASSWORD);
+        // El dispatcher programado se apaga: los tests llaman al dispatcher a mano y asi
+        // no hay una pasada en segundo plano que altere lo que comprueban.
+        registry.add("app.outbox.programado", () -> "false");
     }
 
     @Autowired
