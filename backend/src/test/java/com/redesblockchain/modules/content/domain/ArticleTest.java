@@ -38,9 +38,10 @@ class ArticleTest {
         Article article = new Article("Titulo", "slug", "Resumen", "# Contenido", AHORA);
         article.publish(AHORA.plusSeconds(60));
 
-        article.edit("Otro titulo", "Otro resumen", "# Otro contenido", AHORA.plusSeconds(120));
+        article.edit("Otro titulo", "otro-slug", "Otro resumen", "# Otro contenido", AHORA.plusSeconds(120));
 
         assertThat(article.getTitle()).isEqualTo("Otro titulo");
+        assertThat(article.getSlug()).isEqualTo("otro-slug");
         assertThat(article.getStatus()).isEqualTo(ArticleStatus.PUBLICADO);
         assertThat(article.getPublishedAt()).isEqualTo(AHORA.plusSeconds(60));
     }

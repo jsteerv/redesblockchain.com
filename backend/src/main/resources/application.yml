@@ -36,6 +36,14 @@ spring:
 server:
   port: ${SERVER_PORT:8080}
   forward-headers-strategy: framework
+  servlet:
+    session:
+      cookie:
+        name: RBCSESSION
+        http-only: true
+        same-site: lax
+        # true en produccion (HTTPS). En desarrollo local sobre HTTP: SESSION_COOKIE_SECURE=false.
+        secure: ${SESSION_COOKIE_SECURE:true}
   error:
     include-message: never
     include-stacktrace: never
@@ -62,6 +70,8 @@ springdoc:
     path: /api-docs
   api-docs:
     path: /api/v1/openapi
+  # El contrato describe la API del panel, no las rutas del sitio publico ni las paginas de acceso.
+  paths-to-match: /api/v1/**
 
 logging:
   level:

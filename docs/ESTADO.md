@@ -4,10 +4,10 @@
 > Si algo no está aquí, la sesión siguiente no lo sabe.
 
 - **Última actualización:** 2026-12-05
-- **Sesión actual:** ninguna en curso (S1 cerrada)
-- **Hito:** M1 cerrado · siguiente: M2a (sesión S2)
+- **Sesión actual:** S2 cerrada en rama; pendiente de merge y despliegue (ver «En curso»)
+- **Hito:** M2a (sesión S2)
 - **Repositorio:** <https://github.com/jsteerv/redesblockchain.com> (público)
-- **Rama:** `main` — CI en verde (backend, frontend e imagen)
+- **Rama:** `feat/s2-identidad-y-api` con PR abierto a `main`
 - **Plan:** siete sesiones, S0–S6 (`docs/SESIONES.md`)
 
 ## Hecho
@@ -38,23 +38,32 @@
 
 - [x] DNS del dominio en Cloudflare: `www` y la raíz apuntan al VPS. Lo hizo el propietario; comprobado el 2026-12-05 con resolvers públicos.
 
+- [x] **S2 · Identidad y API del panel (M2a):**
+  - Módulo `users`: sesión con cookie `RBCSESSION` (HttpOnly, SameSite=Lax, Secure), CSRF, bcrypt con coste 12, roles ADMIN y EDITOR. Bloqueo de la cuenta 15 minutos tras 5 fallos y límite de tasa por IP (10 fallos por minuto → 429). El ADMIN inicial se crea al arrancar con `ADMIN_EMAIL` y `ADMIN_PASSWORD`.
+  - API `/api/v1` para artículos, páginas, taxonomías, medios (solo lectura) y entradas del DevLog, con DTO, validación, errores RFC 7807 y paginación. La autorización se comprueba por ruta y con `@PreAuthorize` en cada controlador.
+  - Auditoría de acciones en `shared/audit`, en la misma transacción que la acción. La migración V6 siembra los roles y revoca `UPDATE` y `DELETE` al rol de la aplicación sobre `audit_log` y `article_revision`.
+  - Contrato OpenAPI en `/api/v1/openapi`, publicado como artefacto `openapi` del CI.
+  - Páginas provisionales `/admin/login` y `/admin` hasta que llegue la SPA de S3.
+  - 245 tests en verde: 7 reglas de ArchUnit, 190 de integración con Testcontainers y MockMvc, 48 unitarios. La entrada del DevLog registra 244, el recuento en el momento de aprobarla.
+  - Decisiones en `docs/adr/0005-identidad-y-api-del-panel.md`.
+  - Entrada del DevLog de S2 (`V7__devlog_s2.sql`), publicada con la aprobación del propietario.
+
 ## En curso
 
-_Nada._
+- **S2 pendiente de merge y despliegue.** El código y la documentación de cierre están en `feat/s2-identidad-y-api` con la suite en verde. Falta: merge del propietario, copia de seguridad, `pull` + `up -d` de `app`, comprobar el `REVOKE` de V6 y revisión visual con `verificar-sitio`.
+- **Contraseña inicial del ADMIN:** el propietario la define en el archivo de entorno del VPS antes del primer arranque. Si es de prueba, hay que cambiarla por la API (`PUT /api/v1/usuarios/{id}/password`) después del despliegue.
 
 ## Pendiente
 
-- [ ] **S2** — Identidad y API del panel (ver `docs/SESIONES.md`).
-- [ ] **S3** — Panel en React + dominio financiero. El módulo `media` no tiene casos de uso ni endpoints hasta entonces.
+- [ ] **S3** — Panel en React + dominio financiero. La subida de medios y las páginas provisionales de `/admin` se sustituyen entonces.
 - [ ] Cloudflare: el DNS ya está en Cloudflare y `www` y la raíz apuntan al VPS (comprobado el 2026-12-05). **Faltan el proxy (nube naranja) y el modo SSL/TLS Full (strict); lo hace el propietario.**
 - [ ] **S4** — entrevista para la página «Acerca de» (guía en `docs/CONTENIDO.md` §2). Requiere tiempo del propietario.
 - [ ] Aviso de Flyway: PostgreSQL 18 es más nuevo que la versión de Flyway que gestiona Spring Boot 3.5.16. Las migraciones se aplican sin error; se vigila.
-- [ ] El esqueleto todavía genera un usuario por defecto de Spring Security al arrancar. Se sustituye en S2 por el módulo de usuarios.
 
 ## Bloqueos pendientes de decisión del propietario
 
-- **Ninguno para S2.**
-- **S5 (no bloquea S2):** el DNS ya apunta al VPS; antes de publicar hay que activar el proxy de Cloudflare y el modo SSL/TLS Full (strict).
+- **Ninguno para S3.**
+- **S5 (no bloquea S3):** el DNS ya apunta al VPS; antes de publicar hay que activar el proxy de Cloudflare y el modo SSL/TLS Full (strict).
 
 ## Decisiones ya tomadas que no se re-litigan
 
@@ -68,10 +77,11 @@ _Nada._
 - **S1 (2026-12-05):** seeds por Flyway generados con Python; búsqueda sin tildes con `lower()` y `translate()` (sin la extensión `unaccent`); las rutas GET que no existen devuelven 404; Markdown con `commonmark-java`; `/devlog` y `/acerca-de` son rutas de primer nivel.
 - **S1 (2026-12-05):** en el VPS la suite se ejecuta en un contenedor del perfil `test`, y el nombre del servicio es obligatorio en el comando.
 - **S1 (2026-12-05):** toda sesión que toque el sitio público termina con la skill `verificar-sitio` (revisión visual con agent-browser); es un paso del ritual de cierre.
+- **S2 (2026-12-05):** login por formulario con páginas provisionales hasta la SPA; límite de tasa por IP en memoria y bloqueo por cuenta en la base de datos; el ADMIN inicial viene del entorno; los DTO de entrada viven en `application` con Jakarta Validation; RFC 7807 también para 401, 403, CSRF y rutas inexistentes; los artículos se archivan, no se borran; la versión del artículo viaja en el cuerpo del PUT; medios solo lectura hasta S3.
 
 ## Primera acción de la próxima sesión
 
-Arrancar **S2**: pegar el prompt de S2 de `docs/PROMPTS_SESIONES.md`. La aplicación corre en el VPS (`127.0.0.1:8090`) con el sitio público desplegado y la base migrada hasta V5.
+Terminar **S2**: merge del PR, despliegue en el VPS y revisión visual. Después, arrancar **S3** con el prompt de `docs/PROMPTS_SESIONES.md`. La aplicación corre en el VPS (`127.0.0.1:8090`) con el sitio público desplegado y la base migrada hasta V5; V6 y V7 se aplican al arrancar la imagen de S2.
 
 ## Entorno conocido
 

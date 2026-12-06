@@ -22,6 +22,7 @@ services:
       DB_MIGRATION_USER: ${DB_MIGRATION_USER}
       DB_MIGRATION_PASSWORD: ${DB_MIGRATION_PASSWORD}
       MEDIA_DIR: /var/lib/rbc/media
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-true}
     volumes:
       - media:/var/lib/rbc/media
     # La app se publica SOLO en loopback del host: el Caddy del host la enruta ahi.
@@ -59,7 +60,10 @@ services:
     container_name: rbc-test
     profiles: ["test"]
     working_dir: /app
-    command: ["sh", "-c", "cp -r /src/. /app/ && exec mvn -B verify"]
+    # El codigo se copia a un directorio nuevo en cada ejecucion. Con `cp -r` sobre el
+    # mismo directorio, un archivo borrado en el origen seguia compilandose en el
+    # contenedor y la suite local podia pasar con codigo que ya no existe.
+    command: ['sh', '-c', 'dir=$(mktemp -d /tmp/rbc-test-XXXXXX) && cp -r /src/. "$$dir"/ && cd "$$dir" && exec mvn -B verify']
     volumes:
       - ./backend:/src:ro
       - m2:/root/.m2

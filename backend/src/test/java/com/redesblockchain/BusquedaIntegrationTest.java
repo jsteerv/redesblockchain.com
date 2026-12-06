@@ -6,6 +6,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.redesblockchain.modules.content.application.ArticuloNuevo;
 import com.redesblockchain.modules.content.application.ArticleService;
 import com.redesblockchain.modules.content.domain.Article;
 import com.redesblockchain.modules.content.infrastructure.ArticleRepository;
@@ -54,7 +55,8 @@ class BusquedaIntegrationTest extends IntegrationTest {
 
     @Test
     void shouldExcluirBorradoresWhenSeBusca() {
-        articulos.create("Zafiro en borrador", "zafiro-borrador", "Resumen.", "zafiro");
+        articulos.crear(new ArticuloNuevo("Zafiro en borrador", "zafiro-borrador", "Resumen.", "zafiro",
+                null, null), null);
 
         Pagina<SearchResult> resultados = busqueda.buscar("zafiro", 0);
 

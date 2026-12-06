@@ -33,9 +33,10 @@ class PageTest {
     void shouldActualizarLaFechaDeCambioWhenSeEdita() {
         Page pagina = new Page("Acerca de", "acerca-de", "Texto", AHORA);
 
-        pagina.edit("Sobre mí", "Otro texto", AHORA.plusSeconds(120));
+        pagina.edit("Sobre mí", "sobre-mi", "Otro texto", AHORA.plusSeconds(120));
 
         assertThat(pagina.getTitle()).isEqualTo("Sobre mí");
+        assertThat(pagina.getSlug()).isEqualTo("sobre-mi");
         assertThat(pagina.getContentMd()).isEqualTo("Otro texto");
         assertThat(pagina.getUpdatedAt()).isEqualTo(AHORA.plusSeconds(120));
         assertThat(pagina.getStatus()).isEqualTo(PageStatus.BORRADOR);

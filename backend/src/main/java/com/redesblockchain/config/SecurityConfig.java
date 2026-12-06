@@ -1,55 +1,132 @@
 package com.redesblockchain.config;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.redesblockchain.modules.users.application.UsuarioService;
+import com.redesblockchain.modules.users.infrastructure.AutenticacionFailureHandler;
+import com.redesblockchain.modules.users.infrastructure.AutenticacionProvider;
+import com.redesblockchain.modules.users.infrastructure.DetallesUsuarioService;
+import com.redesblockchain.modules.users.infrastructure.LimitadorDeTasa;
+import com.redesblockchain.shared.api.ManejadorSeguridadProblemDetail;
 import org.springframework.context.annotation.Bean;
-import org.springframework.http.HttpMethod;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.ProviderManager;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.AccessDeniedHandler;
+import org.springframework.security.web.access.AccessDeniedHandlerImpl;
+import org.springframework.security.web.access.RequestMatcherDelegatingAccessDeniedHandler;
+import org.springframework.security.web.authentication.DelegatingAuthenticationEntryPoint;
+import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+import org.springframework.security.web.util.matcher.AnyRequestMatcher;
+import org.springframework.security.web.util.matcher.RequestMatcher;
+
+import java.util.LinkedHashMap;
 
 /**
  * Sesion con cookie HttpOnly, CSRF activo y dos roles: ADMIN y EDITOR.
- * El sitio publico es de lectura; el panel exige autenticacion.
+ * El sitio publico es de lectura; el panel y la API exigen autenticacion.
+ *
+ * <p>La autorizacion se comprueba dos veces y en el servidor: en esta cadena de filtros
+ * (por ruta) y en cada controlador con {@code @PreAuthorize} (por operacion).
  */
 @Configuration
+@EnableMethodSecurity
 public class SecurityConfig {
+
+    /** Coste de bcrypt. ESTANDARES §9 exige 12 o mas; el valor por defecto de Spring es 10. */
+    private static final int COSTE_BCRYPT = 12;
+
+    private static final String RUTA_LOGIN = "/admin/login";
+
+    private static final String[] RUTAS_PUBLICAS = {
+            "/", "/articulos/**", "/categorias/**", "/etiquetas/**", "/glosario", "/devlog",
+            "/acerca-de", "/paginas/**", "/buscar", "/sitemap.xml", "/robots.txt",
+            "/css/**", "/js/**", "/img/**", "/favicon.svg", "/admin/assets/**"};
 
     @Bean
     public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
+        return new BCryptPasswordEncoder(COSTE_BCRYPT);
+    }
+
+    /**
+     * Un unico proveedor: el del login con limite de tasa y bloqueo. Al existir un
+     * AuthenticationManager propio, Spring Boot deja de crear el usuario por defecto.
+     */
+    @Bean
+    public AuthenticationManager authenticationManager(DetallesUsuarioService detalles,
+                                                       PasswordEncoder passwordEncoder,
+                                                       UsuarioService usuarios,
+                                                       LimitadorDeTasa limitador) {
+        return new ProviderManager(new AutenticacionProvider(detalles, passwordEncoder, usuarios, limitador));
     }
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    public ManejadorSeguridadProblemDetail manejadorDeSeguridad(ObjectMapper mapper) {
+        return new ManejadorSeguridadProblemDetail(mapper);
+    }
+
+    @Bean
+    public AutenticacionFailureHandler fallosDeAutenticacion(ObjectMapper mapper) {
+        return new AutenticacionFailureHandler(mapper);
+    }
+
+    @Bean
+    public SecurityFilterChain filterChain(HttpSecurity http,
+                                           AuthenticationManager authenticationManager,
+                                           ManejadorSeguridadProblemDetail manejador,
+                                           AutenticacionFailureHandler fallos) throws Exception {
+        // Sin sesion: la API responde 401 con el formato de error del proyecto y el
+        // navegador se redirige al formulario de login.
+        LinkedHashMap<RequestMatcher, AuthenticationEntryPoint> sinSesion = new LinkedHashMap<>();
+        sinSesion.put(new AntPathRequestMatcher("/api/**"), manejador);
+        sinSesion.put(AnyRequestMatcher.INSTANCE, new LoginUrlAuthenticationEntryPoint(RUTA_LOGIN));
+        // Sin permiso (incluido el CSRF, que Spring Security trata como un acceso denegado
+        // mas): igual, 403 con ProblemDetail en la API y pagina de error en el navegador.
+        LinkedHashMap<RequestMatcher, AccessDeniedHandler> sinPermiso = new LinkedHashMap<>();
+        sinPermiso.put(new AntPathRequestMatcher("/api/**"), manejador);
+        sinPermiso.put(AnyRequestMatcher.INSTANCE, new AccessDeniedHandlerImpl());
         http
+            .authenticationManager(authenticationManager)
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/", "/articulos/**", "/categorias/**", "/etiquetas/**",
-                                 "/glosario", "/devlog", "/acerca-de", "/paginas/**",
-                                 "/buscar", "/sitemap.xml", "/robots.txt", "/api/v1/public/**",
-                                 "/api/v1/auth/csrf",
-                                 // El health check del contenedor y las sondas lo necesitan sin sesion.
-                                 // Caddy bloquea /actuator/* desde fuera.
-                                 "/actuator/health", "/actuator/health/**",
-                                 "/css/**", "/js/**", "/img/**", "/favicon.svg", "/admin/assets/**").permitAll()
-                .requestMatchers("/actuator/**", "/api/**").authenticated()
+                .requestMatchers(RUTAS_PUBLICAS).permitAll()
+                // El login y el token CSRF son lo unico de la API que no exige sesion.
+                .requestMatchers("/api/v1/auth/csrf", "/api/v1/auth/login", "/admin/login").permitAll()
+                // El health check del contenedor y las sondas lo necesitan sin sesion.
+                // Caddy bloquea /actuator/* desde fuera.
+                .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
+                .requestMatchers("/actuator/**", "/api-docs", "/api-docs/**",
+                                 "/swagger-ui/**", "/v3/api-docs/**").authenticated()
+                // Cambiar la propia contrasena no es una operacion de administracion.
+                .requestMatchers(HttpMethod.PUT, "/api/v1/usuarios/*/password").authenticated()
+                .requestMatchers("/api/v1/usuarios/**", "/api/v1/auditoria/**").hasRole("ADMIN")
+                .requestMatchers("/api/**").authenticated()
                 .requestMatchers("/admin/**").hasAnyRole("ADMIN", "EDITOR")
                 // El sitio publico es de solo lectura: cualquier GET que no exista devuelve 404
                 // (su pagina de error) en lugar de redirigir al login del panel.
                 .requestMatchers(HttpMethod.GET, "/**").permitAll()
                 .anyRequest().authenticated())
+            .exceptionHandling(ex -> ex
+                .authenticationEntryPoint(new DelegatingAuthenticationEntryPoint(sinSesion))
+                .accessDeniedHandler(new RequestMatcherDelegatingAccessDeniedHandler(
+                        sinPermiso, new AccessDeniedHandlerImpl())))
             .formLogin(form -> form
-                .loginPage("/admin/login")
+                .loginPage(RUTA_LOGIN)
                 .loginProcessingUrl("/api/v1/auth/login")
                 .defaultSuccessUrl("/admin", true)
-                .failureUrl("/admin/login?error")
-                .permitAll())
+                .failureHandler(fallos))
             .logout(logout -> logout
                 .logoutUrl("/api/v1/auth/logout")
-                .logoutSuccessUrl("/admin/login")
+                .logoutSuccessUrl("/admin/login?logout")
                 .invalidateHttpSession(true)
-                .deleteCookies("JSESSIONID"))
+                .deleteCookies("RBCSESSION"))
             .csrf(csrf -> csrf
                 .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse()))
             .headers(headers -> headers

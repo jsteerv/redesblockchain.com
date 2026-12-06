@@ -408,3 +408,54 @@ h1 {
 .pie p {
     margin: 0;
 }
+
+/* ---------- Acceso al panel (provisional hasta la SPA de S3) ---------- */
+
+.acceso {
+    max-width: 26rem;
+    margin-block: 2rem;
+}
+
+.acceso form {
+    display: grid;
+    gap: 0.5rem;
+}
+
+.acceso label {
+    margin-top: 0.5rem;
+    font-weight: 600;
+}
+
+.acceso input {
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    background: var(--superficie);
+    color: var(--texto);
+    font: inherit;
+}
+
+.acceso button {
+    justify-self: start;
+    margin-top: 1rem;
+    padding: 0.6rem 1.1rem;
+    border: 1px solid var(--acento);
+    border-radius: var(--radio);
+    background: var(--acento);
+    color: var(--sobre-acento);
+    font: inherit;
+    cursor: pointer;
+}
+
+.acceso button:hover {
+    border-color: var(--acento-fuerte);
+    background: var(--acento-fuerte);
+}
+
+.aviso {
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--borde);
+    border-left: 4px solid var(--acento);
+    border-radius: var(--radio);
+    background: var(--superficie);
+}

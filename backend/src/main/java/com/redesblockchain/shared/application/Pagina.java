@@ -1,7 +1,10 @@
 package com.redesblockchain.shared.application;
 
+import org.springframework.data.domain.Page;
+
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 
 /**
  * Una pagina de resultados con lo necesario para pintar la paginacion.
@@ -9,6 +12,12 @@ import java.util.List;
  * las vistas no conocen Spring Data.
  */
 public record Pagina<T>(List<T> contenido, int numero, int tamano, long totalElementos, int totalPaginas) {
+
+    /** Convierte una pagina de entidades en una pagina de DTO con el mapper dado. */
+    public static <E, T> Pagina<T> de(Page<E> pagina, Function<E, T> mapper) {
+        return new Pagina<>(pagina.getContent().stream().map(mapper).toList(),
+                pagina.getNumber(), pagina.getSize(), pagina.getTotalElements(), pagina.getTotalPages());
+    }
 
     /** Ventana de numeros de pagina alrededor de la actual (base 0). */
     private static final int RADIO = 2;

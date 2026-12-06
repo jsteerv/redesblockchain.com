@@ -16,8 +16,10 @@ import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
+import org.hibernate.annotations.BatchSize;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
@@ -53,11 +55,23 @@ public class Article {
     @JoinColumn(name = "category_id")
     private Category category;
 
+    /**
+     * Las etiquetas se cargan en lote: al listar una pagina de articulos, Hibernate trae
+     * las de todos con una sola consulta adicional en lugar de una por articulo (N+1).
+     */
+    @BatchSize(size = 50)
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(name = "article_tag",
             joinColumns = @JoinColumn(name = "article_id"),
             inverseJoinColumns = @JoinColumn(name = "tag_id"))
     private Set<Tag> tags = new LinkedHashSet<>();
+
+    /**
+     * Usuario que creo el articulo. Es un identificador y no una relacion: el modulo de
+     * contenido no necesita conocer el de usuarios para guardar quien lo escribio.
+     */
+    @Column(name = "author_id")
+    private Long authorId;
 
     @Column(name = "published_at")
     private Instant publishedAt;
@@ -86,8 +100,9 @@ public class Article {
         this.updatedAt = now;
     }
 
-    public void edit(String title, String summary, String contentMd, Instant now) {
+    public void edit(String title, String slug, String summary, String contentMd, Instant now) {
         this.title = title;
+        this.slug = slug;
         this.summary = summary;
         this.contentMd = contentMd;
         this.updatedAt = now;
@@ -108,8 +123,13 @@ public class Article {
         this.category = category;
     }
 
-    public void agregarEtiqueta(Tag tag) {
-        this.tags.add(tag);
+    public void reemplazarEtiquetas(Collection<Tag> nuevas) {
+        this.tags.clear();
+        this.tags.addAll(nuevas);
+    }
+
+    public void asignarAutor(Long authorId) {
+        this.authorId = authorId;
     }
 
     public Long getId() {
@@ -142,6 +162,10 @@ public class Article {
 
     public Set<Tag> getTags() {
         return tags;
+    }
+
+    public Long getAuthorId() {
+        return authorId;
     }
 
     public Instant getPublishedAt() {

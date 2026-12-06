@@ -3,10 +3,15 @@ package com.redesblockchain.modules.content.application;
 import com.redesblockchain.modules.content.domain.Article;
 import com.redesblockchain.modules.content.domain.ArticleStatus;
 import com.redesblockchain.modules.content.infrastructure.ArticleRepository;
+import com.redesblockchain.modules.taxonomy.application.TaxonomiaDto;
 import com.redesblockchain.modules.taxonomy.application.TaxonomiaView;
+import com.redesblockchain.modules.taxonomy.application.TaxonomyService;
 import com.redesblockchain.modules.taxonomy.domain.Category;
 import com.redesblockchain.modules.taxonomy.domain.Tag;
 import com.redesblockchain.shared.application.Pagina;
+import com.redesblockchain.shared.application.Paginacion;
+import com.redesblockchain.shared.audit.AuditService;
+import com.redesblockchain.shared.domain.Conflicto;
 import com.redesblockchain.shared.domain.RecursoNoEncontrado;
 import com.redesblockchain.shared.markdown.MarkdownRenderer;
 import com.redesblockchain.shared.web.Fechas;
@@ -16,46 +21,57 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
+import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
+import java.util.function.Consumer;
 
 /**
  * Casos de uso del modulo content. La transaccion vive aqui, no en el repositorio.
- * Las vistas reciben DTO (ArticleCard, ArticleDetail), nunca entidades.
+ * Las vistas publicas reciben DTO (ArticleCard, ArticleDetail) y el panel otros
+ * (ArticuloResumen, ArticuloDetalle); nunca entidades.
  */
 @Service
 public class ArticleService {
 
     public static final int TAMANO_PAGINA = 10;
-    /** Tope de elementos por pagina: evita que una peticion pida la tabla entera. */
-    private static final int TAMANO_MAXIMO_PAGINA = 100;
     private static final int ULTIMOS_EN_PORTADA = 6;
+    private static final String ENTIDAD = "article";
 
     private final ArticleRepository repository;
+    private final TaxonomyService taxonomia;
     private final MarkdownRenderer markdown;
+    private final AuditService auditoria;
     private final Clock clock;
 
-    public ArticleService(ArticleRepository repository, MarkdownRenderer markdown, Clock clock) {
+    public ArticleService(ArticleRepository repository, TaxonomyService taxonomia, MarkdownRenderer markdown,
+                          AuditService auditoria, Clock clock) {
         this.repository = repository;
+        this.taxonomia = taxonomia;
         this.markdown = markdown;
+        this.auditoria = auditoria;
         this.clock = clock;
     }
 
+    // ---------- Sitio publico ----------
+
     @Transactional(readOnly = true)
     public Pagina<ArticleCard> listarPublicados(int pagina) {
-        return paginaDe(repository.findByStatus(ArticleStatus.PUBLICADO, paginacion(pagina, TAMANO_PAGINA)));
+        return Pagina.de(repository.findByStatus(ArticleStatus.PUBLICADO, paginacionPublica(pagina)),
+                ArticleService::tarjeta);
     }
 
     @Transactional(readOnly = true)
     public Pagina<ArticleCard> listarPorCategoria(String categoriaSlug, int pagina) {
-        return paginaDe(repository.findByStatusAndCategorySlug(
-                ArticleStatus.PUBLICADO, categoriaSlug, paginacion(pagina, TAMANO_PAGINA)));
+        return Pagina.de(repository.findByStatusAndCategorySlug(
+                ArticleStatus.PUBLICADO, categoriaSlug, paginacionPublica(pagina)), ArticleService::tarjeta);
     }
 
     @Transactional(readOnly = true)
     public Pagina<ArticleCard> listarPorEtiqueta(String etiquetaSlug, int pagina) {
-        return paginaDe(repository.findByStatusAndTagSlug(
-                ArticleStatus.PUBLICADO, etiquetaSlug, paginacion(pagina, TAMANO_PAGINA)));
+        return Pagina.de(repository.findByStatusAndTagSlug(
+                ArticleStatus.PUBLICADO, etiquetaSlug, paginacionPublica(pagina)), ArticleService::tarjeta);
     }
 
     @Transactional(readOnly = true)
@@ -69,33 +85,118 @@ public class ArticleService {
         return repository.findBySlugAndStatus(slug, ArticleStatus.PUBLICADO).map(this::detalle);
     }
 
+    // ---------- Panel: consulta ----------
+
+    /**
+     * Listado del panel: articulos de cualquier estado, del editado mas recientemente
+     * al mas antiguo.
+     *
+     * @param estado filtro opcional: BORRADOR, PUBLICADO o ARCHIVADO; null para todos
+     */
     @Transactional(readOnly = true)
-    public Article get(Long id) {
+    public Pagina<ArticuloResumen> listar(int pagina, int tamano, String estado) {
+        PageRequest paginacion = Paginacion.de(pagina, tamano);
+        Page<Article> resultado = estado == null || estado.isBlank()
+                ? repository.findAllByOrderByUpdatedAtDesc(paginacion)
+                : repository.findByStatusOrderByUpdatedAtDesc(estadoDe(estado), paginacion);
+        return Pagina.de(resultado, ArticleService::resumen);
+    }
+
+    @Transactional(readOnly = true)
+    public ArticuloDetalle obtener(Long id) {
+        return ficha(obtenerEntidad(id));
+    }
+
+    // ---------- Panel: escritura ----------
+
+    @Transactional
+    public ArticuloDetalle crear(ArticuloNuevo datos, Long actorId) {
+        validarSlugLibre(datos.slug());
+        Article articulo = new Article(datos.title(), datos.slug(), datos.summary(), datos.contentMd(),
+                clock.instant());
+        articulo.asignarAutor(actorId);
+        aplicarTaxonomia(articulo, datos.categoryId(), datos.tagIds());
+        repository.save(articulo);
+        ArticuloDetalle creado = ficha(articulo);
+        auditoria.registrar(actorId, "ARTICLE_CREATED", ENTIDAD, articulo.getId(), null, creado);
+        return creado;
+    }
+
+    @Transactional
+    public ArticuloDetalle editar(Long id, ArticuloEditado datos, Long actorId) {
+        Article articulo = obtenerEntidad(id);
+        comprobarVersion(articulo, datos.version());
+        if (!articulo.getSlug().equals(datos.slug())) {
+            validarSlugLibre(datos.slug());
+        }
+        ArticuloDetalle antes = ficha(articulo);
+        articulo.edit(datos.title(), datos.slug(), datos.summary(), datos.contentMd(), clock.instant());
+        aplicarTaxonomia(articulo, datos.categoryId(), datos.tagIds());
+        // El flush incrementa la version: la respuesta y el rastro llevan ya la nueva.
+        repository.flush();
+        ArticuloDetalle despues = ficha(articulo);
+        auditoria.registrar(actorId, "ARTICLE_UPDATED", ENTIDAD, id, antes, despues);
+        return despues;
+    }
+
+    @Transactional
+    public ArticuloDetalle publicar(Long id, Long actorId) {
+        return cambiarEstado(id, actorId, "ARTICLE_PUBLISHED", articulo -> articulo.publish(clock.instant()));
+    }
+
+    @Transactional
+    public ArticuloDetalle archivar(Long id, Long actorId) {
+        return cambiarEstado(id, actorId, "ARTICLE_ARCHIVED", articulo -> articulo.archive(clock.instant()));
+    }
+
+    private ArticuloDetalle cambiarEstado(Long id, Long actorId, String accion, Consumer<Article> cambio) {
+        Article articulo = obtenerEntidad(id);
+        ArticuloDetalle antes = ficha(articulo);
+        cambio.accept(articulo);
+        repository.flush();
+        ArticuloDetalle despues = ficha(articulo);
+        auditoria.registrar(actorId, accion, ENTIDAD, id, antes, despues);
+        return despues;
+    }
+
+    // ---------- Reglas ----------
+
+    private Article obtenerEntidad(Long id) {
         return repository.findById(id)
-                .orElseThrow(() -> new RecursoNoEncontrado("articulo", String.valueOf(id)));
+                .orElseThrow(() -> new RecursoNoEncontrado(ENTIDAD, String.valueOf(id)));
     }
 
-    @Transactional
-    public Article create(String title, String slug, String summary, String contentMd) {
-        Article article = new Article(title, slug, summary, contentMd, clock.instant());
-        return repository.save(article);
+    private void validarSlugLibre(String slug) {
+        if (repository.existsBySlug(slug)) {
+            throw new Conflicto("SLUG_DUPLICADO", "Ya existe un articulo con el slug " + slug);
+        }
     }
 
-    @Transactional
-    public Article publish(Long id) {
-        Article article = get(id);
-        article.publish(clock.instant());
-        return repository.save(article);
+    private static void comprobarVersion(Article articulo, long version) {
+        if (articulo.getVersion() != version) {
+            throw new Conflicto("VERSION_DESACTUALIZADA",
+                    "El articulo ha cambiado desde que lo abriste. Vuelve a cargarlo.");
+        }
     }
 
-    private static PageRequest paginacion(int pagina, int tamano) {
-        int numero = Math.max(pagina, 0);
-        return PageRequest.of(numero, Math.min(Math.max(tamano, 1), TAMANO_MAXIMO_PAGINA));
+    private void aplicarTaxonomia(Article articulo, Long categoriaId, Collection<Long> etiquetasIds) {
+        articulo.asignarCategoria(categoriaId == null ? null : taxonomia.obtenerCategoria(categoriaId));
+        articulo.reemplazarEtiquetas(etiquetasIds == null ? List.of() : taxonomia.obtenerEtiquetas(etiquetasIds));
     }
 
-    private static Pagina<ArticleCard> paginaDe(Page<Article> pagina) {
-        return new Pagina<>(pagina.getContent().stream().map(ArticleService::tarjeta).toList(),
-                pagina.getNumber(), pagina.getSize(), pagina.getTotalElements(), pagina.getTotalPages());
+    private static ArticleStatus estadoDe(String estado) {
+        try {
+            return ArticleStatus.valueOf(estado.trim().toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException ex) {
+            throw new IllegalArgumentException("Estado no valido: " + estado
+                    + " (los admitidos son BORRADOR, PUBLICADO y ARCHIVADO)");
+        }
+    }
+
+    // ---------- Mapeo ----------
+
+    private static PageRequest paginacionPublica(int pagina) {
+        return Paginacion.de(pagina, TAMANO_PAGINA);
     }
 
     private static ArticleCard tarjeta(Article article) {
@@ -120,5 +221,27 @@ public class ArticleService {
 
     private static TaxonomiaView vista(Tag etiqueta) {
         return new TaxonomiaView(etiqueta.getName(), etiqueta.getSlug());
+    }
+
+    private static ArticuloResumen resumen(Article articulo) {
+        return new ArticuloResumen(articulo.getId(), articulo.getTitle(), articulo.getSlug(),
+                articulo.getSummary(), articulo.getStatus().name(), categoria(articulo), etiquetas(articulo),
+                articulo.getAuthorId(), articulo.getPublishedAt(), articulo.getCreatedAt(),
+                articulo.getUpdatedAt(), articulo.getVersion());
+    }
+
+    private static ArticuloDetalle ficha(Article articulo) {
+        return new ArticuloDetalle(articulo.getId(), articulo.getTitle(), articulo.getSlug(),
+                articulo.getSummary(), articulo.getContentMd(), articulo.getStatus().name(), categoria(articulo),
+                etiquetas(articulo), articulo.getAuthorId(), articulo.getPublishedAt(),
+                articulo.getCreatedAt(), articulo.getUpdatedAt(), articulo.getVersion());
+    }
+
+    private static TaxonomiaDto categoria(Article articulo) {
+        return articulo.getCategory() == null ? null : TaxonomiaDto.de(articulo.getCategory());
+    }
+
+    private static List<TaxonomiaDto> etiquetas(Article articulo) {
+        return articulo.getTags().stream().map(TaxonomiaDto::de).toList();
     }
 }
