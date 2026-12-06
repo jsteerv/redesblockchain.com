@@ -91,6 +91,7 @@ A partir del cierre de M0, el propietario puede usar `claude --dangerously-skip-
 - **Filosofía 80/20:** el 20 % del esfuerzo que da el 80 % del resultado. Si algo del PRD no aporta al objetivo, se propone quitarlo en vez de construirlo.
 - Explicar cada decisión relevante en ≤ 10 líneas: qué se eligió, qué se descartó y por qué. Cuando el propietario pida «explícame», explicarlo como en una pizarra, para que pueda defenderlo.
 - Preguntar ante la ambigüedad en vez de suponer, sobre todo en infraestructura, datos y borrado de información.
+- **Verificación visual (obligatoria).** Toda sesión que toque el sitio público termina con la skill `verificar-sitio` (agent-browser): capturas en escritorio, móvil y modo oscuro, errores de consola y auditoría de accesibilidad. El HTML que devuelve `curl` no la sustituye.
 
 ## 6. Comandos habituales
 
@@ -152,6 +153,7 @@ Antes de dar una sesión por terminada:
 5. Si cambió el alcance o una decisión del PRD → actualizar `docs/PRD.md` y `docs/COBERTURA_REQUISITOS.md`.
 6. Commit y push: `docs: cerrar sesion S{n} con estado actualizado`.
 7. Mostrar al propietario el **prompt de la próxima sesión** (está en `docs/PROMPTS_SESIONES.md`).
+8. Si la sesión tocó el sitio público, ejecutar la skill `verificar-sitio` y anotar el resultado en `docs/BITACORA.md`.
 
 **Regla de oro:** si la sesión se interrumpe a mitad, `docs/ESTADO.md` debe reflejarlo. Se actualiza **en cada punto de control**, no solo al final: escribe «EN CURSO: {tarea}» al empezar algo que no se termina en el acto.
 

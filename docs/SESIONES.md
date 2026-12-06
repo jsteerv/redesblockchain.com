@@ -24,6 +24,7 @@
 4. **Puntos de control:** si una sesión se interrumpe a mitad, `docs/ESTADO.md` debe decirlo («EN CURSO: …»).
 5. **Una sesión, un objetivo.** No se mezclan hitos; lo que se desvíe se anota en `ESTADO.md`.
 6. **Los bloqueos se declaran** en `ESTADO.md` → «Bloqueos pendientes de decisión del propietario», y no se avanza a ciegas.
+7. **Revisión visual al cerrar.** Toda sesión que toque el sitio público termina con la skill `verificar-sitio` (agent-browser); lo que se encuentra se corrige antes de cerrar.
 
 ## Resumen
 

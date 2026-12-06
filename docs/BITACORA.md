@@ -168,6 +168,7 @@
 - **Las rutas GET que no existen devuelven 404** en lugar de redirigir al login del panel. `/admin/**`, `/api/**` y `/actuator/**` siguen exigiendo sesión.
 - **Markdown con `commonmark-java`**, en vez de un renderizador propio: escapa el HTML crudo y sanea los enlaces.
 - **`/devlog` y `/acerca-de` como rutas de primer nivel**; `/paginas/{slug}` queda para el resto de páginas.
+- **Verificación visual obligatoria con `agent-browser`** a partir de S1: queda como skill de proyecto (`.claude/skills/verificar-sitio`) y como paso del ritual de cierre. El HTML por `curl` no la sustituye.
 
 **Incidencias**
 
