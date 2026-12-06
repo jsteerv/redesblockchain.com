@@ -7,7 +7,7 @@
 - **Sesión actual:** S3 en curso
 - **Hito:** M2b (sesión S3)
 - **Repositorio:** <https://github.com/jsteerv/redesblockchain.com> (público)
-- **Rama:** `main` — S3 integrada (PR #17–#20) y desplegada el 2026-12-06. El PR #21 (corrección del panel) está abierto y pendiente del merge del propietario
+- **Rama:** `main` — S3 integrada (PR #17–#20 y #21) y desplegada el 2026-12-06. Abiertos: PR #22 (pnpm) y PR #23 (token CSRF de la SPA)
 - **Plan:** siete sesiones, S0–S6 (`docs/SESIONES.md`)
 
 ## Hecho
@@ -51,9 +51,10 @@
 
 ## En curso
 
-- **EN CURSO (S3, bloque 5):** desplegado en el VPS con la imagen de los PR #17–#20: copia de seguridad previa, migraciones V8 y V9 aplicadas, contenedor `healthy` y sitio público verificado con `verificar-sitio` (12 capturas, sin errores de consola, cero infracciones de accesibilidad). **Falta:** integrar el PR #21, volver a desplegar y hacer la demostración del hito (el propietario crea y publica un artículo en el panel; el agente lo comprueba en el sitio).
-- **PR #21 abierto:** `/admin/login` sin sesión se redirigía a sí mismo en un bucle (el filtro de autorización también se aplica al reenvío al `index.html` de la SPA). La corrección hace público `/admin/index.html`. CI en verde.
-- **Suite de backend:** 432 tests en verde en el contenedor del perfil `test`. Frontend: 21 tests de Vitest y build en el CI.
+- **EN CURSO (S3, bloque 5):** desplegado en el VPS: copia de seguridad previa, migraciones V8 y V9 aplicadas, contenedor `healthy` y sitio público verificado con `verificar-sitio` (12 capturas, sin errores de consola, cero infracciones de accesibilidad). El PR #21 (bucle de redirección en `/admin/login`) está integrado y desplegado; la página de login de la SPA carga y se ve bien en escritorio, móvil y modo oscuro.
+- **PR #23 abierto:** el login real desde la SPA falla con 403 `CSRF_INVALID`. El manejador por defecto de Spring Security 6 solo acepta el token enmascarado y descarta el valor real de la cookie que la SPA envía en la cabecera; el atajo `with(csrf())` de los tests no pasa por la cookie. `ManejadorCsrfSpa` lo resuelve; `CsrfSpaTest` y `ManejadorCsrfSpaTest` lo cubren. 439 tests en verde. CI en verde. **Pendiente:** merge del propietario, redespliegue y demostración del hito.
+- **PR #22 abierto (pnpm):** frontend, backend y compose en verde; el job de la imagen Docker falló por un 429 de Maven Central al descargar el POM padre de Spring Boot. Pendiente de reintentar el job y del merge del propietario.
+- **Demostración del hito:** el agente entra en el panel con las credenciales que facilite el propietario, crea y publica un artículo y lo comprueba en el sitio público.
 
 ## Pendiente
 
