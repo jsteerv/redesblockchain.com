@@ -232,7 +232,7 @@
 - El test que borra una categoría en uso dejaba un artículo en la base: la limpieza corría en la transacción del test y se revertía con ella. Ahora se confirma en su propia transacción.
 - El guardián de secretos del servidor bloquea comandos cuyo texto nombra el archivo de entorno, aunque solo escriban documentación, y el hook de borrado bloquea el `rm` de un archivo del proyecto. El ADR 0005 se escribió con la herramienta de escritura y el archivo se borró con autorización del propietario.
 - El compose no pasaba las credenciales del ADMIN al contenedor: tras el primer despliegue el panel quedó sin acceso. Corregido en el PR #14.
-- Al crear el ADMIN, Hibernate emitía un `UPDATE` sobre `audit_log` que V6 había revocado: el arranque fallaba y el contenedor se reiniciaba en bucle. Los tests no lo detectaban porque su transacción se revierte y nunca se llega al *flush*. Corregido con `@Immutable` en `AuditEntry` y un test que captura el SQL emitido (PR #15). El sitio público estuvo caído unos 20 minutos mientras se diagnosticaba; se restauró desactivando temporalmente las credenciales del ADMIN en el compose.
+- Al crear el ADMIN, Hibernate emitía un `UPDATE` sobre `audit_log` que V6 había revocado: el arranque fallaba y el contenedor se reiniciaba en bucle. Los tests no lo detectaban porque su transacción se revierte y nunca se llega al *flush*. Corregido con `@Immutable` en `AuditEntry` y un test que captura el SQL emitido (PR #15). El sitio público estuvo caído unos 7 minutos (de 14:35 a 14:42, hora del servidor) mientras se diagnosticaba; se restauró desactivando temporalmente las credenciales del ADMIN en el compose.
 
 **Aprendizaje**
 
