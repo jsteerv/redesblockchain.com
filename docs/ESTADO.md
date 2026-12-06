@@ -4,8 +4,8 @@
 > Si algo no está aquí, la sesión siguiente no lo sabe.
 
 - **Última actualización:** 2026-12-06
-- **Sesión actual:** ninguna en curso (S2 cerrada y desplegada)
-- **Hito:** M2a cerrado · siguiente: M2b (sesión S3)
+- **Sesión actual:** S3 en curso
+- **Hito:** M2b (sesión S3)
 - **Repositorio:** <https://github.com/jsteerv/redesblockchain.com> (público)
 - **Rama:** `main` — S2 integrada (PR #13, #14 y #15) y desplegada; CI en verde
 - **Plan:** siete sesiones, S0–S6 (`docs/SESIONES.md`)
@@ -51,7 +51,8 @@
 
 ## En curso
 
-_Nada._
+- **EN CURSO (S3, bloque 4):** SPA del panel, pendiente de empezar. Plan de S3 aprobado por el propietario el 2026-12-06: cuatro PR (flujo editorial y outbox; `savings`; subida de medios; SPA del panel), despliegue y cierre. Decisiones: sí a `desarchivar`; el dashboard no muestra visitas; los tests del frontend van solo en el CI.
+- **PR abiertos, pendientes del merge del propietario (en este orden):** #17 flujo editorial y outbox, #18 módulo `savings`, #19 subida de medios. Cada rama sale de la anterior; el bloque 4 (SPA) se apoyará en las tres.
 
 ## Pendiente
 

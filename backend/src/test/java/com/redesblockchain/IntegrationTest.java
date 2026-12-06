@@ -8,6 +8,11 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.testcontainers.containers.PostgreSQLContainer;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
 /**
  * Base de los tests de integracion: levanta el contexto completo contra un PostgreSQL
  * real (Testcontainers), con las migraciones de Flyway y los seeds aplicados.
@@ -25,6 +30,17 @@ abstract class IntegrationTest {
 
     static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16-alpine");
 
+    /** Directorio temporal donde los tests de medios escriben los archivos que suben. */
+    static final Path MEDIA_DIR = directorioTemporal();
+
+    private static Path directorioTemporal() {
+        try {
+            return Files.createTempDirectory("rbc-media");
+        } catch (IOException ex) {
+            throw new UncheckedIOException(ex);
+        }
+    }
+
     @DynamicPropertySource
     static void datasource(DynamicPropertyRegistry registry) {
         POSTGRES.start();
@@ -35,6 +51,10 @@ abstract class IntegrationTest {
         registry.add("spring.flyway.password", POSTGRES::getPassword);
         registry.add("app.admin.email", () -> ADMIN_EMAIL);
         registry.add("app.admin.password", () -> ADMIN_PASSWORD);
+        // El dispatcher programado se apaga: los tests llaman al dispatcher a mano y asi
+        // no hay una pasada en segundo plano que altere lo que comprueban.
+        registry.add("app.outbox.programado", () -> "false");
+        registry.add("app.media-dir", MEDIA_DIR::toString);
     }
 
     @Autowired

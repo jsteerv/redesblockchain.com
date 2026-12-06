@@ -20,6 +20,8 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 
 import java.util.List;
 import java.util.Map;
@@ -74,6 +76,19 @@ public class GlobalExceptionHandler {
     public ProblemDetail cuerpoIlegible(Exception ex, HttpServletRequest peticion) {
         return Problema.crear(HttpStatus.BAD_REQUEST, "MALFORMED_REQUEST", "Solicitud mal formada",
                 "El cuerpo o un parametro no tiene el formato esperado.", peticion.getRequestURI());
+    }
+
+    /** El archivo supera el limite de la subida, lo detecte el contenedor o el caso de uso. */
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ProblemDetail archivoDemasiadoGrande(MaxUploadSizeExceededException ex, HttpServletRequest peticion) {
+        return Problema.crear(HttpStatus.PAYLOAD_TOO_LARGE, "ARCHIVO_DEMASIADO_GRANDE", "Archivo demasiado grande",
+                "El archivo supera el tamano maximo permitido.", peticion.getRequestURI());
+    }
+
+    @ExceptionHandler(MissingServletRequestPartException.class)
+    public ProblemDetail faltaUnaParte(MissingServletRequestPartException ex, HttpServletRequest peticion) {
+        return Problema.crear(HttpStatus.BAD_REQUEST, "MALFORMED_REQUEST", "Solicitud mal formada",
+                "Falta la parte '" + ex.getRequestPartName() + "' en el formulario.", peticion.getRequestURI());
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

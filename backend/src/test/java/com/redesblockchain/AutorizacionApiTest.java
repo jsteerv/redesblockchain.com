@@ -45,6 +45,8 @@ class AutorizacionApiTest extends IntegrationTest {
                 ruta(HttpMethod.PUT, "/api/v1/articulos" + ID, false),
                 ruta(HttpMethod.POST, "/api/v1/articulos" + ID + "/publicar", false),
                 ruta(HttpMethod.POST, "/api/v1/articulos" + ID + "/archivar", false),
+                ruta(HttpMethod.POST, "/api/v1/articulos" + ID + "/desarchivar", false),
+                ruta(HttpMethod.GET, "/api/v1/articulos" + ID + "/revisiones", false),
                 ruta(HttpMethod.GET, "/api/v1/paginas", false),
                 ruta(HttpMethod.GET, "/api/v1/paginas" + ID, false),
                 ruta(HttpMethod.POST, "/api/v1/paginas", false),
@@ -60,6 +62,7 @@ class AutorizacionApiTest extends IntegrationTest {
                 ruta(HttpMethod.DELETE, "/api/v1/etiquetas" + ID, true),
                 ruta(HttpMethod.GET, "/api/v1/medios", false),
                 ruta(HttpMethod.GET, "/api/v1/medios" + ID, false),
+                ruta(HttpMethod.POST, "/api/v1/medios", false),
                 ruta(HttpMethod.GET, "/api/v1/devlog/entradas", false),
                 ruta(HttpMethod.GET, "/api/v1/devlog/entradas" + ID, false),
                 ruta(HttpMethod.POST, "/api/v1/devlog/entradas", false),
@@ -70,7 +73,20 @@ class AutorizacionApiTest extends IntegrationTest {
                 ruta(HttpMethod.GET, "/api/v1/usuarios", true),
                 ruta(HttpMethod.POST, "/api/v1/usuarios", true),
                 ruta(HttpMethod.PUT, "/api/v1/usuarios" + ID + "/password", true),
-                ruta(HttpMethod.GET, "/api/v1/auditoria", true));
+                ruta(HttpMethod.GET, "/api/v1/auditoria", true),
+                ruta(HttpMethod.GET, "/api/v1/outbox", true),
+                ruta(HttpMethod.GET, "/api/v1/savings/planes", true),
+                ruta(HttpMethod.GET, "/api/v1/savings/planes" + ID, true),
+                ruta(HttpMethod.GET, "/api/v1/savings/planes" + ID + "/movimientos", true),
+                ruta(HttpMethod.GET, "/api/v1/savings/planes" + ID + "/amortizacion", true),
+                ruta(HttpMethod.POST, "/api/v1/savings/depositos", true),
+                ruta(HttpMethod.POST, "/api/v1/savings/prestamos", true),
+                ruta(HttpMethod.POST, "/api/v1/savings/planes" + ID + "/depositos", true),
+                ruta(HttpMethod.POST, "/api/v1/savings/planes" + ID + "/retiros", true),
+                ruta(HttpMethod.POST, "/api/v1/savings/planes" + ID + "/intereses", true),
+                ruta(HttpMethod.POST, "/api/v1/savings/planes" + ID + "/cuotas", true),
+                ruta(HttpMethod.PUT, "/api/v1/savings/planes" + ID + "/colateral/precio", true),
+                ruta(HttpMethod.POST, "/api/v1/savings/planes" + ID + "/liquidacion", true));
     }
 
     private static Arguments ruta(HttpMethod metodo, String path, boolean soloAdmin) {

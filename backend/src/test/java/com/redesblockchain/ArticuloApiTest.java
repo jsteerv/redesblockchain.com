@@ -234,6 +234,96 @@ class ArticuloApiTest extends ApiTest {
             .andExpect(content().string(not(org.hamcrest.Matchers.containsString("content_md"))));
     }
 
+    @Test
+    void shouldVolverABorradorWhenSeDesarchiva() throws Exception {
+        Long id = crear();
+        publicar(id);
+        archivar(id);
+
+        mockMvc.perform(post("/api/v1/articulos/" + id + "/desarchivar").with(comoEditor()).with(csrf()))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.status").value("BORRADOR"))
+            .andExpect(jsonPath("$.publishedAt").value(nullValue()));
+
+        mockMvc.perform(post("/api/v1/articulos/" + id + "/publicar").with(comoEditor()).with(csrf()))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.status").value("PUBLICADO"));
+    }
+
+    @Test
+    void shouldDevolver409WhenSePublicaUnArticuloArchivado() throws Exception {
+        Long id = crear();
+        publicar(id);
+        archivar(id);
+
+        mockMvc.perform(post("/api/v1/articulos/" + id + "/publicar").with(comoEditor()).with(csrf()))
+            .andExpect(status().isConflict())
+            .andExpect(jsonPath("$.code").value("TRANSICION_INVALIDA"));
+    }
+
+    @Test
+    void shouldDevolver409WhenSeArchivaUnBorrador() throws Exception {
+        Long id = crear();
+
+        mockMvc.perform(post("/api/v1/articulos/" + id + "/archivar").with(comoEditor()).with(csrf()))
+            .andExpect(status().isConflict())
+            .andExpect(jsonPath("$.code").value("TRANSICION_INVALIDA"));
+    }
+
+    @Test
+    void shouldDevolver409WhenSeEditaUnArticuloArchivado() throws Exception {
+        Long id = crear();
+        publicar(id);
+        archivar(id);
+
+        // La version es la correcta (crear, publicar y archivar la suben a 2): lo que
+        // se comprueba es que el estado no admite la edicion.
+        mockMvc.perform(put("/api/v1/articulos/" + id).with(comoEditor()).with(csrf())
+                .contentType(MediaType.APPLICATION_JSON).content(edicion(2)))
+            .andExpect(status().isConflict())
+            .andExpect(jsonPath("$.code").value("TRANSICION_INVALIDA"));
+    }
+
+    @Test
+    void shouldGuardarUnaRevisionWhenSeCreaYCuandoSeEdita() throws Exception {
+        Long id = crear();
+
+        mockMvc.perform(get("/api/v1/articulos/" + id + "/revisiones").with(comoEditor()))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.totalElements").value(1))
+            .andExpect(jsonPath("$.content[0].title").value("Bitcoin y la prueba de trabajo"))
+            .andExpect(jsonPath("$.content[0].contentMd").value("# Bitcoin\n\nCuerpo."))
+            .andExpect(jsonPath("$.content[0].createdBy").value(editor().getId().intValue()));
+
+        mockMvc.perform(put("/api/v1/articulos/" + id).with(comoEditor()).with(csrf())
+                .contentType(MediaType.APPLICATION_JSON).content(edicion(0)))
+            .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/v1/articulos/" + id + "/revisiones").with(comoEditor()))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.totalElements").value(2))
+            .andExpect(jsonPath("$.content[0].title").value("Bitcoin y la prueba de trabajo, revisado"))
+            .andExpect(jsonPath("$.content[0].contentMd").value("# Bitcoin\n\nCuerpo revisado."))
+            .andExpect(jsonPath("$.content[1].title").value("Bitcoin y la prueba de trabajo"));
+    }
+
+    @Test
+    void shouldDevolver404WhenSePidenLasRevisionesDeUnArticuloQueNoExiste() throws Exception {
+        mockMvc.perform(get("/api/v1/articulos/999999/revisiones").with(comoEditor()))
+            .andExpect(status().isNotFound())
+            .andExpect(jsonPath("$.code").value("RESOURCE_NOT_FOUND"));
+    }
+
+    private void publicar(Long id) throws Exception {
+        mockMvc.perform(post("/api/v1/articulos/" + id + "/publicar").with(comoEditor()).with(csrf()))
+            .andExpect(status().isOk());
+    }
+
+    private void archivar(Long id) throws Exception {
+        mockMvc.perform(post("/api/v1/articulos/" + id + "/archivar").with(comoEditor()).with(csrf()))
+            .andExpect(status().isOk());
+    }
+
     private Long crear() throws Exception {
         MvcResult resultado = mockMvc.perform(post("/api/v1/articulos").with(comoEditor()).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content(NUEVO))

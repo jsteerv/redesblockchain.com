@@ -5,6 +5,7 @@ import com.redesblockchain.modules.content.application.ArticuloDetalle;
 import com.redesblockchain.modules.content.application.ArticuloEditado;
 import com.redesblockchain.modules.content.application.ArticuloNuevo;
 import com.redesblockchain.modules.content.application.ArticuloResumen;
+import com.redesblockchain.modules.content.application.RevisionDto;
 import com.redesblockchain.modules.content.application.ArticleService;
 import com.redesblockchain.modules.users.application.UsuarioAutenticado;
 import com.redesblockchain.shared.api.RespuestaPaginada;
@@ -85,11 +86,28 @@ public class ArticuloApiController {
         return articulos.editar(id, datos, actor.getId());
     }
 
+    @GetMapping("/{id}/revisiones")
+    @Operation(summary = "Historial de versiones del contenido de un artículo",
+            description = "La versión más reciente primero. Cada creación y cada edición guardan una copia.")
+    public RespuestaPaginada<RevisionDto> revisiones(
+            @PathVariable @Positive Long id,
+            @RequestParam(name = "page", defaultValue = "0") @Min(0) int page,
+            @RequestParam(name = "size", defaultValue = "20") @Min(1) @Max(Paginacion.TAMANO_MAXIMO) int size) {
+        return RespuestaPaginada.de(articulos.listarRevisiones(id, page, size));
+    }
+
     @PostMapping("/{id}/publicar")
     @Operation(summary = "Publicar un artículo: pasa a ser visible en el sitio")
     public ArticuloDetalle publicar(@PathVariable @Positive Long id,
                                     @AuthenticationPrincipal UsuarioAutenticado actor) {
         return articulos.publicar(id, actor.getId());
+    }
+
+    @PostMapping("/{id}/desarchivar")
+    @Operation(summary = "Desarchivar un artículo: vuelve a borrador para poder editarlo")
+    public ArticuloDetalle desarchivar(@PathVariable @Positive Long id,
+                                       @AuthenticationPrincipal UsuarioAutenticado actor) {
+        return articulos.desarchivar(id, actor.getId());
     }
 
     @PostMapping("/{id}/archivar")
