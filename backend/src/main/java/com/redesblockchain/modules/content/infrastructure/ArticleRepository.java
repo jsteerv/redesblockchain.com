@@ -54,6 +54,29 @@ public interface ArticleRepository extends JpaRepository<Article, Long> {
                                          @Param("etiqueta") String etiqueta,
                                          Pageable pageable);
 
+    /**
+     * Listado del panel, de cualquier estado. La categoria se trae en la misma consulta;
+     * las etiquetas van en lote (BatchSize en Article.tags) para no caer en N+1.
+     */
+    @Query(value = """
+            SELECT a FROM Article a
+            LEFT JOIN FETCH a.category
+            ORDER BY a.updatedAt DESC
+            """,
+            countQuery = "SELECT COUNT(a) FROM Article a")
+    Page<Article> findAllByOrderByUpdatedAtDesc(Pageable pageable);
+
+    @Query(value = """
+            SELECT a FROM Article a
+            LEFT JOIN FETCH a.category
+            WHERE a.status = :estado
+            ORDER BY a.updatedAt DESC
+            """,
+            countQuery = "SELECT COUNT(a) FROM Article a WHERE a.status = :estado")
+    Page<Article> findByStatusOrderByUpdatedAtDesc(@Param("estado") ArticleStatus estado, Pageable pageable);
+
+    boolean existsBySlug(String slug);
+
     /** Detalle: categoria y etiquetas en una sola consulta. */
     @Query("""
             SELECT a FROM Article a

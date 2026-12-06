@@ -22,6 +22,7 @@ services:
       DB_MIGRATION_USER: ${DB_MIGRATION_USER}
       DB_MIGRATION_PASSWORD: ${DB_MIGRATION_PASSWORD}
       MEDIA_DIR: /var/lib/rbc/media
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-true}
     volumes:
       - media:/var/lib/rbc/media
     # La app se publica SOLO en loopback del host: el Caddy del host la enruta ahi.

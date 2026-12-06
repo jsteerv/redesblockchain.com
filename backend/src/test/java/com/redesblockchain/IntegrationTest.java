@@ -19,6 +19,10 @@ import org.testcontainers.containers.PostgreSQLContainer;
 @AutoConfigureMockMvc
 abstract class IntegrationTest {
 
+    /** Credenciales del ADMIN que crea el arranque de la aplicacion (AdminInicial). */
+    static final String ADMIN_EMAIL = "admin@pruebas.local";
+    static final String ADMIN_PASSWORD = "password-admin-de-pruebas";
+
     static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16-alpine");
 
     @DynamicPropertySource
@@ -29,6 +33,8 @@ abstract class IntegrationTest {
         registry.add("spring.datasource.password", POSTGRES::getPassword);
         registry.add("spring.flyway.user", POSTGRES::getUsername);
         registry.add("spring.flyway.password", POSTGRES::getPassword);
+        registry.add("app.admin.email", () -> ADMIN_EMAIL);
+        registry.add("app.admin.password", () -> ADMIN_PASSWORD);
     }
 
     @Autowired

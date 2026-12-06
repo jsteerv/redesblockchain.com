@@ -3,6 +3,7 @@ package com.redesblockchain.modules.devlog.application;
 import com.redesblockchain.modules.devlog.domain.DevLogEntry;
 import com.redesblockchain.modules.devlog.domain.DevLogStatus;
 import com.redesblockchain.modules.devlog.infrastructure.DevLogEntryRepository;
+import com.redesblockchain.shared.audit.AuditService;
 import com.redesblockchain.shared.markdown.MarkdownRenderer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -10,8 +11,10 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -25,11 +28,15 @@ class DevLogServiceTest {
     @Mock
     private DevLogEntryRepository repository;
 
+    @Mock
+    private AuditService auditoria;
+
     private DevLogService servicio;
 
     @BeforeEach
     void setUp() {
-        servicio = new DevLogService(repository, new MarkdownRenderer());
+        servicio = new DevLogService(repository, new MarkdownRenderer(), auditoria,
+                Clock.fixed(Instant.parse("2026-12-05T10:00:00Z"), ZoneOffset.UTC));
     }
 
     @Test

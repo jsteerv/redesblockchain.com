@@ -54,8 +54,9 @@ public class Page {
         this.updatedAt = now;
     }
 
-    public void edit(String title, String contentMd, Instant now) {
+    public void edit(String title, String slug, String contentMd, Instant now) {
         this.title = title;
+        this.slug = slug;
         this.contentMd = contentMd;
         this.updatedAt = now;
     }

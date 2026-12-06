@@ -40,6 +40,13 @@ jobs:
         with:
           name: jacoco-report
           path: backend/target/site/jacoco
+      # Contrato de la API del panel: lo escribe OpenApiTest al pasar la suite.
+      - name: Publicar el contrato OpenAPI
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: openapi
+          path: backend/target/openapi.json
 
   frontend:
     name: Frontend (build)

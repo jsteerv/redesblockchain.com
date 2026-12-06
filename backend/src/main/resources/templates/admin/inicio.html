@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina('Panel de administración · Redes Blockchain', 'Panel de administración del sitio.', '', 'website', ~{::main})}">
+<body>
+<main class="contenedor">
+    <div class="acceso">
+        <h1>Panel de administración</h1>
+        <p>Sesión iniciada como <strong th:text="${usuario.displayName}">Nombre</strong>
+            (<span th:text="${#strings.listJoin(usuario.roles, ', ')}">roles</span>).</p>
+        <p>El panel en React llega en la próxima sesión. La API ya está disponible:
+            <a th:href="@{/api-docs}">documentación OpenAPI</a>.</p>
+        <form th:action="@{/api/v1/auth/logout}" method="post">
+            <button type="submit">Cerrar sesión</button>
+        </form>
+    </div>
+</main>
+</body>
+</html>

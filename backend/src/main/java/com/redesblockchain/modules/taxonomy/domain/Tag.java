@@ -30,6 +30,11 @@ public class Tag {
         this.slug = slug;
     }
 
+    public void editar(String name, String slug) {
+        this.name = name;
+        this.slug = slug;
+    }
+
     public Long getId() {
         return id;
     }

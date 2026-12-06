@@ -75,6 +75,17 @@ public class DevLogEntry {
         this.updatedAt = now;
     }
 
+    public void edit(String sessionCode, LocalDate executedOn, String title, String summary,
+                     String stepsMd, Map<String, Object> metrics, Instant now) {
+        this.sessionCode = sessionCode;
+        this.executedOn = executedOn;
+        this.title = title;
+        this.summary = summary;
+        this.stepsMd = stepsMd;
+        this.metrics = metrics == null ? new LinkedHashMap<>() : new LinkedHashMap<>(metrics);
+        this.updatedAt = now;
+    }
+
     public void publish(Instant now) {
         this.status = DevLogStatus.PUBLICADO;
         this.updatedAt = now;
