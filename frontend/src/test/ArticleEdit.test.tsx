@@ -181,8 +181,10 @@ describe('Editor de artículos', () => {
     renderApp('/articulos/7', RUTAS_EDITOR)
 
     const accion = await screen.findByRole('button', { name: boton })
-    // Un artículo archivado no se edita: los campos están deshabilitados.
-    expect((screen.getByLabelText('Título') as HTMLInputElement).disabled).toBe(estado === 'ARCHIVADO')
+    // Un artículo archivado no se edita: el fieldset que envuelve los campos está
+    // deshabilitado, y un input dentro de un fieldset deshabilitado no tiene el
+    // atributo disabled (por eso se comprueba con :disabled).
+    expect(screen.getByLabelText('Título').matches(':disabled')).toBe(estado === 'ARCHIVADO')
 
     await user.click(accion)
 
