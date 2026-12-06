@@ -130,12 +130,30 @@ class SitioPublicoTest extends IntegrationTest {
     }
 
     @Test
-    void shouldMostrarElTextoProvisionalWhenSePideAcercaDe() throws Exception {
+    void shouldMostrarElTextoAprobadoWhenSePideAcercaDe() throws Exception {
         mockMvc.perform(get("/acerca-de"))
             .andExpect(status().isOk())
             .andExpect(content().string(containsString("<h1>Acerca de</h1>")))
-            .andExpect(content().string(containsString("Texto provisional")))
-            .andExpect(content().string(containsString("href=\"/devlog\"")));
+            .andExpect(content().string(containsString("Jesús David Steer Varela")))
+            .andExpect(content().string(containsString("Cartagena de Indias")))
+            .andExpect(content().string(containsString("<img src=\"/placeholder/foto-acerca.svg\"")))
+            .andExpect(content().string(not(containsString("Texto provisional"))));
+    }
+
+    @Test
+    void shouldServirElMarcadorDePosicionWhenSePideLaFotoDeAcercaDe() throws Exception {
+        mockMvc.perform(get("/placeholder/foto-acerca.svg"))
+            .andExpect(status().isOk())
+            .andExpect(content().contentTypeCompatibleWith("image/svg+xml"));
+    }
+
+    @Test
+    void shouldMostrarLaEntradaDeS3WhenSePideElDevLog() throws Exception {
+        mockMvc.perform(get("/devlog"))
+            .andExpect(status().isOk())
+            .andExpect(content().string(containsString(">S3</span>")))
+            .andExpect(content().string(containsString("Convertir la API en un panel usable")))
+            .andExpect(content().string(containsString("tests 439")));
     }
 
     @Test
