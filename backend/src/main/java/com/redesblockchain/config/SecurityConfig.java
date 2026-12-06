@@ -6,6 +6,7 @@ import com.redesblockchain.modules.users.infrastructure.AutenticacionFailureHand
 import com.redesblockchain.modules.users.infrastructure.AutenticacionProvider;
 import com.redesblockchain.modules.users.infrastructure.DetallesUsuarioService;
 import com.redesblockchain.modules.users.infrastructure.LimitadorDeTasa;
+import com.redesblockchain.modules.users.infrastructure.ManejadorCsrfSpa;
 import com.redesblockchain.shared.api.ManejadorSeguridadProblemDetail;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -134,7 +135,10 @@ public class SecurityConfig {
                 .invalidateHttpSession(true)
                 .deleteCookies("RBCSESSION"))
             .csrf(csrf -> csrf
-                .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse()))
+                .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
+                // La SPA lee el token de la cookie y lo envia en la cabecera: el manejador
+                // por defecto solo acepta el token enmascarado y rechazaria todas sus peticiones.
+                .csrfTokenRequestHandler(new ManejadorCsrfSpa()))
             .headers(headers -> headers
                 .frameOptions(frame -> frame.deny())
                 .contentSecurityPolicy(csp -> csp
