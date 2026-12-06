@@ -81,6 +81,7 @@ Código, comentarios, documentación e interfaz **en español**. Nombres que dig
 - Todo bug se corrige junto con el test que lo reproduce.
 - Sin `Thread.sleep`; el reloj se inyecta.
 - SPA: Vitest para componentes y flujos clave (login, editor de artículos).
+- **Verificación visual del sitio:** antes de cerrar una sesión que toque el sitio público se ejecuta la skill `verificar-sitio` (agent-browser): capturas revisadas, errores de consola y auditoría de accesibilidad. La comprobación del HTML con `curl` no la sustituye.
 
 ## 7. Frontend (panel SPA)
 
@@ -128,6 +129,7 @@ Código, comentarios, documentación e interfaz **en español**. Nombres que dig
 - [ ] Build local y CI en verde.
 - [ ] ADR o documentación actualizados si cambia una decisión.
 - [ ] PR revisado y aprobado por el propietario.
+- [ ] Si toca el sitio público, `verificar-sitio` ejecutada y sin hallazgos abiertos.
 
 **Por hito**
 
