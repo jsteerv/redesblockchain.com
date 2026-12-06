@@ -192,3 +192,44 @@
 - El aviso de Flyway sobre PostgreSQL 18 sigue ahí; las migraciones se aplican sin error.
 - El usuario por defecto de Spring Security se sustituye en S2 por el módulo de usuarios.
 - `media` no tiene casos de uso ni endpoints hasta S3.
+
+---
+
+## 2026-12-05 · S2 · Identidad y API del panel (M2a)
+
+**Qué se hizo**
+
+- Módulo `users` con las cuatro capas: `AppUser` y `Role` (dominio), `UsuarioService` y `UsuarioAutenticado` (aplicación), repositorios, `DetallesUsuarioService`, `LimitadorDeTasa`, `AutenticacionProvider` y `AdminInicial` (infraestructura), `AuthController`, `LoginController` y `UsuarioController` (API). Sesión con cookie `RBCSESSION` HttpOnly, SameSite=Lax y Secure; bcrypt con coste 12; CSRF con repositorio de cookie; dos roles.
+- Bloqueo temporal de la cuenta (5 fallos, 15 minutos) y límite de tasa por IP (10 fallos por minuto, respuesta 429 con `Retry-After`). El reloj se inyecta: el desbloqueo se prueba sin esperas.
+- API `/api/v1`: artículos, páginas, taxonomías, medios (solo lectura), entradas del DevLog, usuarios y auditoría. DTO de entrada en `application` con Jakarta Validation, mensajes de validación en español, errores RFC 7807 con código interno estable y paginación `page`/`size` con tope 100.
+- Autorización en el servidor por partida doble: reglas de ruta en `SecurityConfig` y `@PreAuthorize` en cada controlador. `AutorizacionApiTest` recorre las 32 rutas con tres casos cada una (sin sesión, sin rol, con rol).
+- Auditoría en `shared/audit`: `AuditService.registrar` con `Propagation.MANDATORY`,instantánea JSON del antes y el después. `V6__usuarios_y_auditoria.sql` siembra los roles, crea el índice del listado y revoca `UPDATE` y `DELETE` al rol de la aplicación sobre `audit_log` y `article_revision`.
+- OpenAPI acotado a `/api/v1/**`; `OpenApiTest` escribe `target/openapi.json` y el CI lo publica como artefacto `openapi`.
+- Páginas provisionales `/admin/login` y `/admin` con Thymeleaf, hasta la SPA de S3.
+- Tests: 244 en verde (7 reglas de ArchUnit, 189 de integración con Testcontainers y MockMvc, 48 unitarios).
+- `docs/adr/0005-identidad-y-api-del-panel.md` con las decisiones de la sesión.
+
+**Decisiones**
+
+- **Login por formulario** (`/api/v1/auth/login`) en lugar de un login JSON a medida: el filtro de Spring Security ya resuelve la rotación del identificador de sesión y el guardado del contexto, y la SPA de S3 consumirá el mismo endpoint.
+- **Límite de tasa en memoria** en lugar de Bucket4j o Redis: un solo contenedor y sin dependencias nuevas.
+- **El ADMIN inicial se crea al arrancar** con `ADMIN_EMAIL` y `ADMIN_PASSWORD`: no hay correo de recuperación, y sin ese usuario nadie podría entrar.
+- **Los DTO de entrada viven en `application`**: un solo DTO por operación, validado en el límite, y la API sigue sin ver entidades.
+- **RFC 7807 también fuera de los controladores**: `ManejadorSeguridadProblemDetail` para 401, 403 y CSRF; `ApiExceptionResolver` para rutas inexistentes y tipos de contenido no admitidos.
+- **Artículos sin borrado**: se archivan. La versión viaja en el cuerpo del PUT y se compara en el servidor.
+- **Medios solo lectura** en S2: la subida llega con la SPA.
+
+**Incidencias**
+
+- `CsrfConfigurer.accessDeniedHandler(...)` no existe en Spring Security 6.5: el filtro CSRF toma el `AccessDeniedHandler` de `ExceptionHandlingConfigurer`. Se configuró ahí, con un manejador por ruta (API y navegador).
+- Los intentos contra correos que no existen no se contaban para el límite de tasa: el `BadCredentialsException` se lanzaba antes del punto donde se contaba. El conteo se trasladó al método `authenticate` del proveedor.
+- Una cuenta bloqueada seguía devolviendo `?error`: `DaoAuthenticationProvider.retrieveUser` envuelve en `InternalAuthenticationServiceException` cualquier excepción que no sea `UsernameNotFoundException`. El estado del bloqueo pasa ahora por `isAccountNonLocked()`.
+- `with(csrf())` de spring-security-test sustituye el repositorio de tokens del `CsrfFilter` para el resto de tests del contexto: el test de `/api/v1/auth/csrf` no puede fijar el nombre de la cabecera.
+- Spring MVC 6.2 ya no lanza `HttpRequestMethodNotSupportedException`: un método no admitido acaba en `NoResourceFoundException` (404). Un POST a `/api/v1/medios` responde 404, no 405.
+- El test que borra una categoría en uso dejaba un artículo en la base: la limpieza corría en la transacción del test y se revertía con ella. Ahora se confirma en su propia transacción.
+- El guardián de secretos del servidor bloquea comandos cuyo texto nombra el archivo de entorno, aunque solo escriban documentación, y el hook de borrado bloquea el `rm` de un archivo del proyecto. El ADR 0005 se escribió con la herramienta de escritura y el archivo se borró con autorización del propietario.
+
+**Aprendizaje**
+
+- Las pruebas de autorización endpoint por endpoint se pagan solas: encuentran casos que a mano no se enumeran, como que la validación del cuerpo (400) se ejecuta antes que la comprobación de permisos.
+- Los tests de integración que escriben fuera de la transacción del test hay que limpiarlos en una transacción propia; si no, ensucian la base para los tests siguientes.
