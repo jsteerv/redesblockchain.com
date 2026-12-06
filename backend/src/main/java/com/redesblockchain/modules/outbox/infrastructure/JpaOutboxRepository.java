@@ -43,4 +43,9 @@ public class JpaOutboxRepository implements OutboxRepository {
     public List<OutboxEvent> ultimos(int limite) {
         return jpa.findAllByOrderByCreatedAtDescIdDesc(PageRequest.of(0, limite));
     }
+
+    @Override
+    public long contarPorEstado(EstadoEvento estado) {
+        return jpa.countByStatus(estado);
+    }
 }

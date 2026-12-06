@@ -15,9 +15,10 @@ import org.springframework.security.web.authentication.AuthenticationFailureHand
 import java.io.IOException;
 
 /**
- * Respuesta a un login fallido. Credenciales incorrectas y cuenta bloqueada devuelven
- * al formulario con un parametro que la pagina muestra; el limite de tasa responde 429
- * con el formato de error de la API, que es lo que espera un cliente programatico.
+ * Respuesta a un login fallido. El limite de tasa responde 429 con el formato de error
+ * de la API. Credenciales incorrectas y cuenta bloqueada devuelven un 401 o un 423 a
+ * quien pide JSON (la SPA) y una redireccion al formulario a quien no (un navegador sin
+ * JavaScript).
  */
 public class AutenticacionFailureHandler implements AuthenticationFailureHandler {
 
@@ -34,8 +35,28 @@ public class AutenticacionFailureHandler implements AuthenticationFailureHandler
             responderLimiteDeTasa(peticion, respuesta, limite);
             return;
         }
-        String destino = excepcion instanceof LockedException ? "/admin/login?bloqueado" : "/admin/login?error";
-        respuesta.sendRedirect(destino);
+        boolean bloqueada = excepcion instanceof LockedException;
+        if (pideJson(peticion)) {
+            responderJson(peticion, respuesta, bloqueada);
+            return;
+        }
+        respuesta.sendRedirect(bloqueada ? "/admin/login?bloqueado" : "/admin/login?error");
+    }
+
+    private static boolean pideJson(HttpServletRequest peticion) {
+        String accept = peticion.getHeader("Accept");
+        return accept != null && accept.contains("application/json");
+    }
+
+    private void responderJson(HttpServletRequest peticion, HttpServletResponse respuesta, boolean bloqueada)
+            throws IOException {
+        ProblemDetail problema = bloqueada
+                ? Problema.crear(HttpStatus.LOCKED, "CUENTA_BLOQUEADA", "Cuenta bloqueada",
+                        "La cuenta esta bloqueada temporalmente por exceso de intentos. Vuelve a intentarlo mas tarde.",
+                        peticion.getRequestURI())
+                : Problema.crear(HttpStatus.UNAUTHORIZED, "CREDENCIALES_INVALIDAS", "Credenciales no validas",
+                        "El correo o la contrasena no son correctos.", peticion.getRequestURI());
+        Problema.escribir(respuesta, mapper, problema);
     }
 
     private void responderLimiteDeTasa(HttpServletRequest peticion, HttpServletResponse respuesta,

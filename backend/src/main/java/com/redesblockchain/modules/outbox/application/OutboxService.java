@@ -2,6 +2,7 @@ package com.redesblockchain.modules.outbox.application;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.redesblockchain.modules.outbox.domain.EstadoEvento;
 import com.redesblockchain.modules.outbox.domain.EventoDominio;
 import com.redesblockchain.modules.outbox.domain.OutboxEvent;
 import com.redesblockchain.modules.outbox.domain.OutboxRepository;
@@ -49,6 +50,14 @@ public class OutboxService {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void registrarFallo(Long id, String error) {
         repository.buscarPorId(id).ifPresent(evento -> evento.registrarFallo(error, MAX_INTENTOS));
+    }
+
+    /** Cuantos eventos hay en cada estado: lo pide el dashboard. */
+    @Transactional(readOnly = true)
+    public ResumenOutbox resumen() {
+        return new ResumenOutbox(repository.contarPorEstado(EstadoEvento.PENDIENTE),
+                repository.contarPorEstado(EstadoEvento.PUBLICADO),
+                repository.contarPorEstado(EstadoEvento.FALLIDO));
     }
 
     @Transactional(readOnly = true)

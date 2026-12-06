@@ -1,33 +1,39 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { api } from '../api'
+import { Navigate, useNavigate } from 'react-router-dom'
+import { useSesion } from '../auth'
+import { mensajeDe } from '../errores'
 
 export default function Login() {
+  const { usuario, cargando, entrar } = useSesion()
   const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
+  const [enviando, setEnviando] = useState(false)
 
-  async function onSubmit(event: React.FormEvent) {
+  if (!cargando && usuario) {
+    return <Navigate to="/" replace />
+  }
+
+  async function enviar(event: React.FormEvent) {
     event.preventDefault()
-    setBusy(true)
+    setEnviando(true)
     setError(null)
     try {
-      await api.login(email, password)
+      await entrar(email, password)
       navigate('/', { replace: true })
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Error al iniciar sesion')
+      setError(mensajeDe(e))
     } finally {
-      setBusy(false)
+      setEnviando(false)
     }
   }
 
   return (
-    <main className="login">
-      <form onSubmit={onSubmit} className="card">
+    <main className="acceso">
+      <form onSubmit={enviar} className="tarjeta">
         <h1>Redes Blockchain</h1>
-        <p className="muted">Panel de administracion</p>
+        <p className="muted">Panel de administración</p>
         <label htmlFor="email">Correo</label>
         <input
           id="email"
@@ -37,7 +43,7 @@ export default function Login() {
           autoComplete="username"
           required
         />
-        <label htmlFor="password">Contrasena</label>
+        <label htmlFor="password">Contraseña</label>
         <input
           id="password"
           type="password"
@@ -46,9 +52,13 @@ export default function Login() {
           autoComplete="current-password"
           required
         />
-        {error && <p className="error">{error}</p>}
-        <button type="submit" disabled={busy}>
-          {busy ? 'Entrando...' : 'Entrar'}
+        {error && (
+          <p role="alert" className="error">
+            {error}
+          </p>
+        )}
+        <button type="submit" disabled={enviando}>
+          {enviando ? 'Entrando…' : 'Entrar'}
         </button>
       </form>
     </main>

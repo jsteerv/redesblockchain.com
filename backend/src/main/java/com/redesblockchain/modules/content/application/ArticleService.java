@@ -101,14 +101,37 @@ public class ArticleService {
      * al mas antiguo.
      *
      * @param estado filtro opcional: BORRADOR, PUBLICADO o ARCHIVADO; null para todos
+     * @param texto  filtro opcional: titulo o slug que lo contengan; null para todos
      */
     @Transactional(readOnly = true)
-    public Pagina<ArticuloResumen> listar(int pagina, int tamano, String estado) {
+    public Pagina<ArticuloResumen> listar(int pagina, int tamano, String estado, String texto) {
         PageRequest paginacion = Paginacion.de(pagina, tamano);
-        Page<Article> resultado = estado == null || estado.isBlank()
-                ? repository.findAllByOrderByUpdatedAtDesc(paginacion)
-                : repository.findByStatusOrderByUpdatedAtDesc(estadoDe(estado), paginacion);
+        String busqueda = texto == null ? "" : texto.trim();
+        ArticleStatus estadoFiltro = estado == null || estado.isBlank() ? null : estadoDe(estado);
+        Page<Article> resultado;
+        if (estadoFiltro == null) {
+            resultado = busqueda.isEmpty()
+                    ? repository.findAllByOrderByUpdatedAtDesc(paginacion)
+                    : repository.findByTextoOrderByUpdatedAtDesc(busqueda, paginacion);
+        } else {
+            resultado = busqueda.isEmpty()
+                    ? repository.findByStatusOrderByUpdatedAtDesc(estadoFiltro, paginacion)
+                    : repository.findByStatusAndTextoOrderByUpdatedAtDesc(estadoFiltro, busqueda, paginacion);
+        }
         return Pagina.de(resultado, ArticleService::resumen);
+    }
+
+    /** Cuantos articulos hay de cada estado: lo pide el dashboard. */
+    @Transactional(readOnly = true)
+    public ConteoArticulos contarPorEstado() {
+        return new ConteoArticulos(repository.countByStatus(ArticleStatus.PUBLICADO),
+                repository.countByStatus(ArticleStatus.BORRADOR),
+                repository.countByStatus(ArticleStatus.ARCHIVADO));
+    }
+
+    /** HTML del Markdown con el mismo renderizador del sitio publico: lo usa la vista previa. */
+    public String vistaPrevia(String texto) {
+        return markdown.aHtml(texto);
     }
 
     @Transactional(readOnly = true)

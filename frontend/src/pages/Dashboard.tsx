@@ -1,39 +1,67 @@
 import { useEffect, useState } from 'react'
-import { api } from '../api'
+import { Link } from 'react-router-dom'
+import { api, type PanelSummary } from '../api'
+import { mensajeDe } from '../errores'
 
+function Indicador({ etiqueta, valor }: { etiqueta: string; valor: number | undefined }) {
+  return (
+    <div className="tarjeta">
+      <span className="muted">{etiqueta}</span>
+      <strong>{valor ?? '—'}</strong>
+    </div>
+  )
+}
+
+/** Indicadores del panel. Todos vienen del servidor: no hay cifras estimadas. */
 export default function Dashboard() {
-  const [m, setM] = useState<{ published: number; drafts: number; views30d: number } | null>(null)
+  const [resumen, setResumen] = useState<PanelSummary | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
+    let vigente = true
     api
-      .metrics()
-      .then(setM)
-      .catch((e) => setError(e instanceof Error ? e.message : 'Error'))
+      .resumenPanel()
+      .then((datos) => {
+        if (vigente) setResumen(datos)
+      })
+      .catch((e) => {
+        if (vigente) setError(mensajeDe(e))
+      })
+    return () => {
+      vigente = false
+    }
   }, [])
 
   return (
-    <main className="layout">
+    <section>
       <h1>Panel</h1>
-      {error && <p className="error">{error}</p>}
-      <div className="cards">
-        <div className="card stat">
-          <span className="muted">Publicados</span>
-          <strong>{m?.published ?? '-'}</strong>
-        </div>
-        <div className="card stat">
-          <span className="muted">Borradores</span>
-          <strong>{m?.drafts ?? '-'}</strong>
-        </div>
-        <div className="card stat">
-          <span className="muted">Visitas 30 d</span>
-          <strong>{m?.views30d ?? '-'}</strong>
-        </div>
+      {error && (
+        <p role="alert" className="error">
+          {error}
+        </p>
+      )}
+      <div className="tarjetas">
+        <Indicador etiqueta="Publicados" valor={resumen?.articulos.publicados} />
+        <Indicador etiqueta="Borradores" valor={resumen?.articulos.borradores} />
+        <Indicador etiqueta="Archivados" valor={resumen?.articulos.archivados} />
+        <Indicador etiqueta="Medios" valor={resumen?.medios} />
+        <Indicador etiqueta="Eventos pendientes" valor={resumen?.outbox.pendientes} />
+        <Indicador etiqueta="Eventos fallidos" valor={resumen?.outbox.fallidos} />
       </div>
-      <nav className="nav">
-        <a href="/admin/articulos">Articulos</a>
-        <a href="/">Volver al panel</a>
-      </nav>
-    </main>
+      <h2>Últimos publicados</h2>
+      <ul className="listado">
+        {resumen?.ultimosPublicados.map((articulo) => (
+          <li key={articulo.slug}>
+            <a href={`/articulos/${articulo.slug}`} target="_blank" rel="noreferrer">
+              {articulo.titulo}
+            </a>
+            <span className="muted"> · {articulo.fecha}</span>
+          </li>
+        ))}
+      </ul>
+      <p>
+        <Link to="/articulos/nuevo">Nuevo artículo</Link>
+      </p>
+    </section>
   )
 }

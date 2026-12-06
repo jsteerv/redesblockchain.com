@@ -24,4 +24,6 @@ public interface OutboxJpaRepository extends JpaRepository<OutboxEvent, Long> {
     Optional<OutboxEvent> findByIdForUpdate(@Param("id") Long id);
 
     List<OutboxEvent> findAllByOrderByCreatedAtDescIdDesc(Pageable pageable);
+
+    long countByStatus(EstadoEvento estado);
 }

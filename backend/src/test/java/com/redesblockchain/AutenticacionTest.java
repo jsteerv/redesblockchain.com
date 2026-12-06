@@ -7,6 +7,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
+import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
@@ -23,6 +24,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.forwardedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
@@ -153,11 +155,10 @@ class AutenticacionTest extends ApiTest {
     }
 
     @Test
-    void shouldMostrarElFormularioConTokenCsrfWhenSePideLaPaginaDeLogin() throws Exception {
+    void shouldServirLaSpaWhenSePideLaPaginaDeLogin() throws Exception {
         mockMvc.perform(get("/admin/login"))
             .andExpect(status().isOk())
-            .andExpect(content().string(containsString("action=\"/api/v1/auth/login\"")))
-            .andExpect(content().string(containsString("name=\"_csrf\"")));
+            .andExpect(forwardedUrl("/admin/index.html"));
     }
 
     @Test
@@ -168,12 +169,45 @@ class AutenticacionTest extends ApiTest {
     }
 
     @Test
-    void shouldMostrarElPanelWhenHaySesion() throws Exception {
+    void shouldServirLaSpaWhenHaySesion() throws Exception {
         mockMvc.perform(get("/admin").with(comoEditor()))
             .andExpect(status().isOk())
-            .andExpect(content().string(containsString("Panel de administración")))
-            .andExpect(content().string(containsString("Editora")))
+            .andExpect(forwardedUrl("/admin/index.html"))
             .andExpect(content().string(not(containsString(PASSWORD))));
+    }
+
+    @Test
+    void shouldIniciarSesionWhenLaSpaEnviaCredencialesCorrectas() throws Exception {
+        MockHttpSession sesion = new MockHttpSession();
+
+        mockMvc.perform(login(email, PASSWORD).accept(MediaType.APPLICATION_JSON).session(sesion))
+            .andExpect(status().is3xxRedirection())
+            .andExpect(redirectedUrl("/admin"));
+
+        mockMvc.perform(get("/api/v1/auth/me").session(sesion))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.email").value(email));
+    }
+
+    @Test
+    void shouldDevolver401ConProblemDetailWhenLaSpaEnviaCredencialesIncorrectas() throws Exception {
+        mockMvc.perform(login(email, "incorrecta").accept(MediaType.APPLICATION_JSON))
+            .andExpect(status().isUnauthorized())
+            .andExpect(content().contentTypeCompatibleWith("application/problem+json"))
+            .andExpect(jsonPath("$.code").value("CREDENCIALES_INVALIDAS"));
+    }
+
+    @Test
+    void shouldDevolver423ConProblemDetailWhenLaSpaEnviaUnaCuentaBloqueada() throws Exception {
+        for (int intento = 0; intento < PoliticaDeAcceso.MAX_INTENTOS_FALLIDOS; intento++) {
+            mockMvc.perform(login(email, "incorrecta"))
+                .andExpect(redirectedUrl("/admin/login?error"));
+        }
+
+        mockMvc.perform(login(email, PASSWORD).accept(MediaType.APPLICATION_JSON))
+            .andExpect(status().isLocked())
+            .andExpect(content().contentTypeCompatibleWith("application/problem+json"))
+            .andExpect(jsonPath("$.code").value("CUENTA_BLOQUEADA"));
     }
 
     @Test

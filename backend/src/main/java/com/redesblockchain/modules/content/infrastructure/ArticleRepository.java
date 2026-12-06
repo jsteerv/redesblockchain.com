@@ -75,6 +75,44 @@ public interface ArticleRepository extends JpaRepository<Article, Long> {
             countQuery = "SELECT COUNT(a) FROM Article a WHERE a.status = :estado")
     Page<Article> findByStatusOrderByUpdatedAtDesc(@Param("estado") ArticleStatus estado, Pageable pageable);
 
+    /**
+     * Listado del panel filtrado por texto: titulo o slug que lo contengan. Busca en
+     * cualquier estado, asi que no sirve el indice de texto completo (solo cubre lo
+     * publicado) y se queda en un LIKE; el volumen del panel es pequeno.
+     */
+    @Query(value = """
+            SELECT a FROM Article a
+            LEFT JOIN FETCH a.category
+            WHERE lower(a.title) LIKE lower(concat('%', :texto, '%'))
+               OR lower(a.slug) LIKE lower(concat('%', :texto, '%'))
+            ORDER BY a.updatedAt DESC
+            """,
+            countQuery = """
+            SELECT COUNT(a) FROM Article a
+            WHERE lower(a.title) LIKE lower(concat('%', :texto, '%'))
+               OR lower(a.slug) LIKE lower(concat('%', :texto, '%'))
+            """)
+    Page<Article> findByTextoOrderByUpdatedAtDesc(@Param("texto") String texto, Pageable pageable);
+
+    @Query(value = """
+            SELECT a FROM Article a
+            LEFT JOIN FETCH a.category
+            WHERE a.status = :estado
+              AND (lower(a.title) LIKE lower(concat('%', :texto, '%'))
+                   OR lower(a.slug) LIKE lower(concat('%', :texto, '%')))
+            ORDER BY a.updatedAt DESC
+            """,
+            countQuery = """
+            SELECT COUNT(a) FROM Article a
+            WHERE a.status = :estado
+              AND (lower(a.title) LIKE lower(concat('%', :texto, '%'))
+                   OR lower(a.slug) LIKE lower(concat('%', :texto, '%')))
+            """)
+    Page<Article> findByStatusAndTextoOrderByUpdatedAtDesc(@Param("estado") ArticleStatus estado,
+                                                           @Param("texto") String texto, Pageable pageable);
+
+    long countByStatus(ArticleStatus estado);
+
     boolean existsBySlug(String slug);
 
     /** Detalle: categoria y etiquetas en una sola consulta. */
