@@ -69,9 +69,9 @@ conocer las entidades, que es lo que verifica ArchUnit.
 `GlobalExceptionHandler` traduce las excepciones de los controladores. Los rechazos
 de la cadena de filtros (sin sesión, sin permiso, sin CSRF) los responde
 `ManejadorSeguridadProblemDetail`. Y `ApiExceptionResolver` responde a lo que falla
-antes de llegar a un controlador (ruta que no existe, tipo de contenido no admitido),
-para que la API no devuelva ni una redirección al login ni la página de error del
-contenedor.
+antes de llegar a un controlador (ruta que no existe, método o tipo de contenido no
+admitidos), para que la API no devuelva ni una redirección al login ni la página de
+error del contenedor.
 
 ### Auditoría en la misma transacción, e inmutable
 
@@ -90,8 +90,7 @@ como artefacto de cada build.
 
 La API lista y devuelve los metadatos de `media_asset`. La subida llega con la SPA
 de S3; hasta entonces no hay forma de registrar un medio, y un POST a
-`/api/v1/medios` responde 404. Spring MVC 6.2 trata un método no admitido como una
-ruta sin controlador, así que no hay un 405 que formatear.
+`/api/v1/medios` responde 405.
 
 ## Alternativas consideradas
 
@@ -105,10 +104,10 @@ ruta sin controlador, así que no hay un 405 que formatear.
 - **Contadores de intentos en los eventos de éxito y de fallo de Spring Security:**
   no llevan la contraseña, pero el límite por IP necesita la petición; el proveedor
   lo tiene todo en el mismo sitio.
-- **Un controlador comodín `/**` para las rutas de /api que no existen:** da el
-  mismo 404 que el resolvedor, pero añade un controlador falso que captura cualquier
-  ruta bajo `/api`. El `HandlerExceptionResolver` solo da formato a lo que Spring MVC
-  ya clasifica, y además cubre el tipo de contenido no admitido (415).
+- **Un controlador comodín `/**` para las rutas de /api que no existen:** respondía
+  404 a todo, también a un método no admitido en una ruta que sí existe, donde lo
+  correcto es 405. Un `HandlerExceptionResolver` deja que Spring MVC clasifique el
+  error (404, 405, 415) y solo le da formato.
 - **`If-Match` / `ETag` para el bloqueo optimista:** es lo más idiomático en HTTP,
   pero obliga a la SPA a gestionar cabeceras. La versión viaja en el cuerpo del PUT
   y en la respuesta, que es más simple para el cliente.

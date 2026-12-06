@@ -226,7 +226,7 @@
 - Los intentos contra correos que no existen no se contaban para el límite de tasa: el `BadCredentialsException` se lanzaba antes del punto donde se contaba. El conteo se trasladó al método `authenticate` del proveedor.
 - Una cuenta bloqueada seguía devolviendo `?error`: `DaoAuthenticationProvider.retrieveUser` envuelve en `InternalAuthenticationServiceException` cualquier excepción que no sea `UsernameNotFoundException`. El estado del bloqueo pasa ahora por `isAccountNonLocked()`.
 - `with(csrf())` de spring-security-test sustituye el repositorio de tokens del `CsrfFilter` para el resto de tests del contexto: el test de `/api/v1/auth/csrf` no puede fijar el nombre de la cabecera.
-- Spring MVC 6.2 ya no lanza `HttpRequestMethodNotSupportedException`: un método no admitido acaba en `NoResourceFoundException` (404). Un POST a `/api/v1/medios` responde 404, no 405.
+- El contenedor de tests reutilizaba su copia anterior del código: `cp -r` no borra los archivos que ya no están en el origen, así que un controlador que se había borrado seguía compilándose. La suite pasó en local con un 404 donde el CI dio 405. El servicio `test` copia ahora el código a un directorio nuevo en cada ejecución.
 - El test que borra una categoría en uso dejaba un artículo en la base: la limpieza corría en la transacción del test y se revertía con ella. Ahora se confirma en su propia transacción.
 - El guardián de secretos del servidor bloquea comandos cuyo texto nombra el archivo de entorno, aunque solo escriban documentación, y el hook de borrado bloquea el `rm` de un archivo del proyecto. El ADR 0005 se escribió con la herramienta de escritura y el archivo se borró con autorización del propietario.
 

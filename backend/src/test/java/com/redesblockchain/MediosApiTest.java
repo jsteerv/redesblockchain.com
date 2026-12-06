@@ -41,10 +41,10 @@ class MediosApiTest extends ApiTest {
     }
 
     @Test
-    void shouldDevolver404WhenSeIntentaSubirUnMedio() throws Exception {
+    void shouldDevolver405WhenSeIntentaSubirUnMedio() throws Exception {
         mockMvc.perform(post("/api/v1/medios").with(comoEditor()).with(csrf())
                 .contentType(MediaType.APPLICATION_JSON).content("{}"))
-            .andExpect(status().isNotFound())
-            .andExpect(jsonPath("$.code").value("RESOURCE_NOT_FOUND"));
+            .andExpect(status().isMethodNotAllowed())
+            .andExpect(jsonPath("$.code").value("METHOD_NOT_ALLOWED"));
     }
 }
