@@ -104,8 +104,8 @@ cd backend && mvn spring-boot:run        # arranque local
 docker compose --profile test up test --abort-on-container-exit --exit-code-from test
 
 # Frontend
-cd frontend && npm install && npm run build
-cd frontend && npm run dev               # http://localhost:5173/admin
+cd frontend && pnpm install && pnpm run build
+cd frontend && pnpm run dev              # http://localhost:5173/admin
 
 # Contenedores
 docker compose up -d --build

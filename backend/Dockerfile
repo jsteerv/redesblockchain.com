@@ -4,11 +4,12 @@
 # ---------- Etapa 1: frontend (React + TypeScript) ----------
 FROM node:22-alpine AS frontend
 WORKDIR /app
-# El glob cubre package.json y, cuando exista, package-lock.json.
-COPY frontend/package*.json ./
-RUN npm install
+# corepack activa el pnpm de la version fijada en package.json (campo packageManager).
+RUN corepack enable
+COPY frontend/package.json frontend/pnpm-lock.yaml ./
+RUN pnpm install --frozen-lockfile
 COPY frontend/ ./
-RUN npm run build
+RUN pnpm run build
 
 # ---------- Etapa 2: build de Spring Boot ----------
 FROM maven:3.9-eclipse-temurin-21 AS backend
