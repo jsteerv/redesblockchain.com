@@ -6,6 +6,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.Immutable;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
@@ -15,9 +16,14 @@ import java.util.Map;
 /**
  * Rastro de una accion del panel: quien la hizo, sobre que y como quedo el recurso.
  * Solo se anade; el rol de la aplicacion no puede modificar ni borrar (V6).
+ *
+ * <p>Inmutable para Hibernate: sin esta anotacion, tras insertar un rastro marca las
+ * columnas JSON como sucias y emite un UPDATE al confirmar la transaccion, que la base
+ * de datos rechaza. {@code AuditoriaSqlTest} lo comprueba mirando el SQL emitido.
  */
 @Entity
 @Table(name = "audit_log")
+@Immutable
 public class AuditEntry {
 
     @Id
