@@ -2,6 +2,7 @@ package com.redesblockchain.modules.content.domain;
 
 import com.redesblockchain.modules.taxonomy.domain.Category;
 import com.redesblockchain.modules.taxonomy.domain.Tag;
+import com.redesblockchain.shared.domain.Conflicto;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -100,7 +101,12 @@ public class Article {
         this.updatedAt = now;
     }
 
-    public void edit(String title, String slug, String summary, String contentMd, Instant now) {
+    /**
+     * Edita el contenido. Un articulo archivado esta congelado: para tocarlo hay que
+     * desarchivarlo antes, y asi el archivo significa siempre lo mismo.
+     */
+    public void editar(String title, String slug, String summary, String contentMd, Instant now) {
+        exigirEstado("editar", ArticleStatus.BORRADOR, ArticleStatus.PUBLICADO);
         this.title = title;
         this.slug = slug;
         this.summary = summary;
@@ -108,15 +114,39 @@ public class Article {
         this.updatedAt = now;
     }
 
-    public void publish(Instant now) {
+    public void publicar(Instant now) {
+        exigirEstado("publicar", ArticleStatus.BORRADOR);
         this.status = ArticleStatus.PUBLICADO;
         this.publishedAt = now;
         this.updatedAt = now;
     }
 
-    public void archive(Instant now) {
+    public void archivar(Instant now) {
+        exigirEstado("archivar", ArticleStatus.PUBLICADO);
         this.status = ArticleStatus.ARCHIVADO;
         this.updatedAt = now;
+    }
+
+    /** Devuelve un articulo archivado a borrador para poder editarlo y volver a publicarlo. */
+    public void desarchivar(Instant now) {
+        exigirEstado("desarchivar", ArticleStatus.ARCHIVADO);
+        this.status = ArticleStatus.BORRADOR;
+        this.publishedAt = null;
+        this.updatedAt = now;
+    }
+
+    /**
+     * El flujo editorial es BORRADOR -> PUBLICADO -> ARCHIVADO (y de vuelta a BORRADOR):
+     * cada operacion solo se aplica desde los estados que le corresponden.
+     */
+    private void exigirEstado(String operacion, ArticleStatus... admitidos) {
+        for (ArticleStatus admitido : admitidos) {
+            if (status == admitido) {
+                return;
+            }
+        }
+        throw new Conflicto("TRANSICION_INVALIDA", "No se puede " + operacion + " un articulo en estado "
+                + status + (status == ArticleStatus.ARCHIVADO ? ": desarchivalo antes." : "."));
     }
 
     public void asignarCategoria(Category category) {

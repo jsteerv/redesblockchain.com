@@ -1,8 +1,12 @@
 package com.redesblockchain.modules.content.application;
 
 import com.redesblockchain.modules.content.domain.Article;
+import com.redesblockchain.modules.content.domain.ArticleRevision;
 import com.redesblockchain.modules.content.domain.ArticleStatus;
 import com.redesblockchain.modules.content.infrastructure.ArticleRepository;
+import com.redesblockchain.modules.content.infrastructure.ArticleRevisionRepository;
+import com.redesblockchain.modules.outbox.application.OutboxService;
+import com.redesblockchain.modules.outbox.domain.EventoDominio;
 import com.redesblockchain.modules.taxonomy.application.TaxonomiaDto;
 import com.redesblockchain.modules.taxonomy.application.TaxonomiaView;
 import com.redesblockchain.modules.taxonomy.application.TaxonomyService;
@@ -40,17 +44,22 @@ public class ArticleService {
     private static final String ENTIDAD = "article";
 
     private final ArticleRepository repository;
+    private final ArticleRevisionRepository revisiones;
     private final TaxonomyService taxonomia;
     private final MarkdownRenderer markdown;
     private final AuditService auditoria;
+    private final OutboxService outbox;
     private final Clock clock;
 
-    public ArticleService(ArticleRepository repository, TaxonomyService taxonomia, MarkdownRenderer markdown,
-                          AuditService auditoria, Clock clock) {
+    public ArticleService(ArticleRepository repository, ArticleRevisionRepository revisiones,
+                          TaxonomyService taxonomia, MarkdownRenderer markdown, AuditService auditoria,
+                          OutboxService outbox, Clock clock) {
         this.repository = repository;
+        this.revisiones = revisiones;
         this.taxonomia = taxonomia;
         this.markdown = markdown;
         this.auditoria = auditoria;
+        this.outbox = outbox;
         this.clock = clock;
     }
 
@@ -107,6 +116,14 @@ public class ArticleService {
         return ficha(obtenerEntidad(id));
     }
 
+    /** Historial de versiones del contenido, de la mas reciente a la mas antigua. */
+    @Transactional(readOnly = true)
+    public Pagina<RevisionDto> listarRevisiones(Long id, int pagina, int tamano) {
+        obtenerEntidad(id);
+        return Pagina.de(revisiones.findByArticleIdOrderByCreatedAtDescIdDesc(id, Paginacion.de(pagina, tamano)),
+                ArticleService::revision);
+    }
+
     // ---------- Panel: escritura ----------
 
     @Transactional
@@ -117,6 +134,7 @@ public class ArticleService {
         articulo.asignarAutor(actorId);
         aplicarTaxonomia(articulo, datos.categoryId(), datos.tagIds());
         repository.save(articulo);
+        guardarRevision(articulo, actorId);
         ArticuloDetalle creado = ficha(articulo);
         auditoria.registrar(actorId, "ARTICLE_CREATED", ENTIDAD, articulo.getId(), null, creado);
         return creado;
@@ -130,10 +148,11 @@ public class ArticleService {
             validarSlugLibre(datos.slug());
         }
         ArticuloDetalle antes = ficha(articulo);
-        articulo.edit(datos.title(), datos.slug(), datos.summary(), datos.contentMd(), clock.instant());
+        articulo.editar(datos.title(), datos.slug(), datos.summary(), datos.contentMd(), clock.instant());
         aplicarTaxonomia(articulo, datos.categoryId(), datos.tagIds());
         // El flush incrementa la version: la respuesta y el rastro llevan ya la nueva.
         repository.flush();
+        guardarRevision(articulo, actorId);
         ArticuloDetalle despues = ficha(articulo);
         auditoria.registrar(actorId, "ARTICLE_UPDATED", ENTIDAD, id, antes, despues);
         return despues;
@@ -141,22 +160,41 @@ public class ArticleService {
 
     @Transactional
     public ArticuloDetalle publicar(Long id, Long actorId) {
-        return cambiarEstado(id, actorId, "ARTICLE_PUBLISHED", articulo -> articulo.publish(clock.instant()));
+        return cambiarEstado(id, actorId, "ARTICLE_PUBLISHED", "articulo.publicado",
+                articulo -> articulo.publicar(clock.instant()));
     }
 
     @Transactional
     public ArticuloDetalle archivar(Long id, Long actorId) {
-        return cambiarEstado(id, actorId, "ARTICLE_ARCHIVED", articulo -> articulo.archive(clock.instant()));
+        return cambiarEstado(id, actorId, "ARTICLE_ARCHIVED", "articulo.archivado",
+                articulo -> articulo.archivar(clock.instant()));
     }
 
-    private ArticuloDetalle cambiarEstado(Long id, Long actorId, String accion, Consumer<Article> cambio) {
+    @Transactional
+    public ArticuloDetalle desarchivar(Long id, Long actorId) {
+        return cambiarEstado(id, actorId, "ARTICLE_UNARCHIVED", "articulo.desarchivado",
+                articulo -> articulo.desarchivar(clock.instant()));
+    }
+
+    /**
+     * Cambio de estado con su rastro y su evento de dominio. Las tres cosas ocurren en la
+     * misma transaccion: si algo falla, no queda ni el cambio, ni el rastro, ni el evento.
+     */
+    private ArticuloDetalle cambiarEstado(Long id, Long actorId, String accion, String tipoEvento,
+                                          Consumer<Article> cambio) {
         Article articulo = obtenerEntidad(id);
         ArticuloDetalle antes = ficha(articulo);
         cambio.accept(articulo);
         repository.flush();
         ArticuloDetalle despues = ficha(articulo);
         auditoria.registrar(actorId, accion, ENTIDAD, id, antes, despues);
+        outbox.registrar(new EventoDominio(ENTIDAD, id, tipoEvento, resumen(articulo)));
         return despues;
+    }
+
+    private void guardarRevision(Article articulo, Long actorId) {
+        revisiones.save(new ArticleRevision(articulo.getId(), articulo.getTitle(), articulo.getContentMd(),
+                actorId, clock.instant()));
     }
 
     // ---------- Reglas ----------
@@ -235,6 +273,11 @@ public class ArticleService {
                 articulo.getSummary(), articulo.getContentMd(), articulo.getStatus().name(), categoria(articulo),
                 etiquetas(articulo), articulo.getAuthorId(), articulo.getPublishedAt(),
                 articulo.getCreatedAt(), articulo.getUpdatedAt(), articulo.getVersion());
+    }
+
+    private static RevisionDto revision(ArticleRevision revision) {
+        return new RevisionDto(revision.getId(), revision.getArticleId(), revision.getTitle(),
+                revision.getContentMd(), revision.getCreatedBy(), revision.getCreatedAt());
     }
 
     private static TaxonomiaDto categoria(Article articulo) {
