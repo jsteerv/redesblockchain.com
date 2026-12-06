@@ -12,7 +12,15 @@ class MarkdownRendererTest {
     void shouldConvertirTitulosYListasWhenElMarkdownEsValido() {
         String html = renderer.aHtml("# Título\n\n- Uno\n- Dos\n");
 
-        assertThat(html).contains("<h1>Título</h1>", "<li>Uno</li>", "<li>Dos</li>");
+        assertThat(html).contains("<h2>Título</h2>", "<li>Uno</li>", "<li>Dos</li>");
+    }
+
+    @Test
+    void shouldBajarUnNivelLosEncabezadosWhenSeRenderiza() {
+        String html = renderer.aHtml("# Uno\n## Dos\n##### Cinco\n###### Seis\n");
+
+        assertThat(html).contains("<h2>Uno</h2>", "<h3>Dos</h3>", "<h6>Cinco</h6>", "<h6>Seis</h6>");
+        assertThat(html).doesNotContain("<h1>");
     }
 
     @Test

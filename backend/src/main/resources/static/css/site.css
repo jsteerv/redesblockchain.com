@@ -34,6 +34,9 @@
 }
 
 body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
     margin: 0;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
     line-height: 1.6;
@@ -105,6 +108,7 @@ a:focus-visible {
 }
 
 main {
+    flex: 1;
     padding-block: 2.5rem 4rem;
 }
 
