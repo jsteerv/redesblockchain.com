@@ -252,6 +252,20 @@ h1 {
     font-size: 0.9em;
 }
 
+/*
+ * Retrato de una pagina fija: la foto de presentacion va sola en el primer parrafo.
+ * La regla solo afecta a la primera imagen, para que el resto del contenido siga
+ * el flujo normal de la prosa.
+ */
+.pagina .prosa > p:first-child img {
+    display: block;
+    width: 9rem;
+    height: 9rem;
+    margin-bottom: 1.5rem;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
 .etiquetas {
     display: flex;
     flex-wrap: wrap;

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+  <title>Fotografía pendiente</title>
+  <defs>
+    <clipPath id="circulo">
+      <circle cx="120" cy="120" r="120"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#circulo)">
+    <rect width="240" height="240" fill="#cbd5e1"/>
+    <circle cx="120" cy="98" r="44" fill="#64748b"/>
+    <ellipse cx="120" cy="236" rx="88" ry="74" fill="#64748b"/>
+  </g>
+</svg>
