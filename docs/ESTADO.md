@@ -54,7 +54,6 @@
 - **EN CURSO (S3, bloque 5):** desplegado en el VPS con la imagen de los PR #17–#20: copia de seguridad previa, migraciones V8 y V9 aplicadas, contenedor `healthy` y sitio público verificado con `verificar-sitio` (12 capturas, sin errores de consola, cero infracciones de accesibilidad). **Falta:** integrar el PR #21, volver a desplegar y hacer la demostración del hito (el propietario crea y publica un artículo en el panel; el agente lo comprueba en el sitio).
 - **PR #21 abierto:** `/admin/login` sin sesión se redirigía a sí mismo en un bucle (el filtro de autorización también se aplica al reenvío al `index.html` de la SPA). La corrección hace público `/admin/index.html`. CI en verde.
 - **Suite de backend:** 432 tests en verde en el contenedor del perfil `test`. Frontend: 21 tests de Vitest y build en el CI.
-- **Sin `package-lock.json`:** el host no tiene npm y el propietario decidió que los tests del frontend vayan solo en el CI. Generar el lock file requiere ejecutar npm (en un contenedor temporal o en el host): pendiente de autorización del propietario.
 
 ## Pendiente
 

@@ -39,7 +39,7 @@ Requiere **Maven y Node** en la máquina. En el VPS no se instalan: allí se usa
 cp .env.example .env
 docker compose --profile local up -d db
 cd backend && mvn spring-boot:run
-cd frontend && npm install && npm run dev   # http://localhost:5173/admin
+cd frontend && pnpm install && pnpm run dev  # http://localhost:5173/admin
 ```
 
 La SPA habla con el backend por el proxy de Vite (`/api` → `localhost:8080`).
@@ -74,10 +74,10 @@ cd backend && mvn spring-boot:run        # arranca en local
 docker compose --profile test up test --abort-on-container-exit --exit-code-from test
 
 # Frontend
-cd frontend && npm install
-cd frontend && npm run dev               # servidor de desarrollo
-cd frontend && npm run build             # genera dist/ (lo consume el Dockerfile)
-cd frontend && npm test                  # Vitest
+cd frontend && pnpm install
+cd frontend && pnpm run dev              # servidor de desarrollo
+cd frontend && pnpm run build            # genera dist/ (lo consume el Dockerfile)
+cd frontend && pnpm test                 # Vitest
 
 # Utilidades Python
 python3 tools/health_check.py --url http://localhost:8090/actuator/health

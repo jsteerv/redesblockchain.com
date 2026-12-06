@@ -3,7 +3,7 @@
 #   docker compose -f docker-compose.yml -f docker-compose.vps.yml pull
 #   docker compose -f docker-compose.yml -f docker-compose.vps.yml up -d --no-build
 #
-# Por que: compilar (Maven + npm) en un VPS de produccion gasta CPU, RAM y tiempo, y este
+# Por que: compilar (Maven + pnpm) en un VPS de produccion gasta CPU, RAM y tiempo, y este
 # proyecto es efimero. La imagen ya existe en GHCR, publicada por el CI en cada push a main.
 #
 # Rollback: cambiar el tag por el SHA del commit al que se quiere volver, y repetir pull + up.
