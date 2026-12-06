@@ -28,8 +28,9 @@ class DevLogApiTest extends ApiTest {
     void shouldListarLasEntradasPublicadasDeEjemploWhenSePideElListado() throws Exception {
         mockMvc.perform(get("/api/v1/devlog/entradas").with(comoEditor()))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.totalElements").value(2))
+            .andExpect(jsonPath("$.totalElements").value(3))
             .andExpect(jsonPath("$.content[*].sessionCode").value(hasItem("S1")))
+            .andExpect(jsonPath("$.content[0].sessionCode").value("S2"))
             .andExpect(jsonPath("$.content[0].status").value("PUBLICADO"));
     }
 

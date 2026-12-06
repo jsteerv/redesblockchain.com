@@ -46,11 +46,11 @@
   - Páginas provisionales `/admin/login` y `/admin` hasta que llegue la SPA de S3.
   - 244 tests en verde: 7 reglas de ArchUnit, 189 de integración con Testcontainers y MockMvc, 48 unitarios.
   - Decisiones en `docs/adr/0005-identidad-y-api-del-panel.md`.
+  - Entrada del DevLog de S2 (`V7__devlog_s2.sql`), publicada con la aprobación del propietario.
 
 ## En curso
 
 - **S2 pendiente de merge y despliegue.** El código y la documentación de cierre están en `feat/s2-identidad-y-api` con la suite en verde. Falta: merge del propietario, copia de seguridad, `pull` + `up -d` de `app`, comprobar el `REVOKE` de V6 y revisión visual con `verificar-sitio`.
-- **Entrada del DevLog de S2:** el texto está redactado y pendiente de aprobación del propietario; se aplica como migración V7.
 - **Contraseña inicial del ADMIN:** el propietario la define en el archivo de entorno del VPS antes del primer arranque. Si es de prueba, hay que cambiarla por la API (`PUT /api/v1/usuarios/{id}/password`) después del despliegue.
 
 ## Pendiente
@@ -81,7 +81,7 @@
 
 ## Primera acción de la próxima sesión
 
-Terminar **S2**: merge del PR, despliegue en el VPS y revisión visual. Después, arrancar **S3** con el prompt de `docs/PROMPTS_SESIONES.md`. La aplicación corre en el VPS (`127.0.0.1:8090`) con el sitio público desplegado y la base migrada hasta V5; V6 se aplica al arrancar la imagen de S2.
+Terminar **S2**: merge del PR, despliegue en el VPS y revisión visual. Después, arrancar **S3** con el prompt de `docs/PROMPTS_SESIONES.md`. La aplicación corre en el VPS (`127.0.0.1:8090`) con el sitio público desplegado y la base migrada hasta V5; V6 y V7 se aplican al arrancar la imagen de S2.
 
 ## Entorno conocido
 

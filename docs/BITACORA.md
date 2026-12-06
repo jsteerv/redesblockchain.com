@@ -208,6 +208,7 @@
 - Páginas provisionales `/admin/login` y `/admin` con Thymeleaf, hasta la SPA de S3.
 - Tests: 244 en verde (7 reglas de ArchUnit, 189 de integración con Testcontainers y MockMvc, 48 unitarios).
 - `docs/adr/0005-identidad-y-api-del-panel.md` con las decisiones de la sesión.
+- `V7__devlog_s2.sql`: entrada del DevLog de S2, publicada con la aprobación del propietario.
 
 **Decisiones**
 

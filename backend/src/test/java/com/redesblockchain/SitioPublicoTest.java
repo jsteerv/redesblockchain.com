@@ -121,6 +121,15 @@ class SitioPublicoTest extends IntegrationTest {
     }
 
     @Test
+    void shouldMostrarLaEntradaDeS2WhenSePideElDevLog() throws Exception {
+        mockMvc.perform(get("/devlog"))
+            .andExpect(status().isOk())
+            .andExpect(content().string(containsString(">S2</span>")))
+            .andExpect(content().string(containsString("Dar identidad al panel y definir su API")))
+            .andExpect(content().string(containsString("tests 244")));
+    }
+
+    @Test
     void shouldMostrarElTextoProvisionalWhenSePideAcercaDe() throws Exception {
         mockMvc.perform(get("/acerca-de"))
             .andExpect(status().isOk())
