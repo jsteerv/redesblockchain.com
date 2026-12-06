@@ -98,6 +98,9 @@ A partir del cierre de M0, el propietario puede usar `claude --dangerously-skip-
 # Backend
 cd backend && mvn -B verify              # compila, tests, ArchUnit, cobertura
 cd backend && mvn spring-boot:run        # arranque local
+# En el VPS no hay Maven (y no se instala): la suite corre en un contenedor.
+# El nombre del servicio es obligatorio: sin él, Compose levanta también `app` y para el contenedor de producción.
+docker compose --profile test up test --abort-on-container-exit --exit-code-from test
 
 # Frontend
 cd frontend && npm install && npm run build
@@ -110,7 +113,7 @@ docker compose --profile local up -d     # con PostgreSQL propio, solo desarroll
 
 # Utilidades
 python3 tools/health_check.py --url http://localhost:8090/actuator/health
-python3 tools/seed_content.py > seed.json
+python3 tools/seed_content.py          # genera la migración de contenido de ejemplo (V3)
 
 # GitHub: la variable GITHUB_TOKEN es de otra cuenta; el push va por SSH (alias github-jsteerv)
 env -u GITHUB_TOKEN gh pr create --base main --head <rama> --title "…" --body-file <archivo>
@@ -121,6 +124,7 @@ env -u GITHUB_TOKEN gh pr create --base main --head <rama> --title "…" --body-
 - La red `bridge` por defecto de Docker no admite los alias que añade Compose: en el VPS la app se engancha con `network_mode: bridge` (`docs/adr/0004-ajustes-de-despliegue-tras-el-preflight.md`).
 - Testcontainers necesita la versión 1.21.4 o superior con Docker 29 (API mínima 1.40).
 - El guardián de secretos del servidor bloquea comandos que tocan `.env` o `~/.ssh`: esos los ejecuta el propietario.
+- `docker compose --profile X up` arranca **también los servicios sin perfil**. En el VPS, `app` sin el override `docker-compose.vps.yml` no llega al PostgreSQL del host y sustituye al contenedor de producción: usar siempre `-f docker-compose.yml -f docker-compose.vps.yml` para la app, y el nombre del servicio al usar un perfil.
 
 ## 7. Ritual de inicio de sesión (obligatorio)
 
