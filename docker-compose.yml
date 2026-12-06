@@ -23,6 +23,10 @@ services:
       DB_MIGRATION_PASSWORD: ${DB_MIGRATION_PASSWORD}
       MEDIA_DIR: /var/lib/rbc/media
       SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-true}
+      # Administrador inicial: la aplicacion lo crea al arrancar si no existe ninguno.
+      # Sin esto el contenedor arranca con la contrasena vacia y nadie puede entrar al panel.
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@redesblockchain.com}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
     volumes:
       - media:/var/lib/rbc/media
     # La app se publica SOLO en loopback del host: el Caddy del host la enruta ahi.
