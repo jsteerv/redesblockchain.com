@@ -51,7 +51,8 @@
 
 ## En curso
 
-- **EN CURSO (S3, bloque 1):** flujo editorial con revisiones y outbox transaccional, en la rama `feat/s3-flujo-editorial-outbox`. Plan de S3 aprobado por el propietario el 2026-12-06: cuatro PR (flujo editorial y outbox; `savings`; subida de medios; SPA del panel), despliegue y cierre. Decisiones: sí a `desarchivar`; el dashboard no muestra visitas; los tests del frontend van solo en el CI.
+- **EN CURSO (S3, bloque 2):** módulo `savings`, en la rama `feat/s3-savings` (sale de `feat/s3-flujo-editorial-outbox`, PR #17). Plan de S3 aprobado por el propietario el 2026-12-06: cuatro PR (flujo editorial y outbox; `savings`; subida de medios; SPA del panel), despliegue y cierre. Decisiones: sí a `desarchivar`; el dashboard no muestra visitas; los tests del frontend van solo en el CI.
+- **PR #17 abierto:** flujo editorial con revisiones y outbox transaccional. Pendiente de merge del propietario; el resto de bloques de S3 se apoyan en él.
 
 ## Pendiente
 
