@@ -35,6 +35,9 @@
   - 68 tests en verde; siete reglas de ArchUnit.
   - Perfil `test` en `docker-compose.yml` para ejecutar la suite en un contenedor (el host no tiene Maven).
   - PR #8 integrado y desplegado en el VPS, con copia de seguridad previa de la base del proyecto.
+
+- [x] DNS del dominio en Cloudflare: `www` y la raíz apuntan al VPS. Lo hizo el propietario; comprobado el 2026-12-05 con resolvers públicos.
+
 - [x] **S2 · Identidad y API del panel (M2a):**
   - Módulo `users`: sesión con cookie `RBCSESSION` (HttpOnly, SameSite=Lax, Secure), CSRF, bcrypt con coste 12, roles ADMIN y EDITOR. Bloqueo de la cuenta 15 minutos tras 5 fallos y límite de tasa por IP (10 fallos por minuto → 429). El ADMIN inicial se crea al arrancar con `ADMIN_EMAIL` y `ADMIN_PASSWORD`.
   - API `/api/v1` para artículos, páginas, taxonomías, medios (solo lectura) y entradas del DevLog, con DTO, validación, errores RFC 7807 y paginación. La autorización se comprueba por ruta y con `@PreAuthorize` en cada controlador.
@@ -53,14 +56,14 @@
 ## Pendiente
 
 - [ ] **S3** — Panel en React + dominio financiero. La subida de medios y las páginas provisionales de `/admin` se sustituyen entonces.
-- [ ] Configurar el DNS de Cloudflare (`www` → IP del VPS, proxy activo, SSL/TLS Full strict). **Lo hace el propietario.** Hoy el dominio está aparcado, no en Cloudflare.
+- [ ] Cloudflare: el DNS ya está en Cloudflare y `www` y la raíz apuntan al VPS (comprobado el 2026-12-05). **Faltan el proxy (nube naranja) y el modo SSL/TLS Full (strict); lo hace el propietario.**
 - [ ] **S4** — entrevista para la página «Acerca de» (guía en `docs/CONTENIDO.md` §2). Requiere tiempo del propietario.
 - [ ] Aviso de Flyway: PostgreSQL 18 es más nuevo que la versión de Flyway que gestiona Spring Boot 3.5.16. Las migraciones se aplican sin error; se vigila.
 
 ## Bloqueos pendientes de decisión del propietario
 
 - **Ninguno para S3.**
-- **S5 (no bloquea S3):** el dominio está aparcado, no en Cloudflare. Hay que moverlo antes de publicar.
+- **S5 (no bloquea S3):** el DNS ya apunta al VPS; antes de publicar hay que activar el proxy de Cloudflare y el modo SSL/TLS Full (strict).
 
 ## Decisiones ya tomadas que no se re-litigan
 
@@ -94,6 +97,6 @@ Terminar **S2**: merge del PR, despliegue en el VPS y revisión visual. Después
 | Puerto de la app | `127.0.0.1:8090` (el 8080 del host está ocupado por otro servicio) |
 | Tests en el VPS | `docker compose --profile test up test --abort-on-container-exit --exit-code-from test`. El host no tiene Maven; el nombre del servicio es obligatorio |
 | Copia de seguridad | La de S1 está en el home del usuario del VPS, fuera del repositorio. Las copias automáticas se definen en S5 |
-| Dominio | `www.redesblockchain.com` — aparcado; no está en Cloudflare ni apunta al VPS |
+| Dominio | `www.redesblockchain.com` — DNS en Cloudflare; `www` y la raíz apuntan al VPS, sin proxy. El resolver del VPS devuelve datos antiguos (caché) |
 | GitHub | Remoto por SSH (`github-jsteerv`). `gh` tiene guardada la cuenta `jsteerv`: se usa con `env -u GITHUB_TOKEN gh …`, porque la variable `GITHUB_TOKEN` es de otra cuenta |
 | Archivo local | `docs/PREFLIGHT.local.md` (ignorado por git): versión detallada del preflight. **No se sube** |
