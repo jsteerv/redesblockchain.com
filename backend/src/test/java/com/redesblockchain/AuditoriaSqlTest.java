@@ -78,5 +78,7 @@ class AuditoriaSqlTest extends ApiTest {
         assertThat(SQL).noneMatch(sql -> sql.startsWith("update article"));
         assertThat(SQL).noneMatch(sql -> sql.startsWith("update devlog_entry"));
         assertThat(SQL).noneMatch(sql -> sql.startsWith("update audit_log"));
+        assertThat(SQL).noneMatch(sql -> sql.startsWith("update article_revision"));
+        assertThat(SQL).anyMatch(sql -> sql.startsWith("insert into article_revision"));
     }
 }

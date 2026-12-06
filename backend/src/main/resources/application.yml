@@ -54,6 +54,10 @@ app:
   admin:
     email: ${ADMIN_EMAIL:admin@redesblockchain.com}
     password: ${ADMIN_PASSWORD:}
+  outbox:
+    # Cada cuanto lanza el dispatcher una pasada, y si el reloj esta activo.
+    intervalo-ms: 5000
+    programado: true
 
 management:
   endpoints:
