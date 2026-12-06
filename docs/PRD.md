@@ -189,6 +189,7 @@ Cada hito deja algo ejecutable y termina con una revisión del propietario. Esti
 | D10 | Idioma | **Español** (código, comentarios, interfaz y documentación) |
 | D11 | Lombok | **No se usa**: records y constructores explícitos |
 | D12 | Autonomía del agente | Máxima: confirmación de acciones **solo hasta cerrar M0**; después, modo autónomo (`--dangerously-skip-permissions`) **con la autonomía confinada a lo que vive dentro de Docker y a las operaciones de git del proyecto (commit, push de rama y apertura de PR), siempre con el plan aprobado**. El merge a `main` y todo lo demás requieren confirmación explícita. El agente debe avisar con claridad **cuándo** puede pasar ese cambio de modo |
+| D13 | Gestor de paquetes del frontend | **pnpm**, con `pnpm-lock.yaml` versionado y la versión fijada en `package.json` (ADR 0010) |
 
 ### 7.2 Relación con el servidor: proyecto efímero y servidor intocable
 

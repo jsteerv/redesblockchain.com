@@ -239,3 +239,44 @@
 - Las pruebas de autorización endpoint por endpoint se pagan solas: encuentran casos que a mano no se enumeran, como que la validación del cuerpo (400) se ejecuta antes que la comprobación de permisos.
 - Los tests de integración que escriben fuera de la transacción del test hay que limpiarlos en una transacción propia; si no, ensucian la base para los tests siguientes.
 - Un test de integración que revierte su transacción no ve lo que solo falla al confirmar: permisos de la base de datos, *flush* de Hibernate. Para eso hace falta un `flush()` explícito o probar contra el rol real.
+
+## 2026-12-06 · S3 · Panel en React y dominio financiero (M2b)
+
+**Qué se hizo**
+
+- Flujo editorial: las transiciones se validan en el dominio (BORRADOR → PUBLICADO → ARCHIVADO, y `desarchivar` de vuelta a BORRADOR), un artículo archivado queda congelado y cada creación o edición guarda una revisión. `V8__flujo_editorial_y_outbox.sql`.
+- Módulo `outbox`: el evento se guarda en la misma transacción que el cambio; un dispatcher programado lo entrega (lote de 50, una transacción por evento, fila bloqueada, tope de tres intentos). `GET /api/v1/outbox`, solo ADMIN.
+- Módulo `savings`: depósitos con interés simple diario, préstamos con amortización francesa, colateral con factor de salud y liquidación; el extracto anota el saldo de cada movimiento. API `/api/v1/savings`, solo ADMIN. `V9__savings_prestamos_y_colateral.sql`.
+- Subida de imágenes: PNG, JPEG y WebP deducidos del contenido del archivo, nombre generado por el servidor y límite de 5 MB. Se sirven sin sesión en `/img/{clave}`.
+- SPA del panel reescrita contra la API real: login con CSRF, listado con filtros y paginación, editor Markdown con vista previa que renderiza el servidor, subida e inserción de imágenes, historial de revisiones, página de medios y dashboard con indicadores reales. Las rutas `/admin/**` sirven el `index.html`; fuera las páginas provisionales de S2.
+- 21 tests de Vitest (login, listado, editor y cliente HTTP); el CI los ejecuta antes del build.
+- pnpm como gestor del frontend: `pnpm-lock.yaml` versionado e instalación con `--frozen-lockfile` en el CI y en el Dockerfile.
+- 439 tests de backend en verde.
+- Desplegado en el VPS: copia de seguridad previa y migraciones V8 y V9 aplicadas. El hito se comprobó de extremo a extremo: artículo creado en el panel, publicado, visible en el sitio y archivado. El artículo de prueba sigue archivado.
+- Revisión visual con `agent-browser`: 12 capturas del sitio público y 9 del panel y del artículo publicado (escritorio, móvil y modo oscuro), sin errores de consola ni desbordamiento horizontal; auditoría de accesibilidad sin infracciones en las ocho páginas públicas y en el login del panel.
+- `docs/adr/0006` a `0010` con las decisiones de la sesión.
+
+**Decisiones**
+
+- El flujo editorial es lineal y `desarchivar` devuelve el artículo a BORRADOR; un artículo archivado no se edita.
+- Una revisión por cada escritura de contenido; no se guardan diferencias ni se restauran versiones.
+- El outbox entrega en proceso y «al menos una vez»; el único manejador es el registro estructurado. No hay broker.
+- La vista previa del editor la renderiza el servidor con el mismo renderizador del sitio público; el cliente no añade dependencias de Markdown.
+- El dashboard no muestra visitas: `page_view` está vacía y no se enseña una cifra sin medir.
+- El formato de las imágenes se deduce del contenido y no del `Content-Type`; el almacenamiento es el volumen `media`.
+- El login fallido responde 401 o 423 a quien pide JSON y redirige al formulario a quien no.
+- pnpm como gestor de paquetes del frontend.
+
+**Incidencias**
+
+- `/admin/login` sin sesión se redirigía a sí mismo en un bucle: el filtro de autorización también se aplica al reenvío al `index.html` de la SPA. Los tests no lo detectaron porque MockMvc registra el reenvío pero no lo ejecuta. Corregido en el PR #21 haciendo público `/admin/index.html`.
+- La SPA no podía hacer ninguna operación que cambiara estado: el manejador CSRF por defecto de Spring Security 6 descarta el valor real de la cookie que la SPA envía en la cabecera. Los tests no lo detectaron porque `with(csrf())` sustituye el repositorio de tokens del filtro en el contexto compartido y envía el token enmascarado. Corregido en el PR #23 con `ManejadorCsrfSpa`; `CsrfSpaTest` usa un contexto nuevo para ejercitar el flujo real.
+- `savings_plan.currency` era `CHAR(3)` con valor por defecto `'USDC'`, que no cabe en tres caracteres. V9 ensancha la columna.
+- Dos tests de Vitest fallaron en el CI por comprobaciones mal escritas: `findByDisplayValue` normaliza los saltos de línea y `disabled` no refleja un fieldset deshabilitado.
+- El job de la imagen Docker del PR de pnpm falló por un 429 de Maven Central; el CI del merge la construyó sin problema.
+- El guardián de secretos del servidor bloqueó un diagnóstico del login con `curl`; se resolvió inspeccionando las peticiones del navegador y leyendo el código de Spring Security.
+
+**Aprendizaje**
+
+- Un panel no está probado hasta que alguien entra con credenciales reales: los atajos de los tests (`with(csrf())`, MockMvc) no sustituyen al flujo real, y dos fallos de producción solo aparecieron así.
+- Los tests de la SPA con `fetch` simulado encuentran pronto los errores del cliente, pero no los del servidor: para eso hace falta un test de integración que pase por la cookie.

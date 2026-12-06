@@ -4,10 +4,10 @@
 > Si algo no está aquí, la sesión siguiente no lo sabe.
 
 - **Última actualización:** 2026-12-06
-- **Sesión actual:** S3 en curso
-- **Hito:** M2b (sesión S3)
+- **Sesión actual:** S3 cerrada; queda publicar la entrada del DevLog de S3, que espera la aprobación del propietario
+- **Hito:** M2b cerrado · siguiente: M2.5 (sesión S4)
 - **Repositorio:** <https://github.com/jsteerv/redesblockchain.com> (público)
-- **Rama:** `main` — S3 integrada (PR #17–#20 y #21) y desplegada el 2026-12-06. Abiertos: PR #22 (pnpm) y PR #23 (token CSRF de la SPA)
+- **Rama:** `main` — S3 integrada (PR #17–#23) y desplegada el 2026-12-06; CI en verde. El PR de cierre de la sesión está abierto
 - **Plan:** siete sesiones, S0–S6 (`docs/SESIONES.md`)
 
 ## Hecho
@@ -18,7 +18,7 @@
 - [x] **Dos páginas de presentación definidas:** `docs/CONTENIDO.md` (formato del DevLog, reglas de escritura y guía de la entrevista del «Acerca de») + migración `V2__devlog.sql`.
 - [x] `.gitattributes` con `* text=auto eol=lf` (LF en el repo; el despliegue es Linux).
 - [x] `.dockerignore` (contexto de build mínimo; sin `.git`, `node_modules` ni `target`).
-- [x] **CI en verde en `main`:** backend (compila + tests, incluidas las reglas de ArchUnit y los tests de integración), frontend (build) e **imagen Docker publicada en GHCR** (con tag `latest` y por SHA).
+- [x] **CI en verde en `main`:** backend (compila + tests, incluidas las reglas de ArchUnit y los tests de integración), frontend (tests de Vitest y build) e **imagen Docker publicada en GHCR** (con tag `latest` y por SHA).
 - [x] `docker-compose.vps.yml`: override para desplegar en el VPS con la imagen ya construida, sin compilar en el servidor.
 - [x] Repositorio clonado en el VPS: `~/Webs/redesblockchain.com` (host `timberwolf`).
 - [x] **S0 · Cimientos (M0):**
@@ -48,25 +48,34 @@
   - Desplegado en el VPS el 2026-12-06 (PR #13, #14 y #15): migraciones V6 y V7 aplicadas, `REVOKE` comprobado, ADMIN creado, revisión visual sin hallazgos y login comprobado en el navegador por el propietario.
   - Decisiones en `docs/adr/0005-identidad-y-api-del-panel.md`.
   - Entrada del DevLog de S2 (`V7__devlog_s2.sql`), publicada con la aprobación del propietario.
+- [x] **S3 · Panel en React y dominio financiero (M2b):**
+  - Flujo editorial: transiciones validadas en el dominio, `desarchivar`, artículo archivado congelado y una revisión por cada creación o edición. `V8__flujo_editorial_y_outbox.sql`.
+  - Módulo `outbox`: evento en la misma transacción que el cambio, dispatcher programado con tope de tres intentos y `GET /api/v1/outbox` (ADMIN).
+  - Módulo `savings`: depósitos, préstamos con amortización francesa, colateral con factor de salud y liquidación; API `/api/v1/savings` (ADMIN). `V9__savings_prestamos_y_colateral.sql`.
+  - Subida de imágenes y servicio público en `/img/{clave}`.
+  - SPA del panel (login, listado con filtros, editor con vista previa del servidor, medios y dashboard) con 21 tests de Vitest. Las páginas provisionales de `/admin` se sustituyen por la SPA.
+  - pnpm como gestor del frontend (`pnpm-lock.yaml`; ADR 0010).
+  - 439 tests de backend en verde.
+  - PR #17–#23 integrados. Desplegado el 2026-12-06: copia de seguridad previa, V8 y V9 aplicadas y revisión visual sin hallazgos.
+  - **Hito comprobado:** artículo creado en el panel, publicado, visible en el sitio y archivado. El artículo de prueba sigue archivado.
+  - Decisiones en `docs/adr/0006` a `0010`.
 
 ## En curso
 
-- **EN CURSO (S3, bloque 5):** desplegado en el VPS: copia de seguridad previa, migraciones V8 y V9 aplicadas, contenedor `healthy` y sitio público verificado con `verificar-sitio` (12 capturas, sin errores de consola, cero infracciones de accesibilidad). El PR #21 (bucle de redirección en `/admin/login`) está integrado y desplegado; la página de login de la SPA carga y se ve bien en escritorio, móvil y modo oscuro.
-- **PR #23 abierto:** el login real desde la SPA falla con 403 `CSRF_INVALID`. El manejador por defecto de Spring Security 6 solo acepta el token enmascarado y descarta el valor real de la cookie que la SPA envía en la cabecera; el atajo `with(csrf())` de los tests no pasa por la cookie. `ManejadorCsrfSpa` lo resuelve; `CsrfSpaTest` y `ManejadorCsrfSpaTest` lo cubren. 439 tests en verde. CI en verde. **Pendiente:** merge del propietario, redespliegue y demostración del hito.
-- **PR #22 abierto (pnpm):** frontend, backend y compose en verde; el job de la imagen Docker falló por un 429 de Maven Central al descargar el POM padre de Spring Boot. Pendiente de reintentar el job y del merge del propietario.
-- **Demostración del hito:** el agente entra en el panel con las credenciales que facilite el propietario, crea y publica un artículo y lo comprueba en el sitio público.
+- **Cierre de S3:** el PR de cierre está abierto. **Falta la entrada del DevLog de S3**, que espera la aprobación del propietario; al aprobarla se añade la migración `V10__devlog_s3.sql`, se integra el PR y se despliega con copia de seguridad previa.
 
 ## Pendiente
 
-- [ ] **S3** — Panel en React + dominio financiero. La subida de medios y las páginas provisionales de `/admin` se sustituyen entonces.
-- [ ] Cloudflare: el DNS ya está en Cloudflare y `www` y la raíz apuntan al VPS (comprobado el 2026-12-05). **Faltan el proxy (nube naranja) y el modo SSL/TLS Full (strict); lo hace el propietario.**
+- [ ] **S5** — Cloudflare: el DNS está en Cloudflare con el proxy activo (comprobado el 2026-12-06) y el propietario puso el modo SSL/TLS Full (strict). Queda el bloque de Caddy del host, que se prepara en S5.
+- [ ] Contraseña del ADMIN: el propietario la considera pública para probar la aplicación. Si el panel se publica en `www`, conviene cambiarla antes; se hace por la API de usuarios.
 - [ ] **S4** — entrevista para la página «Acerca de» (guía en `docs/CONTENIDO.md` §2). Requiere tiempo del propietario.
 - [ ] Aviso de Flyway: PostgreSQL 18 es más nuevo que la versión de Flyway que gestiona Spring Boot 3.5.16. Las migraciones se aplican sin error; se vigila.
 
 ## Bloqueos pendientes de decisión del propietario
 
-- **S3, para seguir:** integrar el PR #21; después, el propietario crea y publica un artículo en el panel y el agente lo comprueba en el sitio. Decidir si el frontend pasa a pnpm (`pnpm-lock.yaml`) o se queda con npm sin lock file.
-- **S5 (no bloquea S3):** el DNS ya está en Cloudflare con el proxy activo (comprobado el 2026-12-06) y el propietario puso el modo SSL/TLS Full (strict). Queda el bloque de Caddy del host.
+- **Ninguno para S4.**
+- **Cierre de S3:** aprobación del texto de la entrada del DevLog de S3 (se muestra al propietario al cerrar la sesión).
+- **S5 (no bloquea S4):** el DNS ya está en Cloudflare con el proxy activo (comprobado el 2026-12-06) y el propietario puso el modo SSL/TLS Full (strict). Queda el bloque de Caddy del host.
 
 ## Decisiones ya tomadas que no se re-litigan
 
@@ -83,10 +92,15 @@
 - **S2 (2026-12-06):** la entidad de auditoría es inmutable para Hibernate (`@Immutable`): la auditoría es solo de inserción; el servicio `test` de Compose copia el código a un directorio nuevo en cada ejecución.
 - **S2 (2026-12-06):** el propietario decide conservar la contraseña actual del ADMIN; no se cambia por la API.
 - **S2 (2026-12-05):** login por formulario con páginas provisionales hasta la SPA; límite de tasa por IP en memoria y bloqueo por cuenta en la base de datos; el ADMIN inicial viene del entorno; los DTO de entrada viven en `application` con Jakarta Validation; RFC 7807 también para 401, 403, CSRF y rutas inexistentes; los artículos se archivan, no se borran; la versión del artículo viaja en el cuerpo del PUT; medios solo lectura hasta S3.
+- **S3 (2026-12-06):** el flujo editorial es BORRADOR → PUBLICADO → ARCHIVADO con `desarchivar`; un artículo archivado no se edita; una revisión por cada creación o edición, sin restaurar versiones.
+- **S3 (2026-12-06):** outbox sobre PostgreSQL con entrega en proceso «al menos una vez» y tope de tres intentos; el único manejador es el registro estructurado.
+- **S3 (2026-12-06):** la vista previa del editor la renderiza el servidor; el dashboard no muestra visitas (`page_view` está vacía); el formato de las imágenes se deduce del contenido.
+- **S3 (2026-12-06):** el login fallido responde 401 o 423 a la SPA; `ManejadorCsrfSpa` acepta el token real de la cookie en la cabecera.
+- **S3 (2026-12-06):** pnpm como gestor de paquetes del frontend; los tests del frontend solo se ejecutan en el CI.
 
 ## Primera acción de la próxima sesión
 
-Arrancar **S3**: pegar el prompt de S3 de `docs/PROMPTS_SESIONES.md`. La aplicación corre en el VPS (`127.0.0.1:8090`) con el sitio público y el panel desplegados, y la base migrada hasta V7.
+Arrancar **S4**: pegar el prompt de S4 de `docs/PROMPTS_SESIONES.md`. Antes, si el propietario ya ha aprobado el texto, publicar la entrada del DevLog de S3 (migración `V10`). La aplicación corre en el VPS (`127.0.0.1:8090`) con el sitio público y el panel desplegados, y la base migrada hasta V9.
 
 ## Entorno conocido
 
@@ -95,13 +109,13 @@ Arrancar **S3**: pegar el prompt de S3 de `docs/PROMPTS_SESIONES.md`. La aplicac
 | VPS | Host `timberwolf`, usuario `phantom`. Entorno de producción con servicios existentes |
 | Carpeta del proyecto | `~/Webs/redesblockchain.com` |
 | KB | `/home/phantom/Sync/KB` — **solo lectura** |
-| PostgreSQL | 18.3 en el host, puerto 5432. Base `redesblockchain` (propiedad de `rbc_migrator`), migraciones V1–V7 aplicadas. `rbc_app` solo tiene `SELECT` e `INSERT` sobre `audit_log` y `article_revision` |
+| PostgreSQL | 18.3 en el host, puerto 5432. Base `redesblockchain` (propiedad de `rbc_migrator`), migraciones V1–V9 aplicadas. `rbc_app` solo tiene `SELECT` e `INSERT` sobre `audit_log` y `article_revision` |
 | Caddy | 2.11.2 en el host; sirve otros dominios; no hay bloque del proyecto |
 | Docker | 29.4.2 + Compose v5.1.3. Contenedor `rbc-app` con la imagen de GHCR (`latest`) |
 | Redis | 7 en el host (la KB lo llama broker). **No se usa** |
 | Puerto de la app | `127.0.0.1:8090` (el 8080 del host está ocupado por otro servicio) |
-| Tests en el VPS | `docker compose --profile test up test --abort-on-container-exit --exit-code-from test`. El host no tiene Maven; el nombre del servicio es obligatorio |
-| Copia de seguridad | Las de S1 y S2 están en el home del usuario del VPS, fuera del repositorio. Las copias automáticas se definen en S5 |
-| Dominio | `www.redesblockchain.com` — DNS en Cloudflare; `www` y la raíz apuntan al VPS, sin proxy. El resolver del VPS devuelve datos antiguos (caché) |
+| Tests en el VPS | Backend: `docker compose --profile test up test --abort-on-container-exit --exit-code-from test`. El host no tiene Maven; el nombre del servicio es obligatorio. Frontend: `pnpm install && pnpm test && pnpm run build`; el host tiene pnpm, no npm, y en el VPS solo se compila dentro de la imagen |
+| Copia de seguridad | Las de S1, S2 y S3 están en el home del usuario del VPS, fuera del repositorio; la de S3 es `~/rbc-redesblockchain-20261206-1225.dump`. Las copias automáticas se definen en S5 |
+| Dominio | `www.redesblockchain.com` — DNS en Cloudflare con el proxy activo (comprobado el 2026-12-06 con resolvers públicos); el modo SSL/TLS Full (strict) lo puso el propietario. El resolver del VPS devuelve datos antiguos (caché) |
 | GitHub | Remoto por SSH (`github-jsteerv`). `gh` tiene guardada la cuenta `jsteerv`: se usa con `env -u GITHUB_TOKEN gh …`, porque la variable `GITHUB_TOKEN` es de otra cuenta |
 | Archivo local | `docs/PREFLIGHT.local.md` (ignorado por git): versión detallada del preflight. **No se sube** |
