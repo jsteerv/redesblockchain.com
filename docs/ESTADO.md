@@ -3,11 +3,11 @@
 > **Única fuente de verdad del estado del proyecto.** La lee el agente al empezar cada sesión y la actualiza al cerrarla (y en cada punto de control si algo queda a medias).
 > Si algo no está aquí, la sesión siguiente no lo sabe.
 
-- **Última actualización:** 2026-12-05
-- **Sesión actual:** S2 cerrada en rama; pendiente de merge y despliegue (ver «En curso»)
-- **Hito:** M2a (sesión S2)
+- **Última actualización:** 2026-12-06
+- **Sesión actual:** ninguna en curso (S2 cerrada y desplegada)
+- **Hito:** M2a cerrado · siguiente: M2b (sesión S3)
 - **Repositorio:** <https://github.com/jsteerv/redesblockchain.com> (público)
-- **Rama:** `feat/s2-identidad-y-api` con PR abierto a `main`
+- **Rama:** `main` — S2 integrada (PR #13, #14 y #15) y desplegada; CI en verde
 - **Plan:** siete sesiones, S0–S6 (`docs/SESIONES.md`)
 
 ## Hecho
@@ -44,18 +44,19 @@
   - Auditoría de acciones en `shared/audit`, en la misma transacción que la acción. La migración V6 siembra los roles y revoca `UPDATE` y `DELETE` al rol de la aplicación sobre `audit_log` y `article_revision`.
   - Contrato OpenAPI en `/api/v1/openapi`, publicado como artefacto `openapi` del CI.
   - Páginas provisionales `/admin/login` y `/admin` hasta que llegue la SPA de S3.
-  - 245 tests en verde: 7 reglas de ArchUnit, 190 de integración con Testcontainers y MockMvc, 48 unitarios. La entrada del DevLog registra 244, el recuento en el momento de aprobarla.
+  - 247 tests en verde: 7 reglas de ArchUnit, 192 de integración con Testcontainers y MockMvc, 48 unitarios. La entrada del DevLog registra 244, el recuento en el momento de aprobarla.
+  - Desplegado en el VPS el 2026-12-06 (PR #13, #14 y #15): migraciones V6 y V7 aplicadas, `REVOKE` comprobado, ADMIN creado y revisión visual sin hallazgos.
   - Decisiones en `docs/adr/0005-identidad-y-api-del-panel.md`.
   - Entrada del DevLog de S2 (`V7__devlog_s2.sql`), publicada con la aprobación del propietario.
 
 ## En curso
 
-- **S2 pendiente de merge y despliegue.** El código y la documentación de cierre están en `feat/s2-identidad-y-api` con la suite en verde. Falta: merge del propietario, copia de seguridad, `pull` + `up -d` de `app`, comprobar el `REVOKE` de V6 y revisión visual con `verificar-sitio`.
-- **Contraseña inicial del ADMIN:** el propietario la define en el archivo de entorno del VPS antes del primer arranque. Si es de prueba, hay que cambiarla por la API (`PUT /api/v1/usuarios/{id}/password`) después del despliegue.
+_Nada._
 
 ## Pendiente
 
 - [ ] **S3** — Panel en React + dominio financiero. La subida de medios y las páginas provisionales de `/admin` se sustituyen entonces.
+- [ ] Cambiar la contraseña inicial del ADMIN, que es de prueba: `PUT /api/v1/usuarios/{id}/password`. El panel solo es accesible en loopback hasta que Caddy lo publique (S5).
 - [ ] Cloudflare: el DNS ya está en Cloudflare y `www` y la raíz apuntan al VPS (comprobado el 2026-12-05). **Faltan el proxy (nube naranja) y el modo SSL/TLS Full (strict); lo hace el propietario.**
 - [ ] **S4** — entrevista para la página «Acerca de» (guía en `docs/CONTENIDO.md` §2). Requiere tiempo del propietario.
 - [ ] Aviso de Flyway: PostgreSQL 18 es más nuevo que la versión de Flyway que gestiona Spring Boot 3.5.16. Las migraciones se aplican sin error; se vigila.
@@ -77,11 +78,12 @@
 - **S1 (2026-12-05):** seeds por Flyway generados con Python; búsqueda sin tildes con `lower()` y `translate()` (sin la extensión `unaccent`); las rutas GET que no existen devuelven 404; Markdown con `commonmark-java`; `/devlog` y `/acerca-de` son rutas de primer nivel.
 - **S1 (2026-12-05):** en el VPS la suite se ejecuta en un contenedor del perfil `test`, y el nombre del servicio es obligatorio en el comando.
 - **S1 (2026-12-05):** toda sesión que toque el sitio público termina con la skill `verificar-sitio` (revisión visual con agent-browser); es un paso del ritual de cierre.
+- **S2 (2026-12-06):** la entidad de auditoría es inmutable para Hibernate (`@Immutable`): la auditoría es solo de inserción; el servicio `test` de Compose copia el código a un directorio nuevo en cada ejecución.
 - **S2 (2026-12-05):** login por formulario con páginas provisionales hasta la SPA; límite de tasa por IP en memoria y bloqueo por cuenta en la base de datos; el ADMIN inicial viene del entorno; los DTO de entrada viven en `application` con Jakarta Validation; RFC 7807 también para 401, 403, CSRF y rutas inexistentes; los artículos se archivan, no se borran; la versión del artículo viaja en el cuerpo del PUT; medios solo lectura hasta S3.
 
 ## Primera acción de la próxima sesión
 
-Terminar **S2**: merge del PR, despliegue en el VPS y revisión visual. Después, arrancar **S3** con el prompt de `docs/PROMPTS_SESIONES.md`. La aplicación corre en el VPS (`127.0.0.1:8090`) con el sitio público desplegado y la base migrada hasta V5; V6 y V7 se aplican al arrancar la imagen de S2.
+Arrancar **S3**: pegar el prompt de S3 de `docs/PROMPTS_SESIONES.md`. La aplicación corre en el VPS (`127.0.0.1:8090`) con el sitio público y el panel desplegados, y la base migrada hasta V7.
 
 ## Entorno conocido
 
@@ -90,13 +92,13 @@ Terminar **S2**: merge del PR, despliegue en el VPS y revisión visual. Después
 | VPS | Host `timberwolf`, usuario `phantom`. Entorno de producción con servicios existentes |
 | Carpeta del proyecto | `~/Webs/redesblockchain.com` |
 | KB | `/home/phantom/Sync/KB` — **solo lectura** |
-| PostgreSQL | 18.3 en el host, puerto 5432. Base `redesblockchain` (propiedad de `rbc_migrator`), migraciones V1–V5 aplicadas |
+| PostgreSQL | 18.3 en el host, puerto 5432. Base `redesblockchain` (propiedad de `rbc_migrator`), migraciones V1–V7 aplicadas. `rbc_app` solo tiene `SELECT` e `INSERT` sobre `audit_log` y `article_revision` |
 | Caddy | 2.11.2 en el host; sirve otros dominios; no hay bloque del proyecto |
 | Docker | 29.4.2 + Compose v5.1.3. Contenedor `rbc-app` con la imagen de GHCR (`latest`) |
 | Redis | 7 en el host (la KB lo llama broker). **No se usa** |
 | Puerto de la app | `127.0.0.1:8090` (el 8080 del host está ocupado por otro servicio) |
 | Tests en el VPS | `docker compose --profile test up test --abort-on-container-exit --exit-code-from test`. El host no tiene Maven; el nombre del servicio es obligatorio |
-| Copia de seguridad | La de S1 está en el home del usuario del VPS, fuera del repositorio. Las copias automáticas se definen en S5 |
+| Copia de seguridad | Las de S1 y S2 están en el home del usuario del VPS, fuera del repositorio. Las copias automáticas se definen en S5 |
 | Dominio | `www.redesblockchain.com` — DNS en Cloudflare; `www` y la raíz apuntan al VPS, sin proxy. El resolver del VPS devuelve datos antiguos (caché) |
 | GitHub | Remoto por SSH (`github-jsteerv`). `gh` tiene guardada la cuenta `jsteerv`: se usa con `env -u GITHUB_TOKEN gh …`, porque la variable `GITHUB_TOKEN` es de otra cuenta |
 | Archivo local | `docs/PREFLIGHT.local.md` (ignorado por git): versión detallada del preflight. **No se sube** |

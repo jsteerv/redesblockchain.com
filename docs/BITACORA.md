@@ -206,7 +206,9 @@
 - Auditoría en `shared/audit`: `AuditService.registrar` con `Propagation.MANDATORY`,instantánea JSON del antes y el después. `V6__usuarios_y_auditoria.sql` siembra los roles, crea el índice del listado y revoca `UPDATE` y `DELETE` al rol de la aplicación sobre `audit_log` y `article_revision`.
 - OpenAPI acotado a `/api/v1/**`; `OpenApiTest` escribe `target/openapi.json` y el CI lo publica como artefacto `openapi`.
 - Páginas provisionales `/admin/login` y `/admin` con Thymeleaf, hasta la SPA de S3.
-- Tests: 245 en verde (7 reglas de ArchUnit, 190 de integración con Testcontainers y MockMvc, 48 unitarios).
+- Tests: 247 en verde (7 reglas de ArchUnit, 192 de integración con Testcontainers y MockMvc, 48 unitarios).
+- Desplegado en el VPS el 2026-12-06: copia de seguridad previa, Flyway aplicó V6 y V7, el `REVOKE` quedó comprobado (`rbc_app` solo tiene `SELECT` e `INSERT` sobre `audit_log` y `article_revision`) y el ADMIN se creó al arrancar.
+- Revisión visual con `agent-browser` (escritorio, móvil y modo oscuro) de la portada, el listado, un artículo, el glosario, el DevLog, «Acerca de», la búsqueda, la página 404 y `/admin/login`: sin errores de consola, sin desbordamiento horizontal y con cero infracciones de accesibilidad en las 14 páginas auditadas. El login con contraseña no se probó en el navegador: lo cubre `AutenticacionTest`.
 - `docs/adr/0005-identidad-y-api-del-panel.md` con las decisiones de la sesión.
 - `V7__devlog_s2.sql`: entrada del DevLog de S2, publicada con la aprobación del propietario.
 
@@ -229,8 +231,11 @@
 - El contenedor de tests reutilizaba su copia anterior del código: `cp -r` no borra los archivos que ya no están en el origen, así que un controlador que se había borrado seguía compilándose. La suite pasó en local con un 404 donde el CI dio 405. El servicio `test` copia ahora el código a un directorio nuevo en cada ejecución.
 - El test que borra una categoría en uso dejaba un artículo en la base: la limpieza corría en la transacción del test y se revertía con ella. Ahora se confirma en su propia transacción.
 - El guardián de secretos del servidor bloquea comandos cuyo texto nombra el archivo de entorno, aunque solo escriban documentación, y el hook de borrado bloquea el `rm` de un archivo del proyecto. El ADR 0005 se escribió con la herramienta de escritura y el archivo se borró con autorización del propietario.
+- El compose no pasaba las credenciales del ADMIN al contenedor: tras el primer despliegue el panel quedó sin acceso. Corregido en el PR #14.
+- Al crear el ADMIN, Hibernate emitía un `UPDATE` sobre `audit_log` que V6 había revocado: el arranque fallaba y el contenedor se reiniciaba en bucle. Los tests no lo detectaban porque su transacción se revierte y nunca se llega al *flush*. Corregido con `@Immutable` en `AuditEntry` y un test que captura el SQL emitido (PR #15). El sitio público estuvo caído unos 20 minutos mientras se diagnosticaba; se restauró desactivando temporalmente las credenciales del ADMIN en el compose.
 
 **Aprendizaje**
 
 - Las pruebas de autorización endpoint por endpoint se pagan solas: encuentran casos que a mano no se enumeran, como que la validación del cuerpo (400) se ejecuta antes que la comprobación de permisos.
 - Los tests de integración que escriben fuera de la transacción del test hay que limpiarlos en una transacción propia; si no, ensucian la base para los tests siguientes.
+- Un test de integración que revierte su transacción no ve lo que solo falla al confirmar: permisos de la base de datos, *flush* de Hibernate. Para eso hace falta un `flush()` explícito o probar contra el rol real.
