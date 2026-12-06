@@ -115,6 +115,14 @@ docker compose --profile local up -d     # con PostgreSQL propio, solo desarroll
 python3 tools/health_check.py --url http://localhost:8090/actuator/health
 python3 tools/seed_content.py          # genera la migración de contenido de ejemplo (V3)
 
+# Verificación visual del sitio desplegado: agent-browser ya está instalado en el VPS.
+# Chrome no arranca con su sandbox en este host: --no-sandbox, y solo el sitio propio con --allowed-domains.
+# Las capturas se leen con Read; la guía de uso está en `agent-browser skills get core --full`.
+S="$(agent-browser session id --scope worktree --prefix rbc)"
+agent-browser --session "$S" --allowed-domains 127.0.0.1 --args "--no-sandbox" open http://127.0.0.1:8090/
+agent-browser --session "$S" screenshot /tmp/rbc-capturas/portada.png
+agent-browser --session "$S" close
+
 # GitHub: la variable GITHUB_TOKEN es de otra cuenta; el push va por SSH (alias github-jsteerv)
 env -u GITHUB_TOKEN gh pr create --base main --head <rama> --title "…" --body-file <archivo>
 ```

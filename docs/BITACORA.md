@@ -159,6 +159,7 @@
 - `docker-compose.yml`: perfil `test` para ejecutar `mvn -B verify` en un contenedor, porque el host no tiene Maven y no se instala nada.
 - `docs/COBERTURA_REQUISITOS.md` corregido: ya no da por cubiertos `savings`, el outbox ni la búsqueda nativa.
 - Desplegado en el VPS (PR #8): copia de seguridad previa con `pg_dump`, imagen de GHCR, Flyway aplicó V3 y V4, y las páginas responden.
+- Revisión visual del sitio desplegado con `agent-browser` (escritorio, móvil y modo oscuro): sin errores de consola ni desbordamiento horizontal. Se corrigieron la jerarquía de encabezados del listado, el segundo `h1` del cuerpo del artículo y el pie de página de las páginas cortas.
 
 **Decisiones**
 
@@ -183,6 +184,7 @@
 - Un comando de Compose sin nombre de servicio no es «el que yo creo»: los perfiles solo añaden servicios, no quitan los que no tienen perfil. En un servidor de producción, un comando de desarrollo puede parar el servicio real.
 - El stemmer español de PostgreSQL no es insensible a las tildes: hay que normalizar antes de indexar y de consultar, y comprobarlo con un test.
 - Los tests de integración con Testcontainers encuentran lo que la revisión a ojo no: el enlace `javascript:` sin filtrar y el 404 que redirigía al login.
+- La revisión visual con capturas encuentra lo que el HTML no delata: el pie de página a media altura y los encabezados fuera de orden solo se vieron al mirar las capturas.
 
 **Pendiente conocido**
 

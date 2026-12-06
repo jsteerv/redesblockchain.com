@@ -42,6 +42,7 @@ class SitioPublicoTest extends IntegrationTest {
         mockMvc.perform(get("/articulos"))
             .andExpect(status().isOk())
             .andExpect(content().string(containsString("<h1>Artículos</h1>")))
+            .andExpect(content().string(containsString("<h2 class=\"tarjeta__titulo\">")))
             .andExpect(content().string(containsString("Auditoría de contratos")));
     }
 
@@ -49,7 +50,7 @@ class SitioPublicoTest extends IntegrationTest {
     void shouldMostrarElArticuloConEtiquetasWhenElSlugExiste() throws Exception {
         mockMvc.perform(get("/articulos/" + SLUG_AAVE))
             .andExpect(status().isOk())
-            .andExpect(content().string(containsString("<h1>Lending en DeFi</h1>")))
+            .andExpect(content().string(containsString("<h2>Lending en DeFi</h2>")))
             .andExpect(content().string(containsString("href=\"/etiquetas/defi\"")))
             .andExpect(content().string(containsString("27 de noviembre de 2026")))
             .andExpect(content().string(containsString("href=\"/categorias/protocolos\"")));

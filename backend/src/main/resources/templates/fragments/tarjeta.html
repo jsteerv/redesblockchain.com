@@ -10,9 +10,9 @@
                th:text="${articulo.categoria}">Categoría</a>
             <time th:text="${articulo.fecha}">Fecha</time>
         </p>
-        <h3 class="tarjeta__titulo">
+        <h2 class="tarjeta__titulo">
             <a th:href="@{/articulos/{slug}(slug=${articulo.slug})}" th:text="${articulo.titulo}">Título</a>
-        </h3>
+        </h2>
         <p th:text="${articulo.resumen}">Resumen</p>
     </article>
 </div>
