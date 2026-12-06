@@ -62,6 +62,7 @@ class AutorizacionApiTest extends IntegrationTest {
                 ruta(HttpMethod.DELETE, "/api/v1/etiquetas" + ID, true),
                 ruta(HttpMethod.GET, "/api/v1/medios", false),
                 ruta(HttpMethod.GET, "/api/v1/medios" + ID, false),
+                ruta(HttpMethod.POST, "/api/v1/medios", false),
                 ruta(HttpMethod.GET, "/api/v1/devlog/entradas", false),
                 ruta(HttpMethod.GET, "/api/v1/devlog/entradas" + ID, false),
                 ruta(HttpMethod.POST, "/api/v1/devlog/entradas", false),
