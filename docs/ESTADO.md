@@ -45,7 +45,7 @@
   - Contrato OpenAPI en `/api/v1/openapi`, publicado como artefacto `openapi` del CI.
   - Páginas provisionales `/admin/login` y `/admin` hasta que llegue la SPA de S3.
   - 247 tests en verde: 7 reglas de ArchUnit, 192 de integración con Testcontainers y MockMvc, 48 unitarios. La entrada del DevLog registra 244, el recuento en el momento de aprobarla.
-  - Desplegado en el VPS el 2026-12-06 (PR #13, #14 y #15): migraciones V6 y V7 aplicadas, `REVOKE` comprobado, ADMIN creado y revisión visual sin hallazgos.
+  - Desplegado en el VPS el 2026-12-06 (PR #13, #14 y #15): migraciones V6 y V7 aplicadas, `REVOKE` comprobado, ADMIN creado, revisión visual sin hallazgos y login comprobado en el navegador por el propietario.
   - Decisiones en `docs/adr/0005-identidad-y-api-del-panel.md`.
   - Entrada del DevLog de S2 (`V7__devlog_s2.sql`), publicada con la aprobación del propietario.
 
@@ -56,7 +56,6 @@ _Nada._
 ## Pendiente
 
 - [ ] **S3** — Panel en React + dominio financiero. La subida de medios y las páginas provisionales de `/admin` se sustituyen entonces.
-- [ ] Cambiar la contraseña inicial del ADMIN, que es de prueba: `PUT /api/v1/usuarios/{id}/password`. El panel solo es accesible en loopback hasta que Caddy lo publique (S5).
 - [ ] Cloudflare: el DNS ya está en Cloudflare y `www` y la raíz apuntan al VPS (comprobado el 2026-12-05). **Faltan el proxy (nube naranja) y el modo SSL/TLS Full (strict); lo hace el propietario.**
 - [ ] **S4** — entrevista para la página «Acerca de» (guía en `docs/CONTENIDO.md` §2). Requiere tiempo del propietario.
 - [ ] Aviso de Flyway: PostgreSQL 18 es más nuevo que la versión de Flyway que gestiona Spring Boot 3.5.16. Las migraciones se aplican sin error; se vigila.
@@ -79,6 +78,7 @@ _Nada._
 - **S1 (2026-12-05):** en el VPS la suite se ejecuta en un contenedor del perfil `test`, y el nombre del servicio es obligatorio en el comando.
 - **S1 (2026-12-05):** toda sesión que toque el sitio público termina con la skill `verificar-sitio` (revisión visual con agent-browser); es un paso del ritual de cierre.
 - **S2 (2026-12-06):** la entidad de auditoría es inmutable para Hibernate (`@Immutable`): la auditoría es solo de inserción; el servicio `test` de Compose copia el código a un directorio nuevo en cada ejecución.
+- **S2 (2026-12-06):** el propietario decide conservar la contraseña actual del ADMIN; no se cambia por la API.
 - **S2 (2026-12-05):** login por formulario con páginas provisionales hasta la SPA; límite de tasa por IP en memoria y bloqueo por cuenta en la base de datos; el ADMIN inicial viene del entorno; los DTO de entrada viven en `application` con Jakarta Validation; RFC 7807 también para 401, 403, CSRF y rutas inexistentes; los artículos se archivan, no se borran; la versión del artículo viaja en el cuerpo del PUT; medios solo lectura hasta S3.
 
 ## Primera acción de la próxima sesión

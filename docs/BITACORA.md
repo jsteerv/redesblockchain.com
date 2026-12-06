@@ -208,7 +208,7 @@
 - Páginas provisionales `/admin/login` y `/admin` con Thymeleaf, hasta la SPA de S3.
 - Tests: 247 en verde (7 reglas de ArchUnit, 192 de integración con Testcontainers y MockMvc, 48 unitarios).
 - Desplegado en el VPS el 2026-12-06: copia de seguridad previa, Flyway aplicó V6 y V7, el `REVOKE` quedó comprobado (`rbc_app` solo tiene `SELECT` e `INSERT` sobre `audit_log` y `article_revision`) y el ADMIN se creó al arrancar.
-- Revisión visual con `agent-browser` (escritorio, móvil y modo oscuro) de la portada, el listado, un artículo, el glosario, el DevLog, «Acerca de», la búsqueda, la página 404 y `/admin/login`: sin errores de consola, sin desbordamiento horizontal y con cero infracciones de accesibilidad en las 14 páginas auditadas. El login con contraseña no se probó en el navegador: lo cubre `AutenticacionTest`.
+- Revisión visual con `agent-browser` (escritorio, móvil y modo oscuro) de la portada, el listado, un artículo, el glosario, el DevLog, «Acerca de», la búsqueda, la página 404 y `/admin/login`: sin errores de consola, sin desbordamiento horizontal y con cero infracciones de accesibilidad en las 14 páginas auditadas. El login con contraseña lo comprobó después el propietario en el navegador.
 - `docs/adr/0005-identidad-y-api-del-panel.md` con las decisiones de la sesión.
 - `V7__devlog_s2.sql`: entrada del DevLog de S2, publicada con la aprobación del propietario.
 
