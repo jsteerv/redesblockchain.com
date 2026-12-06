@@ -7,7 +7,7 @@
 - **Sesión actual:** S3 en curso
 - **Hito:** M2b (sesión S3)
 - **Repositorio:** <https://github.com/jsteerv/redesblockchain.com> (público)
-- **Rama:** `main` — S2 integrada (PR #13, #14 y #15) y desplegada; CI en verde
+- **Rama:** `main` — S2 integrada (PR #16) y desplegada. S3 está en cuatro PR abiertos (#17–#20), con el CI en verde, pendientes del merge del propietario
 - **Plan:** siete sesiones, S0–S6 (`docs/SESIONES.md`)
 
 ## Hecho
@@ -51,8 +51,9 @@
 
 ## En curso
 
-- **EN CURSO (S3, bloque 5):** despliegue en el VPS y verificación visual. Plan de S3 aprobado por el propietario el 2026-12-06: cuatro PR (flujo editorial y outbox; `savings`; subida de medios; SPA del panel), despliegue y cierre. Decisiones: sí a `desarchivar`; el dashboard no muestra visitas; los tests del frontend van solo en el CI.
-- **PR abiertos, pendientes del merge del propietario (en este orden):** #17 flujo editorial y outbox, #18 módulo `savings`, #19 subida de medios, #20 SPA del panel. Cada rama sale de la anterior.
+- **EN CURSO (S3, bloque 5):** despliegue en el VPS y verificación visual. No puede empezar hasta que el propietario integre los cuatro PR y autorice la copia de seguridad y el despliegue.
+- **PR abiertos, pendientes del merge del propietario (en este orden):** #17 flujo editorial y outbox, #18 módulo `savings`, #19 subida de medios, #20 SPA del panel. Cada rama sale de la anterior; el CI está en verde en los cuatro (backend, frontend con Vitest, compose e imagen).
+- **Suite de backend:** 432 tests en verde en el contenedor del perfil `test`.
 - **Sin `package-lock.json`:** el host no tiene npm y el propietario decidió que los tests del frontend vayan solo en el CI. Generar el lock file requiere ejecutar npm (en un contenedor temporal o en el host): pendiente de autorización del propietario.
 
 ## Pendiente
@@ -64,8 +65,8 @@
 
 ## Bloqueos pendientes de decisión del propietario
 
-- **Ninguno para S3.**
-- **S5 (no bloquea S3):** el DNS ya apunta al VPS; antes de publicar hay que activar el proxy de Cloudflare y el modo SSL/TLS Full (strict).
+- **S3, para seguir:** integrar los PR #17, #18, #19 y #20 en ese orden; autorizar la copia de seguridad de la base del proyecto y el despliegue (aplica las migraciones V8 y V9); decidir si se genera `frontend/package-lock.json`.
+- **S5 (no bloquea S3):** el DNS ya está en Cloudflare con el proxy activo (comprobado el 2026-12-06) y el propietario puso el modo SSL/TLS Full (strict). Queda el bloque de Caddy del host.
 
 ## Decisiones ya tomadas que no se re-litigan
 
