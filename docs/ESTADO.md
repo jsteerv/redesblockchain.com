@@ -36,6 +36,8 @@
   - Perfil `test` en `docker-compose.yml` para ejecutar la suite en un contenedor (el host no tiene Maven).
   - PR #8 integrado y desplegado en el VPS, con copia de seguridad previa de la base del proyecto.
 
+- [x] DNS del dominio en Cloudflare: `www` y la raíz apuntan al VPS. Lo hizo el propietario; comprobado el 2026-12-05 con resolvers públicos.
+
 ## En curso
 
 _Nada._
@@ -44,7 +46,7 @@ _Nada._
 
 - [ ] **S2** — Identidad y API del panel (ver `docs/SESIONES.md`).
 - [ ] **S3** — Panel en React + dominio financiero. El módulo `media` no tiene casos de uso ni endpoints hasta entonces.
-- [ ] Configurar el DNS de Cloudflare (`www` → IP del VPS, proxy activo, SSL/TLS Full strict). **Lo hace el propietario.** Hoy el dominio está aparcado, no en Cloudflare.
+- [ ] Cloudflare: el DNS ya está en Cloudflare y `www` y la raíz apuntan al VPS (comprobado el 2026-12-05). **Faltan el proxy (nube naranja) y el modo SSL/TLS Full (strict); lo hace el propietario.**
 - [ ] **S4** — entrevista para la página «Acerca de» (guía en `docs/CONTENIDO.md` §2). Requiere tiempo del propietario.
 - [ ] Aviso de Flyway: PostgreSQL 18 es más nuevo que la versión de Flyway que gestiona Spring Boot 3.5.16. Las migraciones se aplican sin error; se vigila.
 - [ ] El esqueleto todavía genera un usuario por defecto de Spring Security al arrancar. Se sustituye en S2 por el módulo de usuarios.
@@ -52,7 +54,7 @@ _Nada._
 ## Bloqueos pendientes de decisión del propietario
 
 - **Ninguno para S2.**
-- **S5 (no bloquea S2):** el dominio está aparcado, no en Cloudflare. Hay que moverlo antes de publicar.
+- **S5 (no bloquea S2):** el DNS ya apunta al VPS; antes de publicar hay que activar el proxy de Cloudflare y el modo SSL/TLS Full (strict).
 
 ## Decisiones ya tomadas que no se re-litigan
 
@@ -85,6 +87,6 @@ Arrancar **S2**: pegar el prompt de S2 de `docs/PROMPTS_SESIONES.md`. La aplicac
 | Puerto de la app | `127.0.0.1:8090` (el 8080 del host está ocupado por otro servicio) |
 | Tests en el VPS | `docker compose --profile test up test --abort-on-container-exit --exit-code-from test`. El host no tiene Maven; el nombre del servicio es obligatorio |
 | Copia de seguridad | La de S1 está en el home del usuario del VPS, fuera del repositorio. Las copias automáticas se definen en S5 |
-| Dominio | `www.redesblockchain.com` — aparcado; no está en Cloudflare ni apunta al VPS |
+| Dominio | `www.redesblockchain.com` — DNS en Cloudflare; `www` y la raíz apuntan al VPS, sin proxy. El resolver del VPS devuelve datos antiguos (caché) |
 | GitHub | Remoto por SSH (`github-jsteerv`). `gh` tiene guardada la cuenta `jsteerv`: se usa con `env -u GITHUB_TOKEN gh …`, porque la variable `GITHUB_TOKEN` es de otra cuenta |
 | Archivo local | `docs/PREFLIGHT.local.md` (ignorado por git): versión detallada del preflight. **No se sube** |
