@@ -109,9 +109,9 @@
 
 **Criterio de salida**
 
-- [ ] Login y logout funcionan; los roles restringen de verdad.
-- [ ] La API responde y está documentada en OpenAPI, incluidas las entradas del DevLog.
-- [ ] Tests de seguridad (MockMvc) en verde.
+- [x] Login y logout funcionan; los roles restringen de verdad.
+- [x] La API responde y está documentada en OpenAPI, incluidas las entradas del DevLog.
+- [x] Tests de seguridad (MockMvc) en verde.
 
 **No entra:** la SPA del panel (S3).
 
