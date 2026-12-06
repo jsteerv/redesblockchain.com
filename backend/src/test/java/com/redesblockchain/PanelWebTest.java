@@ -39,9 +39,10 @@ class PanelWebTest extends IntegrationTest {
             .andExpect(forwardedUrl("/admin/index.html"));
     }
 
+    /** El reenvio de /admin/login a /admin/index.html pasa por el filtro: tiene que ser público. */
     @Test
-    void shouldServirElIndexDeLaSpaWhenSePideDirectamente() throws Exception {
-        mockMvc.perform(get("/admin/index.html").with(conSesion()))
+    void shouldServirElIndexDeLaSpaWhenSePideSinSesion() throws Exception {
+        mockMvc.perform(get("/admin/index.html"))
             .andExpect(status().isOk())
             .andExpect(content().string(containsString("panel-de-prueba")));
     }

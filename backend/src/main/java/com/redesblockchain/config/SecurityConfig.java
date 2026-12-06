@@ -49,7 +49,12 @@ public class SecurityConfig {
     private static final String[] RUTAS_PUBLICAS = {
             "/", "/articulos/**", "/categorias/**", "/etiquetas/**", "/glosario", "/devlog",
             "/acerca-de", "/paginas/**", "/buscar", "/sitemap.xml", "/robots.txt",
-            "/css/**", "/js/**", "/img/**", "/favicon.svg", "/admin/assets/**"};
+            "/css/**", "/js/**", "/img/**", "/favicon.svg", "/admin/assets/**",
+            // El index.html de la SPA es publico: las rutas del panel reenvian a el, y el
+            // filtro de autorizacion tambien se aplica al reenvio. Sin esto, /admin/login
+            // sin sesion se redirige a si mismo en un bucle. La SPA no lleva datos: los
+            // pide a la API, que si exige sesion.
+            "/admin/index.html"};
 
     @Bean
     public PasswordEncoder passwordEncoder() {
