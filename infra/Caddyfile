@@ -63,9 +63,11 @@ www.redesblockchain.com {
 	}
 }
 
-# Opcional: la raíz del dominio redirige a www. Sin este bloque, una petición a
-# https://redesblockchain.com no encuentra sitio en el Caddy del host. Descoméntalo si lo quieres.
-# redesblockchain.com {
-# 	import security
-# 	redir https://www.redesblockchain.com{uri} permanent
-# }
+
+# La raíz del dominio redirige a www: quien escribe el dominio sin «www» llega al mismo
+# sitio. Sin este bloque, el Caddy del host no tiene certificado para la raíz y Cloudflare
+# devuelve un error 525.
+redesblockchain.com {
+	import security
+	redir https://www.redesblockchain.com{uri} permanent
+}
