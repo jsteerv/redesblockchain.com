@@ -91,8 +91,11 @@ services:
       POSTGRES_DB: redesblockchain
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: solo-para-la-prueba
+    # En PostgreSQL 18 el punto de montaje es /var/lib/postgresql (los datos van a un
+    # subdirectorio con la versión); montar /var/lib/postgresql/data hace que la imagen
+    # rechace el arranque.
     tmpfs:
-      - /var/lib/postgresql/data
+      - /var/lib/postgresql
     networks: [rbc]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d redesblockchain"]
