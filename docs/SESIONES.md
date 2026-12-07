@@ -56,12 +56,12 @@
 
 **Criterio de salida**
 
-- [ ] `docs/PREFLIGHT.md` escrito, sin secretos.
-- [ ] `CLAUDE.md` §9 con el resumen de la KB.
-- [ ] `curl localhost:8090/actuator/health` → `UP` en el VPS.
-- [ ] CI en verde en `main`.
-- [ ] `docs/ESTADO.md` y `docs/BITACORA.md` actualizados.
-- [ ] El agente informa al propietario de que ya puede pasar a modo autónomo (D12) y de qué queda fuera del perímetro.
+- [x] `docs/PREFLIGHT.md` escrito, sin secretos.
+- [x] `CLAUDE.md` §9 con el resumen de la KB.
+- [x] `curl localhost:8090/actuator/health` → `UP` en el VPS.
+- [x] CI en verde en `main`.
+- [x] `docs/ESTADO.md` y `docs/BITACORA.md` actualizados.
+- [x] El agente informa al propietario de que ya puede pasar a modo autónomo (D12) y de qué queda fuera del perímetro.
 
 **No entra:** contenido, panel, páginas públicas, despliegue en `www`.
 
@@ -85,11 +85,11 @@
 
 **Criterio de salida**
 
-- [ ] El sitio se ve en el navegador con artículos de ejemplo.
-- [ ] DevLog y Acerca de accesibles desde el menú, con la entrada de S0 publicada.
-- [ ] La búsqueda devuelve resultados relevantes.
-- [ ] `mvn -B verify` en verde y reglas de ArchUnit pasando.
-- [ ] `docs/COBERTURA_REQUISITOS.md` al día.
+- [x] El sitio se ve en el navegador con artículos de ejemplo.
+- [x] DevLog y Acerca de accesibles desde el menú, con la entrada de S0 publicada.
+- [x] La búsqueda devuelve resultados relevantes.
+- [x] `mvn -B verify` en verde y reglas de ArchUnit pasando.
+- [x] `docs/COBERTURA_REQUISITOS.md` al día.
 
 **No entra:** autenticación, panel, escritura desde la interfaz.
 
@@ -131,10 +131,10 @@
 
 **Criterio de salida**
 
-- [ ] Un artículo creado en el panel aparece publicado en el sitio.
-- [ ] El módulo `savings` tiene su API y sus pruebas.
-- [ ] CI en verde, cobertura sobre dominio y aplicación.
-- [ ] **Aviso al propietario:** este es el punto en que el CV y la carta incorporan la línea del proyecto personal. Los avances posteriores **no** modifican ese texto.
+- [x] Un artículo creado en el panel aparece publicado en el sitio.
+- [x] El módulo `savings` tiene su API y sus pruebas.
+- [x] CI en verde, cobertura sobre dominio y aplicación.
+- [x] **Aviso al propietario:** este es el punto en que el CV y la carta incorporan la línea del proyecto personal. Los avances posteriores **no** modifican ese texto.
 
 ---
 
@@ -152,9 +152,9 @@
 
 **Criterio de salida**
 
-- [ ] Página «Acerca de» publicada con texto aprobado por el propietario.
-- [ ] DevLog revisado: entradas legibles, concisas y sin métricas inventadas.
-- [ ] Ninguna de las dos páginas menciona empresa, vacante ni proceso de selección.
+- [x] Página «Acerca de» publicada con texto aprobado por el propietario.
+- [x] DevLog revisado: entradas legibles, concisas y sin métricas inventadas.
+- [x] Ninguna de las dos páginas menciona empresa, vacante ni proceso de selección.
 
 **Nota:** es una sesión corta (30–45 min). No requiere escribir código más allá de publicar la página.
 
@@ -174,11 +174,11 @@
 
 **Criterio de salida**
 
-- [ ] `https://www.redesblockchain.com` servida por la aplicación.
-- [ ] Copia de seguridad automática y una restauración probada.
-- [ ] Rollback probado: volver a la imagen anterior (tag por SHA).
-- [ ] Checklist de hardening completo.
-- [ ] Nada instalado en el host y nada modificado de lo que ya funcionaba.
+- [x] `https://www.redesblockchain.com` servida por la aplicación.
+- [x] Copia de seguridad automática y una restauración probada.
+- [x] Rollback probado: volver a la imagen anterior (tag por SHA).
+- [x] Checklist de hardening completo.
+- [x] Nada instalado en el host y nada modificado de lo que ya funcionaba.
 
 ---
 
@@ -194,8 +194,8 @@
 
 **Criterio de salida**
 
-- [ ] El sitio y el panel con la identidad visual definitiva.
-- [ ] README final y ADRs cerrados.
+- [x] El sitio y el panel con la identidad visual definitiva.
+- [x] README final y ADRs cerrados.
 
 **Nota:** nada de S1–S5 depende de esta sesión. Si el tiempo aprieta, el proyecto es entregable al cerrar S5.
 
