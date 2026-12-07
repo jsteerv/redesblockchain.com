@@ -89,13 +89,13 @@
 
 ## En curso
 
-- Nada a medias. El cierre (este archivo, `docs/BITACORA.md` y el arreglo del script de restauración) va en el PR `chore/cerrar-desarrollo`.
+- Nada a medias: el cierre está integrado (PR #42) y el sitio, desplegado.
 
 ## Pendiente
 
 - [ ] **Indexación:** el sitemap cambió con V16 (seis artículos nuevos, cuatro dados de baja). Conviene pedir la indexación en los buscadores.
 - [ ] **Copias de seguridad fuera del servidor:** las copias viven en el disco del VPS. Si el sitio crece, hay que sacarlas a otro destino.
-- [ ] **Limpieza del servidor:** quitar los contenedores `rbc-restore-db` y `rbc-test` y los volúmenes `rbc-dev_db_data` y `rbc-dev_media`. El guardián de comandos del servidor bloquea el borrado: los ejecuta el propietario.
+- [x] **Limpieza del servidor:** el propietario quitó el 2026-12-07 los contenedores `rbc-restore-db` y `rbc-test` y los volúmenes `rbc-dev_db_data` y `rbc-dev_media`. Comprobado: solo quedan `rbc-app` y los volúmenes de medios y de la caché de Maven.
 - [ ] **Ramas en GitHub:** activar «borrar la rama al fusionar» en los ajustes del repositorio, para que no vuelvan a acumularse.
 - [ ] Contraseña del ADMIN: el propietario considera que el sitio es de pruebas y no la cambia. El correo del ADMIN viene relleno en el login del panel desde el 2026-12-07.
 - [x] **Fotografía de «Acerca de»:** subida por el panel el 2026-12-07 (`DSC_1949-1.JPG`). `V15` la enlaza en la página y la muestra centrada, con el ancho completo del texto. El propietario la aprobó y está desplegada (PR #37).

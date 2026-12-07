@@ -416,8 +416,8 @@
 
 **Incidencias**
 
-- El guardián de comandos del servidor bloqueó la limpieza de contenedores y volúmenes de desarrollo (`rbc-restore-db`, `rbc-test`, `rbc-dev_db_data` y `rbc-dev_media`). No se buscó otra forma de hacerlo: queda anotado en `docs/ESTADO.md` para que la ejecute el propietario.
-- El arreglo del script de restauración no se ha ejecutado: probarlo implica borrar los contenedores que el guardián bloquea.
+- El guardián de comandos del servidor bloqueó la limpieza de contenedores y volúmenes de desarrollo (`rbc-restore-db`, `rbc-test`, `rbc-dev_db_data` y `rbc-dev_media`). No se buscó otra forma de hacerlo: quedó anotado en `docs/ESTADO.md` y la ejecutó el propietario. Comprobado el 2026-12-07: solo quedan `rbc-app` y los volúmenes de medios y de la caché de Maven.
+- El arreglo del script de restauración no se ha ejecutado: probarlo implica borrar los contenedores que el guardián bloquea. El propietario detuvo y borró `rbc-restore-db` a mano, con el mismo comando que usa ahora el script.
 
 **Aprendizaje**
 
