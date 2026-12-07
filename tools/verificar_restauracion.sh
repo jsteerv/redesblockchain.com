@@ -36,6 +36,8 @@ echo "base original:    $original"
 
 export RBC_DUMP="$DUMP"
 export RBC_ESPERADO="$original"
+export RBC_UID="$(id -u)"
+export RBC_GID="$(id -g)"
 estado=0
 "${COMPOSE[@]}" --profile restore up restore --abort-on-container-exit --exit-code-from restore || estado=$?
 "${COMPOSE[@]}" --profile restore rm -f restore restore-db > /dev/null

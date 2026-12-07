@@ -107,6 +107,9 @@ services:
     depends_on:
       restore-db:
         condition: service_healthy
+    # El dump tiene permisos 600 y es del usuario del host: el contenedor corre con su
+    # identificador para poder leerlo.
+    user: "${RBC_UID:-1000}:${RBC_GID:-1000}"
     environment:
       PGPASSWORD: solo-para-la-prueba
       ESPERADO: ${RBC_ESPERADO:-}
