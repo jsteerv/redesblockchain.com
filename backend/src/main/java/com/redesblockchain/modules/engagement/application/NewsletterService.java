@@ -38,7 +38,7 @@ public class NewsletterService {
         this.auditoria = auditoria;
         this.clock = clock;
         this.limitador = new LimitadorDeVentana(PoliticaDeEnvio.MAX_ALTAS_POR_IP,
-                PoliticaDeEnvio.VENTANA_FORMULARIOS, PoliticaDeEnvio.MAXIMO_CLAVES, clock);
+                PoliticaDeEnvio.VENTANA_FORMULARIOS, clock);
     }
 
     /**

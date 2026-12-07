@@ -32,7 +32,7 @@ public class ContactoService {
         this.auditoria = auditoria;
         this.clock = clock;
         this.limitador = new LimitadorDeVentana(PoliticaDeEnvio.MAX_MENSAJES_POR_IP,
-                PoliticaDeEnvio.VENTANA_FORMULARIOS, PoliticaDeEnvio.MAXIMO_CLAVES, clock);
+                PoliticaDeEnvio.VENTANA_FORMULARIOS, clock);
     }
 
     /**

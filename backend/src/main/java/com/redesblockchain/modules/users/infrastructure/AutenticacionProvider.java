@@ -2,6 +2,7 @@ package com.redesblockchain.modules.users.infrastructure;
 
 import com.redesblockchain.modules.users.application.LimiteDeTasaExcedido;
 import com.redesblockchain.modules.users.application.UsuarioService;
+import com.redesblockchain.shared.web.LimitadorDeVentana;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.core.Authentication;
@@ -20,10 +21,10 @@ import org.springframework.security.web.authentication.WebAuthenticationDetails;
 public class AutenticacionProvider extends DaoAuthenticationProvider {
 
     private final UsuarioService usuarios;
-    private final LimitadorDeTasa limitador;
+    private final LimitadorDeVentana limitador;
 
     public AutenticacionProvider(UserDetailsService detalles, PasswordEncoder passwordEncoder,
-                                 UsuarioService usuarios, LimitadorDeTasa limitador) {
+                                 UsuarioService usuarios, LimitadorDeVentana limitador) {
         super(detalles);
         setPasswordEncoder(passwordEncoder);
         this.usuarios = usuarios;
@@ -43,7 +44,7 @@ public class AutenticacionProvider extends DaoAuthenticationProvider {
         } catch (BadCredentialsException ex) {
             // Cuenta el fallo tanto si la contrasena es incorrecta como si el correo no
             // existe: los dos llegan aqui como BadCredentialsException.
-            limitador.registrarFallo(ip);
+            limitador.registrar(ip);
             usuarios.registrarFallo(authentication.getName());
             throw ex;
         }

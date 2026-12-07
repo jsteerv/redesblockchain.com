@@ -32,7 +32,7 @@ public class VisitasService {
         this.dao = dao;
         this.clock = clock;
         this.limitador = new LimitadorDeVentana(PoliticaDeEnvio.MAX_VISITAS_POR_ARTICULO,
-                PoliticaDeEnvio.VENTANA_VISITAS, PoliticaDeEnvio.MAXIMO_CLAVES, clock);
+                PoliticaDeEnvio.VENTANA_VISITAS, clock);
     }
 
     /**

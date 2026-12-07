@@ -15,8 +15,6 @@ public final class PoliticaDeEnvio {
     /** Visitas a un mismo articulo desde una misma IP dentro de la ventana. */
     public static final int MAX_VISITAS_POR_ARTICULO = 20;
     public static final Duration VENTANA_VISITAS = Duration.ofMinutes(1);
-    /** Tope de claves recordadas por cada limitador. Si se supera, se vacia la memoria. */
-    public static final int MAXIMO_CLAVES = 10_000;
 
     private PoliticaDeEnvio() {
     }

@@ -97,7 +97,9 @@ class MediosApiTest extends ApiTest {
             .andExpect(status().isOk())
             .andExpect(content().contentType(MediaType.IMAGE_PNG))
             .andExpect(content().bytes(PNG))
-            .andExpect(header().string("Cache-Control", containsString("immutable")));
+            .andExpect(header().string("Cache-Control", containsString("immutable")))
+            // El navegador no debe interpretar la imagen como otra cosa (HTML con script, por ejemplo).
+            .andExpect(header().string("X-Content-Type-Options", "nosniff"));
     }
 
     @Test
