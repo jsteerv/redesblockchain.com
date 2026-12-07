@@ -21,14 +21,15 @@
 www.redesblockchain.com {
 	encode zstd gzip
 
+	# El snippet "(security)" del host fija X-Frame-Options: SAMEORIGIN con una operación
+	# diferida (se aplica al escribir la respuesta), que pisa el DENY de la aplicación.
+	# Este DENY va antes del import y también diferido (el prefijo ">"), para que se
+	# aplique el último. El proxy quita el de la aplicación para que no llegue duplicado.
+	header >X-Frame-Options "DENY"
+
 	# Cabeceras de seguridad del snippet "(security)" del Caddy del host: HSTS, nosniff,
 	# X-Frame-Options: SAMEORIGIN, Referrer-Policy y sin Server.
 	import security
-
-	# El snippet pisa el X-Frame-Options: DENY que envía la aplicación. El sitio no se
-	# incrusta en ningún marco: se vuelve a fijar a DENY. El proxy quita el de la
-	# aplicación para que la cabecera no llegue duplicada.
-	header X-Frame-Options "DENY"
 
 	# El panel y la API no se indexan (además de lo que ya dice robots.txt).
 	@panel path /admin* /api/*
