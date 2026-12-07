@@ -70,8 +70,8 @@
   - Módulo `engagement`: visitas por artículo y día (`INSERT ... ON CONFLICT`, sin IP ni cookies), contacto y newsletter guardados en la base de datos, página «Comunidad» del panel y dashboard con visitas, suscriptores y mensajes sin leer. `V13__engagement_moderacion.sql`, solo aditiva. ADR 0011.
   - Hardening: CSP sin `unsafe-inline`, `Permissions-Policy`, límites de tasa por IP (login, contacto, newsletter, visitas y búsqueda) y Actuator reducido a `health`. ADR 0012.
   - Operación: `tools/backup.sh` (base de datos y volumen de medios en `~/rbc-backups`, retención de 14 copias, cron a las 03:00), `tools/verificar_restauracion.sh` (restauración probada en un PostgreSQL 18 efímero), `tools/rollback.sh` y `docs/OPERACION.md`. ADR 0013.
-  - Publicación: bloque del sitio añadido al Caddy del host; `https://www.redesblockchain.com` la sirve la aplicación detrás de Cloudflare, y la raíz `https://redesblockchain.com` redirige a `www`. ADR 0014.
-  - 563 tests de backend en verde (189 unitarios, 367 de integración y 7 reglas de ArchUnit); 26 tests de Vitest en el CI.
+  - Publicación: bloque del sitio añadido al Caddy del host; `https://www.redesblockchain.com` la sirve la aplicación detrás de Cloudflare. ADR 0014.
+  - 564 tests de backend en verde (189 unitarios, 368 de integración y 7 reglas de ArchUnit); 26 tests de Vitest en el CI.
   - PR #28 a #32 integrados. Desplegado el 2026-12-07: copias de seguridad previas, V13 aplicada, rollback probado (imagen de S4 y vuelta a la nueva) y revisión visual en `127.0.0.1:8090` y en `www`, sin hallazgos abiertos.
 
 ## En curso
