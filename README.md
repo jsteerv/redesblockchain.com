@@ -102,6 +102,7 @@ docker compose logs -f app
 - **Medios:** los archivos subidos viven en el volumen `media` (`/var/lib/rbc/media` dentro del contenedor).
 - **Cifrado y secretos:** `.env` no se versiona; `.env.example` documenta los nombres.
 - **Cloudflare:** el DNS y el proxy se configuran desde el panel de Cloudflare (ver `infra/Caddyfile`). El origen TLS lo emite el Caddy del host.
+- **Runbook:** `docs/OPERACION.md` — desplegar, rollback, copias de seguridad, restauración, publicación en `www` y checklist de hardening.
 
 ## Documentación
 
@@ -116,6 +117,7 @@ docker compose logs -f app
 - `docs/BITACORA.md` — historial técnico de sesiones
 - `docs/PROMPT_INICIAL.md` — primer mensaje de la sesión S0
 - `docs/adr/` — decisiones de arquitectura
+- `docs/OPERACION.md` — runbook: despliegue, rollback, copias, restauración y publicación
 - `docs/COBERTURA_REQUISITOS.md` — tabla requisito → evidencia en el código
 
 ## Cómo se construye (varias sesiones)

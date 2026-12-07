@@ -1,33 +1,38 @@
 # Fragmento de sitio para el Caddy QUE YA EXISTE en el servidor.
 #
-# Este archivo NO se copia encima del Caddyfile del host: es el bloque que hay
-# que AÑADIR ahi, y lo aplica el propietario (o el agente, con autorizacion).
-# El Caddy del host sirve otros dominios y su configuracion no se toca.
+# Este archivo NO se copia encima del Caddyfile del host: es el bloque que hay que AÑADIR
+# al final, y lo aplica el propietario (o el agente, con su autorización). El Caddy del
+# host sirve otros dominios y su configuración no se toca.
 #
-# Topologia: Internet -> Cloudflare (DNS + proxy + CDN) -> Caddy del host (TLS) -> app:127.0.0.1:8090
+# Topología: Internet → Cloudflare (DNS + proxy + CDN) → Caddy del host (TLS) → app en 127.0.0.1:8090
 #
-# Cloudflare (panel DNS):
-#   - registro A  www  -> IP del VPS      (proxy: ON, nube naranja)
-#   - registro CNAME @ -> www              (proxy: ON)
-#   - SSL/TLS -> Full (strict)            (Caddy emite el certificado del origen)
+# Cloudflare (panel DNS), lo configura el propietario:
+#   - registro A     www → IP del VPS      (proxy: ON, nube naranja)
+#   - registro CNAME @   → www              (proxy: ON)
+#   - SSL/TLS → Full (strict)                (Caddy emite el certificado del origen)
 #
 # Si Let's Encrypt no puede emitir el certificado porque Cloudflare proxya el dominio,
 # usar un certificado de origen de Cloudflare:
 #   1. Cloudflare > SSL/TLS > Origin Server > Create Certificate
-#   2. Guardar el .crt y la .key y montar el directorio en /etc/caddy/origin
-#   3. Anadir el bloque "tls" de abajo y quitar "tls internal" del bloque principal.
+#   2. Guardar el .crt y la .key en un directorio que lea el Caddy del host
+#   3. Añadir dentro del bloque del sitio:
+#        tls /ruta/al/redesblockchain.crt /ruta/al/redesblockchain.key
 
 www.redesblockchain.com {
 	encode zstd gzip
 
-	# Cabeceras de seguridad: las define el snippet "(security)" del Caddy del host,
-	# que su politica exige importar en cada sitio. (CSP: se ajustara con la SPA en /admin.)
+	# Cabeceras de seguridad del snippet "(security)" del Caddy del host: HSTS, nosniff,
+	# X-Frame-Options: SAMEORIGIN, Referrer-Policy y sin Server.
 	import security
 
-	# API del panel y endpoints de administracion
-	handle /api/* {
-		reverse_proxy 127.0.0.1:8090
-	}
+	# El snippet pisa el X-Frame-Options: DENY que envía la aplicación. El sitio no se
+	# incrusta en ningún marco: se vuelve a fijar a DENY. El proxy quita el de la
+	# aplicación para que la cabecera no llegue duplicada.
+	header X-Frame-Options "DENY"
+
+	# El panel y la API no se indexan (además de lo que ya dice robots.txt).
+	@panel path /admin* /api/*
+	header @panel X-Robots-Tag "noindex"
 
 	# Paneles de estado: nunca se sirven desde fuera. El health check del contenedor
 	# y las comprobaciones locales usan 127.0.0.1:8090 directamente.
@@ -35,13 +40,31 @@ www.redesblockchain.com {
 		respond "Not Found" 404
 	}
 
-	# SPA del panel de administracion
-	handle /admin/* {
-		reverse_proxy 127.0.0.1:8090
+	# Peticiones que llegan a través de Cloudflare. La IP del visitante viaja en
+	# CF-Connecting-IP y la aplicación la usa para los límites de tasa. Solo se cree esa
+	# cabecera cuando la conexión viene de Cloudflare: una conexión directa al origen no
+	# puede falsearla. Rangos de https://www.cloudflare.com/ips/ (consultados el 2026-12-07):
+	# si Cloudflare los cambia, hay que actualizarlos.
+	@cloudflare remote_ip 173.245.48.0/20 103.21.244.0/22 103.22.200.0/22 103.31.4.0/22 141.101.64.0/18 108.162.192.0/18 190.93.240.0/20 188.114.96.0/20 197.234.240.0/22 198.41.128.0/17 162.158.0.0/15 104.16.0.0/13 104.24.0.0/14 172.64.0.0/13 131.0.72.0/22 2400:cb00::/32 2606:4700::/32 2803:f800::/32 2405:b500::/32 2405:8100::/32 2a06:98c0::/29 2c0f:f248::/32
+	handle @cloudflare {
+		reverse_proxy 127.0.0.1:8090 {
+			header_up X-Forwarded-For {http.request.header.CF-Connecting-IP}
+			header_down -X-Frame-Options
+		}
 	}
 
-	# Sitio publico (Thymeleaf) y estaticos
+	# Peticiones directas al origen: Caddy descarta la X-Forwarded-For que traigan y
+	# pone la IP de quien se conecta.
 	handle {
-		reverse_proxy 127.0.0.1:8090
+		reverse_proxy 127.0.0.1:8090 {
+			header_down -X-Frame-Options
+		}
 	}
 }
+
+# Opcional: la raíz del dominio redirige a www. Sin este bloque, una petición a
+# https://redesblockchain.com no encuentra sitio en el Caddy del host. Descoméntalo si lo quieres.
+# redesblockchain.com {
+# 	import security
+# 	redir https://www.redesblockchain.com{uri} permanent
+# }
