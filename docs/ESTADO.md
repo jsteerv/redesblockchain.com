@@ -7,7 +7,7 @@
 - **Sesión actual:** desarrollo cerrado (tras S6)
 - **Hito:** M4 (pulido) cerrado · el plan S0–S6 está completo
 - **Repositorio:** <https://github.com/jsteerv/redesblockchain.com> (público)
-- **Rama:** `main` — S6 (PR #38), cierre de documentación (PR #39), criterios del plan (PR #40) y enlace al panel (PR #41); desplegado el 2026-12-07; CI en verde
+- **Rama:** `main` — S6 (PR #38), cierre de documentación (PR #39), criterios del plan (PR #40) y enlace al panel (PR #41), simplificación del texto de «Acerca de» (PR #44, `V19`); desplegado el 2026-12-07; CI en verde
 - **Plan:** siete sesiones, S0–S6 (`docs/SESIONES.md`)
 
 ## Hecho
@@ -87,6 +87,8 @@
   - 564 tests de backend en verde (189 unitarios, 368 de integración y 7 reglas de ArchUnit); 26 tests de Vitest en el CI.
   - PR #28 a #32 integrados. Desplegado el 2026-12-07: copias de seguridad previas, V13 aplicada, rollback probado (imagen de S4 y vuelta a la nueva) y revisión visual en `127.0.0.1:8090` y en `www`, sin hallazgos abiertos.
 
+- [x] **Corrección de texto en «Acerca de» (2026-12-07):** `V19` simplifica la frase sobre el foco actual (de 50 a 30 palabras; se retiran «el trabajo entre personas y», «en una sola cosa» y «posible o exitosa»). PR #44 integrado por el propietario; copia previa `rbc-redesblockchain-20261207-1627.dump`; desplegado y revisado en escritorio y móvil, sin errores de consola ni infracciones de accesibilidad.
+
 ## En curso
 
 - Nada a medias: el cierre está integrado (PR #42) y el sitio, desplegado.
@@ -140,7 +142,7 @@ No hay desarrollo pendiente: el plan S0–S6 está completo y el sitio está pub
 | VPS | Host `timberwolf`, usuario `phantom`. Entorno de producción con servicios existentes |
 | Carpeta del proyecto | `~/Webs/redesblockchain.com` |
 | KB | `/home/phantom/Sync/KB` — **solo lectura** |
-| PostgreSQL | 18.3 en el host, puerto 5432. Base `redesblockchain` (propiedad de `rbc_migrator`), migraciones V1–V18 aplicadas | `rbc_app` solo tiene `SELECT` e `INSERT` sobre `audit_log` y `article_revision` |
+| PostgreSQL | 18.3 en el host, puerto 5432. Base `redesblockchain` (propiedad de `rbc_migrator`), migraciones V1–V19 aplicadas | `rbc_app` solo tiene `SELECT` e `INSERT` sobre `audit_log` y `article_revision` |
 | Caddy | 2.11.2 en el host; sirve otros dominios. El bloque del sitio (`infra/Caddyfile`) está añadido al final del Caddyfile del host; lo aplica el propietario porque `sudo` pide contraseña. Copia previa: `/etc/caddy/Caddyfile.bak-20261207-0155` |
 | Docker | 29.4.2 + Compose v5.1.3. Contenedor `rbc-app` con la imagen de GHCR (`latest`). `postgres:18-alpine` para la prueba de restauración (perfil `restore`) |
 | Redis | 7 en el host (la KB lo llama broker). **No se usa** |

@@ -423,3 +423,22 @@
 
 - `docker compose rm` solo borra contenedores parados: en un perfil efímero hay que añadir `-s` o el contenedor se queda encendido.
 - Sin «borrar la rama al fusionar», cada PR deja una rama para siempre: al cerrar conviene revisar las ramas además de los PR.
+
+---
+
+## 2026-12-07 · Corrección de texto en «Acerca de»
+
+**Qué se hizo**
+
+- A petición del propietario se simplificó la frase sobre el foco actual de «Acerca de»: de 50 a 30 palabras. Se retiraron «el trabajo entre personas y», «en una sola cosa» y «posible o exitosa»; «tengan una aplicación exitosa» pasó a «funcionen».
+- `V11` no se modificó (ya está aplicada y Flyway valida su checksum): `V19__acerca_de_texto.sql` reemplaza la frase y no hace nada si el texto original ya no está.
+- PR #44 integrado por el propietario. Desplegado con copia de seguridad previa (`rbc-redesblockchain-20261207-1627.dump`): V19 aplicada y `/actuator/health` → `UP`.
+- Revisión visual de `/acerca-de` en escritorio (1280×900) y móvil (390×844): sin desbordamiento horizontal, sin errores de consola, un solo `h1` y cero infracciones de accesibilidad (axe 4.12.1). El contraste queda como «incompleto» en axe por los degradados del fondo, igual que antes del cambio.
+
+**Incidencias**
+
+- Ninguna.
+
+**Aprendizaje**
+
+- El texto de una página ya publicada se corrige con una migración nueva que hace `replace(...)`, no editando la migración original.
