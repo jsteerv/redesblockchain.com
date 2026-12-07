@@ -12,6 +12,7 @@
     --acento: #0369a1;
     --acento-fuerte: #075985;
     --sobre-acento: #ffffff;
+    --error: #b91c1c;
     --radio: 10px;
     --ancho: 72rem;
 }
@@ -26,6 +27,7 @@
         --acento: #38bdf8;
         --acento-fuerte: #7dd3fc;
         --sobre-acento: #0b1120;
+        --error: #fca5a5;
     }
 }
 
@@ -472,4 +474,80 @@ h1 {
     border-left: 4px solid var(--acento);
     border-radius: var(--radio);
     background: var(--superficie);
+}
+
+/* ---------- Formularios publicos ---------- */
+
+.contacto {
+    max-width: 46rem;
+}
+
+.contacto form {
+    display: grid;
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+}
+
+.campo {
+    display: grid;
+    gap: 0.35rem;
+}
+
+.campo label {
+    font-weight: 600;
+}
+
+.campo .opcional {
+    font-weight: 400;
+    color: var(--texto-suave);
+}
+
+.campo input,
+.campo textarea {
+    width: 100%;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    background: var(--superficie);
+    color: var(--texto);
+    font: inherit;
+}
+
+.campo textarea {
+    min-height: 8rem;
+    resize: vertical;
+}
+
+.campo input[aria-invalid="true"],
+.campo textarea[aria-invalid="true"] {
+    border-color: var(--error);
+}
+
+.campo__error {
+    margin: 0;
+    color: var(--error);
+    font-size: 0.9rem;
+}
+
+.campo__error:empty {
+    display: none;
+}
+
+.aviso {
+    padding: 0.75rem 1rem;
+    border-left: 3px solid var(--acento);
+    background: var(--superficie);
+}
+
+.error {
+    color: var(--error);
+}
+
+/* Campo trampa de los formularios: fuera de la pantalla y fuera del orden de tabulacion. */
+.trampa {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
 }

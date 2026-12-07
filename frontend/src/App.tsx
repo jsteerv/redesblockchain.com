@@ -3,6 +3,7 @@ import Layout from './components/Layout'
 import RequireAuth from './components/RequireAuth'
 import ArticleEdit from './pages/ArticleEdit'
 import ArticleList from './pages/ArticleList'
+import Comunidad from './pages/Comunidad'
 import Dashboard from './pages/Dashboard'
 import Login from './pages/Login'
 import Medios from './pages/Medios'
@@ -19,6 +20,7 @@ export default function App() {
           <Route path="/articulos/nuevo" element={<ArticleEdit />} />
           <Route path="/articulos/:id" element={<ArticleEdit />} />
           <Route path="/medios" element={<Medios />} />
+          <Route path="/comunidad" element={<Comunidad />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

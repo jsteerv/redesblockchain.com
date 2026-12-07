@@ -49,7 +49,7 @@ public class SecurityConfig {
 
     private static final String[] RUTAS_PUBLICAS = {
             "/", "/articulos/**", "/categorias/**", "/etiquetas/**", "/glosario", "/devlog",
-            "/acerca-de", "/paginas/**", "/buscar", "/sitemap.xml", "/robots.txt",
+            "/acerca-de", "/paginas/**", "/buscar", "/contacto", "/newsletter", "/sitemap.xml", "/robots.txt",
             "/css/**", "/js/**", "/img/**", "/favicon.svg", "/admin/assets/**",
             // El index.html de la SPA es publico: las rutas del panel reenvian a el, y el
             // filtro de autorizacion tambien se aplica al reenvio. Sin esto, /admin/login
@@ -113,7 +113,8 @@ public class SecurityConfig {
                 // Cambiar la propia contrasena no es una operacion de administracion.
                 .requestMatchers(HttpMethod.PUT, "/api/v1/usuarios/*/password").authenticated()
                 .requestMatchers("/api/v1/usuarios/**", "/api/v1/auditoria/**", "/api/v1/outbox/**",
-                                 "/api/v1/savings/**").hasRole("ADMIN")
+                                 "/api/v1/savings/**", "/api/v1/contactos/**", "/api/v1/suscriptores/**")
+                .hasRole("ADMIN")
                 .requestMatchers("/api/**").authenticated()
                 .requestMatchers("/admin/**").hasAnyRole("ADMIN", "EDITOR")
                 // El sitio publico es de solo lectura: cualquier GET que no exista devuelve 404

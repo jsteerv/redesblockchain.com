@@ -1,6 +1,8 @@
 package com.redesblockchain.modules.content.api;
 
 import com.redesblockchain.modules.content.application.ArticleDetail;
+import com.redesblockchain.modules.engagement.application.VisitasService;
+import jakarta.servlet.http.HttpServletRequest;
 import com.redesblockchain.modules.content.application.ArticleService;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
@@ -16,9 +18,11 @@ import org.springframework.web.server.ResponseStatusException;
 public class ArticuloController {
 
     private final ArticleService articulos;
+    private final VisitasService visitas;
 
-    public ArticuloController(ArticleService articulos) {
+    public ArticuloController(ArticleService articulos, VisitasService visitas) {
         this.articulos = articulos;
+        this.visitas = visitas;
     }
 
     @GetMapping
@@ -31,9 +35,12 @@ public class ArticuloController {
     }
 
     @GetMapping("/{slug}")
-    public String detalle(@PathVariable String slug, Model model) {
+    public String detalle(@PathVariable String slug, Model model, HttpServletRequest peticion) {
         ArticleDetail articulo = articulos.buscarPublicadoPorSlug(slug)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Artículo no encontrado"));
+        // Solo se cuenta la visita de un articulo publicado: esta ruta no sirve borradores.
+        visitas.registrar(articulo.id(), peticion.getRemoteAddr(), peticion.getHeader("User-Agent"),
+                peticion.getUserPrincipal() != null);
         model.addAttribute("titulo", articulo.titulo() + " · Redes Blockchain");
         model.addAttribute("descripcion", articulo.resumen());
         model.addAttribute("tipoOg", "article");

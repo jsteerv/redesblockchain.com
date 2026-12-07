@@ -88,6 +88,36 @@ export type PanelSummary = {
   medios: number
   outbox: { pendientes: number; publicados: number; fallidos: number }
   ultimosPublicados: ArticleCard[]
+  visitas30dias: number
+  suscriptores: number
+  mensajesSinLeer: number
+}
+
+/** Mensaje recibido por el formulario de contacto. */
+export type ContactMessage = {
+  id: number
+  nombre: string
+  correo: string
+  asunto: string | null
+  cuerpo: string
+  leido: boolean
+  archivado: boolean
+  createdAt: string
+}
+
+export type Subscriber = {
+  id: number
+  correo: string
+  estado: string
+  createdAt: string
+}
+
+/** Visitas de los últimos días: total, serie diaria y artículos más leídos. */
+export type VisitsSummary = {
+  dias: number
+  total: number
+  porDia: { fecha: string; visitas: number }[]
+  porArticulo: { articuloId: number; titulo: string; slug: string; visitas: number }[]
 }
 
 export type FieldError = { field: string; message: string }
@@ -211,4 +241,14 @@ export const api = {
 
   // Panel
   resumenPanel: () => peticion<PanelSummary>('/panel/resumen'),
+  visitas: (dias = 30) => peticion<VisitsSummary>(`/metricas/visitas?dias=${dias}`),
+
+  // Comunidad: mensajes de contacto y altas de newsletter (solo ADMIN)
+  listarContactos: (pagina = 0, tamano = 20) =>
+    peticion<Page<ContactMessage>>(`/contactos?page=${pagina}&size=${tamano}`),
+  leerContacto: (id: number) => peticion<ContactMessage>(`/contactos/${id}/leer`, { method: 'POST' }),
+  archivarContacto: (id: number) => peticion<ContactMessage>(`/contactos/${id}/archivar`, { method: 'POST' }),
+  listarSuscriptores: (pagina = 0, tamano = 20) =>
+    peticion<Page<Subscriber>>(`/suscriptores?page=${pagina}&size=${tamano}`),
+  darDeBajaSuscriptor: (id: number) => peticion<Subscriber>(`/suscriptores/${id}/baja`, { method: 'POST' }),
 }
