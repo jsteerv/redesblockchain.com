@@ -161,9 +161,9 @@ Cada hito deja algo ejecutable y termina con una revisión del propietario. Esti
 | **M1 · Lectura pública** | Módulos `content` + `taxonomy` + `media`, migración con seeds, Thymeleaf (portada, listado, artículo), búsqueda con `tsvector`, sitemap y robots, `tools/` en Python | El sitio se ve en el navegador con contenido de ejemplo |
 | **M2 · Panel (mínimo demostrable)** | `users` con sesión y 2 roles, API REST del panel, SPA de React (login, CRUD de artículos, subida de medios), `savings` con su API y pruebas, eventos por outbox, auditorías | **Un artículo creado en el panel aparece publicado en el sitio** — el hito que demuestra el proyecto |
 | **M3 · Operación y publicación** | Métricas, contacto y newsletter guardados en BD, hardening (cabeceras, CSP, límites, bcrypt), healthcheck, despliegue real en el VPS detrás de Cloudflare, README de operación, ADRs | `https://www.redesblockchain.com` sirviendo el sitio |
-| **M4 · Pulido** (opcional) | Estética «cyberpunk / TRON» en sitio y panel, eslogan y textos de marca, glossary polishing, README final | Solo립ido; nada de lo anterior depende de él |
+| **M4 · Pulido** (opcional) | Estética «cyberpunk / TRON» en sitio y panel, eslogan y textos de marca, glossary polishing, README final | Solo pulido; nada de lo anterior depende de él |
 
-**Regla de corte:** si el tiempo aprieta, **M3 con M2 terminado es un proyecto entregable**. M4 esbonus.
+**Regla de corte:** si el tiempo aprieta, **M3 con M2 terminado es un proyecto entregable**. M4 es opcional.
 
 ---
 
@@ -185,7 +185,7 @@ Cada hito deja algo ejecutable y termina con una revisión del propietario. Esti
 | D6 | Contenido actual | El sitio está **vacío**; el contenido es efímero y se reescribirá por completo en los próximos meses |
 | D7 | Correo | **No se envía correo.** Contacto y newsletter se guardan en la base de datos y se ven en el panel. Cero dependencias de SMTP |
 | D8 | Extras opcionales | **Ninguno** por ahora: se revisan después del MVP |
-| D9 | Nombre | **«Redes Blockchain»**; eslogan y descripción se definen en M4 |
+| D9 | Nombre | **«Redes Blockchain»**; eslogan: **«La red, explicada nodo a nodo»** (M4, ADR 0015) |
 | D10 | Idioma | **Español** (código, comentarios, interfaz y documentación) |
 | D11 | Lombok | **No se usa**: records y constructores explícitos |
 | D12 | Autonomía del agente | Máxima: confirmación de acciones **solo hasta cerrar M0**; después, modo autónomo (`--dangerously-skip-permissions`) **con la autonomía confinada a lo que vive dentro de Docker y a las operaciones de git del proyecto (commit, push de rama y apertura de PR), siempre con el plan aprobado**. El merge a `main` y todo lo demás requieren confirmación explícita. El agente debe avisar con claridad **cuándo** puede pasar ese cambio de modo |

@@ -357,3 +357,40 @@
 - Un fragmento de proxy no está probado hasta que se aplica: `caddy adapt` valida la sintaxis, no el comportamiento. Las cabeceras se comprueban con `curl` desde fuera, y el orden de las operaciones diferidas importa.
 - Los atajos de los tests cambian el contexto: un test que necesita el flujo real (la cookie CSRF) tiene que arrancar con un contexto nuevo.
 - Publicar es un paso aparte del desplegar: primero se despliega en loopback, se revisa y se prueba el rollback; después se abre el proxy.
+
+---
+
+## 2026-12-07 · S6 · Pulido (M4)
+
+**Qué se hizo**
+
+- Identidad visual «TRON + HUD ámbar» (ADR 0015). `site.css` reescrito: fondo negro azulado, cian neón como color principal, ámbar para etiquetas, avisos y foco del teclado, e identidad solo oscura (`color-scheme: dark`). Cuatro fuentes autoalojadas en `/fonts` (Orbitron, Rajdhani, Exo 2 y JetBrains Mono; diez archivos `woff2`, unos 155 KB, OFL 1.1). Logotipo nuevo, cabecera con la marca, pie con el eslogan, portada con suelo de rejilla en perspectiva, DevLog como línea de tiempo, glosario agrupado por inicial y «Acerca de» con la fotografía enmarcada.
+- Panel con la misma identidad: `styles.css` comparte tokens y fuentes, la cabecera lleva la marca con el distintivo «Panel» y el acceso usa el mismo suelo de rejilla.
+- Textos de marca: eslogan «La red, explicada nodo a nodo», descripción del sitio y pie. El titular de la portada es el eslogan.
+- Contenido propio (ADR 0016): `V16__contenido_propio.sql` archiva los cuatro artículos de ejemplo y publica seis propios, cada uno con su revisión inicial; `V17__glosario_ampliado.sql` amplía el glosario de 8 a 40 términos. `GlossaryService` devuelve `GlosarioVista`, con los términos agrupados por inicial.
+- `PanelWebController`: `/admin/` y `/admin/comunidad` devolvían 404 al recargar la página o abrir el enlace directo. Se añadieron a las rutas de la SPA y a `PanelWebTest`.
+- Documentación: README final con diagrama de arquitectura, tabla de decisiones y captura de la portada; índice de ADRs (`docs/adr/README.md`); ADR 0015 y ADR 0016; `docs/PRD.md` con el eslogan en D9.
+- Revisión visual en una instancia de desarrollo aparte (`rbc-dev`, puerto 8091, base propia): portada, listado, artículo, glosario, DevLog, «Acerca de», búsqueda, contacto, 404 y panel, en escritorio y móvil. Sin errores de consola ni desbordamiento horizontal; auditoría de accesibilidad sin infracciones en las diez páginas.
+- Tests: 569 de backend en verde en el contenedor de tests; 27 de Vitest para el panel.
+
+**Decisiones**
+
+- Identidad solo oscura: no se mantiene modo claro.
+- Fuentes autoalojadas en lugar de un CDN: el sitio no hace peticiones a terceros y la CSP no cambia.
+- Los seeds se archivan, no se borran: conservan su historial y sus visitas.
+- Los artículos evitan precios y cifras volátiles: explican mecanismos.
+- Una tabla de Markdown no se renderizaba; se reescribió como lista en lugar de ampliar el renderizador.
+
+**Incidencias**
+
+- El artículo de capas 2 incluía una tabla y se veían las barras: el renderizador de Markdown no tiene la extensión de tablas. Se sustituyó por una lista y se quitó el CSS de tablas que se había añadido.
+- El test del artículo esperaba un `h2` y el renderizador baja un nivel los encabezados del contenido: era un `h3`. Se corrigió el test.
+- La instancia de desarrollo no podía montar el panel compilado dentro del directorio de estáticos de solo lectura. Se copia el build de Vite a `static/admin`, que queda ignorado por git.
+- El guardián de comandos del servidor bloquea los borrados recursivos fuera de `/tmp`: los archivos viejos del panel se borraron uno a uno.
+- Otra sesión estaba trabajando en el mismo directorio (la fotografía de «Acerca de»). Se coordinó por mensaje: esta sesión esperó a que terminara y empezó sus migraciones en V16.
+
+**Aprendizaje**
+
+- Una identidad visual se decide por contraste y por foco, no solo por color: el foco ámbar se distingue del cian de los enlaces, y los botones recortados lo dibujan por dentro porque el recorte se come el contorno.
+- El contenido de ejemplo y los tests se acoplan: al sustituir los seeds hubo que actualizar tres clases de test. Conviene que los tests de contenido apunten a algo que se pueda cambiar sin romperlos.
+- Un panel que navega sin recargar esconde rutas que el servidor no conoce: la lista de rutas de la SPA y la del controlador tienen que ir a la par.
