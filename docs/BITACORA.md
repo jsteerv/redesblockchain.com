@@ -371,7 +371,9 @@
 - `PanelWebController`: `/admin/` y `/admin/comunidad` devolvían 404 al recargar la página o abrir el enlace directo. Se añadieron a las rutas de la SPA y a `PanelWebTest`.
 - Documentación: README final con diagrama de arquitectura, tabla de decisiones y captura de la portada; índice de ADRs (`docs/adr/README.md`); ADR 0015 y ADR 0016; `docs/PRD.md` con el eslogan en D9.
 - Revisión visual en una instancia de desarrollo aparte (`rbc-dev`, puerto 8091, base propia): portada, listado, artículo, glosario, DevLog, «Acerca de», búsqueda, contacto, 404 y panel, en escritorio y móvil. Sin errores de consola ni desbordamiento horizontal; auditoría de accesibilidad sin infracciones en las diez páginas.
-- Tests: 569 de backend en verde en el contenedor de tests; 27 de Vitest para el panel.
+- Tests: 569 de backend en verde en el contenedor de tests (189 unitarios, 373 de integración y 7 reglas de ArchUnit); 27 de Vitest para el panel. La entrada del DevLog de S6 sube el recuento de 568 a 569: el test que la comprueba.
+- PR #38 integrado por el propietario y desplegado el 2026-12-07: copia de seguridad previa (`rbc-redesblockchain-20261207-1328.dump`), imagen de GHCR, V16, V17 y V18 aplicadas.
+- Revisión visual en producción (`127.0.0.1:8090`): portada, listado, artículo, glosario, DevLog, «Acerca de», búsqueda con el formulario, contacto, 404 y acceso al panel; portada y artículo en móvil; glosario en modo oscuro. Sin errores de consola ni desbordamiento horizontal; auditoría de accesibilidad sin infracciones en las diez páginas. A través de Cloudflare: todas las rutas responden lo esperado, `/actuator/health` 404, `X-Frame-Options: DENY` y las fuentes se sirven con `font/woff2`.
 
 **Decisiones**
 
@@ -385,6 +387,7 @@
 
 - El artículo de capas 2 incluía una tabla y se veían las barras: el renderizador de Markdown no tiene la extensión de tablas. Se sustituyó por una lista y se quitó el CSS de tablas que se había añadido.
 - El test del artículo esperaba un `h2` y el renderizador baja un nivel los encabezados del contenido: era un `h3`. Se corrigió el test.
+- La suite falló dos veces por recuentos de contenido: cuatro artículos publicados pasaron a ser seis (y cuatro archivados), y las entradas del DevLog de seis a siete. Se ajustaron `ArticuloApiTest`, `PanelApiTest`, `TaxonomiaApiTest` y `DevLogApiTest`.
 - La instancia de desarrollo no podía montar el panel compilado dentro del directorio de estáticos de solo lectura. Se copia el build de Vite a `static/admin`, que queda ignorado por git.
 - El guardián de comandos del servidor bloquea los borrados recursivos fuera de `/tmp`: los archivos viejos del panel se borraron uno a uno.
 - Otra sesión estaba trabajando en el mismo directorio (la fotografía de «Acerca de»). Se coordinó por mensaje: esta sesión esperó a que terminara y empezó sus migraciones en V16.
