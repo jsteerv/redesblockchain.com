@@ -295,6 +295,7 @@
 - Tests: 442 en verde (441 tras el PR #25; uno más con la entrada de S4).
 - Desplegado en el VPS (PR #25): copia de seguridad previa (`~/rbc-redesblockchain-20261206-1823.dump`), V10 y V11 aplicadas.
 - Revisión visual con `agent-browser`: «Acerca de» y DevLog en escritorio, «Acerca de» en móvil y en modo oscuro, y portada. Sin errores de consola ni desbordamiento horizontal. La auditoría de accesibilidad encontró una infracción en «Acerca de» (nivel de encabezado), corregida en V12.
+- PR #26 integrado y desplegado el 2026-12-06: copia de seguridad previa (`~/rbc-redesblockchain-20261206-1906.dump`) y V12 aplicada. Auditoría de accesibilidad repetida en «Acerca de» y en el DevLog: cero infracciones.
 
 **Decisiones**
 
