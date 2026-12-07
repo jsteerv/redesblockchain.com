@@ -7,7 +7,7 @@
 - **Sesión actual:** S6 terminada; pendiente de integrar y desplegar
 - **Hito:** M4 (pulido) cerrado en la rama
 - **Repositorio:** <https://github.com/jsteerv/redesblockchain.com> (público)
-- **Rama:** `feat/identidad-visual` (S6, PR #PR_S6). `main` tiene S5 y la fotografía de «Acerca de» (PR #36 y #37), desplegadas el 2026-12-07
+- **Rama:** `feat/identidad-visual` (S6, PR #38). `main` tiene S5 y la fotografía de «Acerca de» (PR #36 y #37), desplegadas el 2026-12-07
 - **Plan:** siete sesiones, S0–S6 (`docs/SESIONES.md`)
 
 ## Hecho
@@ -84,7 +84,7 @@
 
 ## En curso
 
-- Nada a medias. S6 está terminada en la rama `feat/identidad-visual` (PR #PR_S6), con la suite en verde y los textos aprobados por el propietario. Falta integrar el PR y desplegar en `www`, con copia de seguridad previa.
+- Nada a medias. S6 está terminada en la rama `feat/identidad-visual` (PR #38), con la suite en verde y los textos aprobados por el propietario. Falta integrar el PR y desplegar en `www`, con copia de seguridad previa.
 
 ## Pendiente
 
@@ -124,7 +124,7 @@
 
 ## Primera acción de la próxima sesión
 
-Integrar el PR #PR_S6 y desplegar en `www`: copia de seguridad previa, `docker compose -f docker-compose.yml -f docker-compose.vps.yml pull` y `up -d --no-build` (las dos `-f` son obligatorias), y revisión visual con la skill `verificar-sitio`. El sitio está publicado en `https://www.redesblockchain.com` con la base migrada hasta V15; el PR lleva V16, V17 y V18.
+Integrar el PR #38 y desplegar en `www`: copia de seguridad previa, `docker compose -f docker-compose.yml -f docker-compose.vps.yml pull` y `up -d --no-build` (las dos `-f` son obligatorias), y revisión visual con la skill `verificar-sitio`. El sitio está publicado en `https://www.redesblockchain.com` con la base migrada hasta V15; el PR lleva V16, V17 y V18.
 
 ## Entorno conocido
 
