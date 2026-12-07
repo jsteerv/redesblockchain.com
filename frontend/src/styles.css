@@ -299,3 +299,27 @@ button.secundario {
 .vista-previa img { max-width: 100%; height: auto; }
 .vista-previa pre { overflow-x: auto; }
 .vista-previa h2 { margin-top: 0; }
+
+/* ---------- Comunidad ---------- */
+
+.mensajes {
+  display: grid;
+  gap: 12px;
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.mensajes .tarjeta { max-width: none; }
+
+.mensaje__cabecera { margin: 0 0 4px; }
+
+.mensaje__asunto { margin: 0 0 4px; font-weight: 600; }
+
+.mensaje__cuerpo {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.estado.nuevo { color: var(--acento); }

@@ -12,6 +12,8 @@ export default function Layout() {
           <Link to="/">Panel</Link>
           <Link to="/articulos">Artículos</Link>
           <Link to="/medios">Medios</Link>
+          {/* Los mensajes y los correos de visitantes son datos personales: solo el ADMIN. */}
+          {usuario?.roles.includes('ADMIN') && <Link to="/comunidad">Comunidad</Link>}
         </nav>
         <div className="sesion">
           <span className="muted">{usuario?.email}</span>

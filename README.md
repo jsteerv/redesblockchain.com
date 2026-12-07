@@ -57,10 +57,17 @@ infra/      Caddyfile y notas de despliegue
 ## Panel y API
 
 - **Acceso:** `/admin/login`. La sesión es una cookie `HttpOnly`; el primer ADMIN se crea al arrancar con `ADMIN_EMAIL` y `ADMIN_PASSWORD`.
-- **Roles:** `ADMIN` (todo, más usuarios y auditoría) y `EDITOR` (contenido, taxonomías, medios y DevLog).
+- **Roles:** `ADMIN` (todo, más usuarios, auditoría, mensajes de contacto y suscriptores) y `EDITOR` (contenido, taxonomías, medios y DevLog).
 - **API:** `/api/v1`, con DTO, validación, errores RFC 7807 y paginación (`page` desde 0, `size` hasta 100). El contrato OpenAPI se sirve en `/api/v1/openapi` (requiere sesión) y el CI lo publica como artefacto `openapi`.
 - **Seguridad:** bcrypt (coste 12), CSRF en las operaciones que cambian estado, bloqueo temporal de la cuenta tras 5 fallos y límite de tasa por IP.
 - **Auditoría:** cada acción del panel se registra en `audit_log` en la misma transacción; solo el ADMIN la consulta (`GET /api/v1/auditoria`).
+
+## Formularios públicos y métricas
+
+- **Contacto** (`/contacto`): el mensaje se guarda en `contact_message` y se modera desde el panel (marcar como leído, archivar). No se envía correo.
+- **Newsletter:** el alta se guarda en `subscriber`; es idempotente por correo y la baja se marca desde el panel.
+- **Visitas:** contador propio por artículo y día (`page_view`), sin IP ni cookies. El panel muestra las de los últimos 30 días.
+- Los tres tienen límite de tasa por IP. Las decisiones están en `docs/adr/0011-metricas-contacto-y-newsletter.md`.
 
 ## Comandos habituales
 
