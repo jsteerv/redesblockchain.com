@@ -330,6 +330,7 @@
 - Rollback probado: la imagen de S4 arrancó sana con el esquema ya migrado y se volvió a la imagen nueva.
 - Publicación en `www`: el propietario añadió el bloque al Caddyfile del host (copia previa, `caddy validate` y recarga). Comprobado desde fuera: cabeceras, `/actuator` 404, `X-Robots-Tag` en `/admin`, límites de tasa con `X-Forwarded-For` falseada y revisión visual en `https://www.redesblockchain.com`.
 - Tras el cierre, a petición del propietario: el login del panel trae relleno el correo del ADMIN (PR #36).
+- Tras el cierre: el propietario subió su fotografía al panel y se enlazó en «Acerca de» con `V15`, centrada y con el ancho completo del texto en lugar del retrato circular (PR #37).
 - Tests: 564 de backend en verde en el contenedor de tests (189 unitarios, 368 de integración y 7 reglas de ArchUnit); 26 de Vitest en el CI. La entrada del DevLog de S5 sube el recuento de 563 a 564: el test que la comprueba.
 
 **Decisiones**

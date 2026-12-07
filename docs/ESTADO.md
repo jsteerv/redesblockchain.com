@@ -84,7 +84,7 @@
 - [ ] **Copias de seguridad fuera del servidor:** las copias viven en el disco del VPS. Si el sitio crece, hay que sacarlas a otro destino.
 - [ ] **`.rollback.yml`** en la carpeta del proyecto (ignorado por git): lo generó la prueba de rollback y se puede borrar.
 - [ ] Contraseña del ADMIN: el propietario considera que el sitio es de pruebas y no la cambia. El correo del ADMIN viene relleno en el login del panel desde el 2026-12-07.
-- [ ] **Fotografía de «Acerca de»:** el propietario ya la tiene. Se sube por el panel («Medios») y se enlaza en la página con una migración, porque el panel no tiene editor de páginas.
+- [ ] **Fotografía de «Acerca de»:** subida por el panel el 2026-12-07 (`DSC_1949-1.JPG`). `V15` la enlaza en la página y la muestra centrada, con el ancho completo del texto, en lugar del retrato circular. El propietario quiere verla antes de darla por buena.
 - [ ] Aviso de Flyway: PostgreSQL 18 es más nuevo que la versión de Flyway que gestiona Spring Boot 3.5.16. Las migraciones se aplican sin error; se vigila.
 
 ## Bloqueos pendientes de decisión del propietario
