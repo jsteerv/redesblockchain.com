@@ -4,10 +4,10 @@
 > Si algo no está aquí, la sesión siguiente no lo sabe.
 
 - **Última actualización:** 2026-12-06
-- **Sesión actual:** S4 cerrada y desplegada
-- **Hito:** M2.5 cerrado · siguiente: M3 (sesión S5)
+- **Sesión actual:** S5 en curso
+- **Hito:** M3 (sesión S5)
 - **Repositorio:** <https://github.com/jsteerv/redesblockchain.com> (público)
-- **Rama:** `main` — S4 integrada (PR #25 y #26) y desplegada el 2026-12-06; CI en verde
+- **Rama:** `feat/engagement` (bloque 1 de S5) sobre `main` — S4 integrada (PR #25, #26 y #27) y desplegada el 2026-12-06; CI en verde
 - **Plan:** siete sesiones, S0–S6 (`docs/SESIONES.md`)
 
 ## Hecho
@@ -69,12 +69,12 @@
 
 ## En curso
 
-- Nada a medias: S4 está cerrada y desplegada. La fotografía real de «Acerca de» es un pendiente abierto, no un bloqueo.
+- **EN CURSO (S5, bloque 1):** módulo `engagement` — visitas por artículo y día, contacto y newsletter en la base de datos, y su vista en el panel. Plan de S5 aprobado por el propietario el 2026-12-07: cuatro bloques (engagement, hardening, operación, despliegue).
 
 ## Pendiente
 
 - [ ] **S5** — Cloudflare: el DNS está en Cloudflare con el proxy activo (comprobado el 2026-12-06) y el propietario puso el modo SSL/TLS Full (strict). Queda el bloque de Caddy del host, que se prepara en S5.
-- [ ] Contraseña del ADMIN: el propietario la considera pública para probar la aplicación. Si el panel se publica en `www`, conviene cambiarla antes; se hace por la API de usuarios.
+- [ ] Contraseña del ADMIN: el propietario la considera pública para probar la aplicación. **Decisión del 2026-12-07: el panel se publica en `www` con la contraseña actual**; el propietario la cambiará cuando quiera desde el panel. Riesgo asumido: quien la conozca puede entrar como ADMIN hasta que se cambie.
 - [ ] **Fotografía de «Acerca de»:** el marcador de posición se sustituye por la foto del propietario cuando la envíe (subida por el panel y edición de la página).
 - [ ] Aviso de Flyway: PostgreSQL 18 es más nuevo que la versión de Flyway que gestiona Spring Boot 3.5.16. Las migraciones se aplican sin error; se vigila.
 
