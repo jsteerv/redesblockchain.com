@@ -28,7 +28,8 @@ public class ArticuloController {
     @GetMapping
     public String listar(@RequestParam(name = "page", defaultValue = "0") int pagina, Model model) {
         model.addAttribute("titulo", "Artículos · Redes Blockchain");
-        model.addAttribute("descripcion", "Todos los artículos sobre blockchain, protocolos y finanzas descentralizadas.");
+        model.addAttribute("descripcion", "Todos los artículos sobre redes blockchain: protocolos, infraestructura, seguridad y regulación.");
+        model.addAttribute("eyebrow", "Archivo");
         model.addAttribute("encabezado", "Artículos");
         model.addAttribute("pagina", articulos.listarPublicados(pagina));
         return "articulos/lista";

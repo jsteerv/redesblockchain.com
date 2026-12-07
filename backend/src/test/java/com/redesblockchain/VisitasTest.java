@@ -25,9 +25,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /** Contador de visitas por articulo y dia: que se cuenta, que no y que devuelve la API. */
 class VisitasTest extends IntegrationTest {
 
-    private static final String SLUG_AAVE =
-            "aave-como-un-protocolo-de-lending-mueve-capital-entre-depositos-y-prestamos";
-    private static final String SLUG_NODOS = "nodos-y-rpc-la-infraestructura-que-sostiene-una-aplicacion-blockchain";
+    private static final String SLUG_BLOQUES =
+            "bloques-hashes-y-cadena-por-que-alterar-el-pasado-sale-tan-caro";
+    private static final String SLUG_CAPAS2 =
+            "capas-2-y-rollups-como-se-descongestiona-la-red-principal";
     private static final String NAVEGADOR = "Mozilla/5.0 (X11; Linux x86_64) Chrome/131.0 Safari/537.36";
     private static final String RASTREADOR = "Mozilla/5.0 (compatible; Googlebot/2.1)";
     private static final UsuarioAutenticado ADMIN =
@@ -48,8 +49,8 @@ class VisitasTest extends IntegrationTest {
 
     @Test
     void shouldSumarUnaVisitaWhenSeAbreElArticulo() throws Exception {
-        abrir(SLUG_AAVE, "203.0.113.1", NAVEGADOR).andExpect(status().isOk());
-        abrir(SLUG_AAVE, "203.0.113.2", NAVEGADOR).andExpect(status().isOk());
+        abrir(SLUG_BLOQUES, "203.0.113.1", NAVEGADOR).andExpect(status().isOk());
+        abrir(SLUG_BLOQUES, "203.0.113.2", NAVEGADOR).andExpect(status().isOk());
 
         assertThat(visitas()).isEqualTo(2);
         assertThat(dao.porDiaDesde(hoy())).singleElement()
@@ -58,7 +59,7 @@ class VisitasTest extends IntegrationTest {
 
     @Test
     void shouldNoContarWhenElVisitanteTieneSesionAbiertaEnElPanel() throws Exception {
-        mockMvc.perform(get("/articulos/" + SLUG_AAVE).header("User-Agent", NAVEGADOR).with(user(ADMIN)))
+        mockMvc.perform(get("/articulos/" + SLUG_BLOQUES).header("User-Agent", NAVEGADOR).with(user(ADMIN)))
             .andExpect(status().isOk());
 
         assertThat(visitas()).isZero();
@@ -66,7 +67,7 @@ class VisitasTest extends IntegrationTest {
 
     @Test
     void shouldNoContarWhenElAgenteEsDeUnRastreador() throws Exception {
-        abrir(SLUG_AAVE, "203.0.113.3", RASTREADOR).andExpect(status().isOk());
+        abrir(SLUG_BLOQUES, "203.0.113.3", RASTREADOR).andExpect(status().isOk());
 
         assertThat(visitas()).isZero();
     }
@@ -74,7 +75,7 @@ class VisitasTest extends IntegrationTest {
     @Test
     void shouldNoContarWhenSeSuperaElLimitePorIpYArticulo() throws Exception {
         for (int visita = 0; visita < PoliticaDeEnvio.MAX_VISITAS_POR_ARTICULO + 5; visita++) {
-            abrir(SLUG_AAVE, "203.0.113.4", NAVEGADOR).andExpect(status().isOk());
+            abrir(SLUG_BLOQUES, "203.0.113.4", NAVEGADOR).andExpect(status().isOk());
         }
 
         assertThat(visitas()).isEqualTo(PoliticaDeEnvio.MAX_VISITAS_POR_ARTICULO);
@@ -89,9 +90,9 @@ class VisitasTest extends IntegrationTest {
 
     @Test
     void shouldDevolverElTotalYLosArticulosMasLeidosWhenSePidenLasVisitas() throws Exception {
-        abrir(SLUG_AAVE, "203.0.113.6", NAVEGADOR);
-        abrir(SLUG_AAVE, "203.0.113.7", NAVEGADOR);
-        abrir(SLUG_NODOS, "203.0.113.8", NAVEGADOR);
+        abrir(SLUG_BLOQUES, "203.0.113.6", NAVEGADOR);
+        abrir(SLUG_BLOQUES, "203.0.113.7", NAVEGADOR);
+        abrir(SLUG_CAPAS2, "203.0.113.8", NAVEGADOR);
 
         mockMvc.perform(get("/api/v1/metricas/visitas").param("dias", "30").with(user(EDITOR)))
             .andExpect(status().isOk())
@@ -100,9 +101,9 @@ class VisitasTest extends IntegrationTest {
             .andExpect(jsonPath("$.porDia.length()").value(1))
             .andExpect(jsonPath("$.porDia[0].fecha").value(hoy().toString()))
             .andExpect(jsonPath("$.porArticulo.length()").value(2))
-            .andExpect(jsonPath("$.porArticulo[0].slug").value(SLUG_AAVE))
+            .andExpect(jsonPath("$.porArticulo[0].slug").value(SLUG_BLOQUES))
             .andExpect(jsonPath("$.porArticulo[0].visitas").value(2))
-            .andExpect(jsonPath("$.porArticulo[1].slug").value(SLUG_NODOS))
+            .andExpect(jsonPath("$.porArticulo[1].slug").value(SLUG_CAPAS2))
             .andExpect(jsonPath("$.porArticulo[1].visitas").value(1));
     }
 

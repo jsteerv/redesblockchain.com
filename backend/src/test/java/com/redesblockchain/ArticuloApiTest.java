@@ -207,7 +207,7 @@ class ArticuloApiTest extends ApiTest {
 
         mockMvc.perform(get("/api/v1/articulos").param("status", "PUBLICADO").with(comoEditor()))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.totalElements").value(4))
+            .andExpect(jsonPath("$.totalElements").value(6))
             .andExpect(jsonPath("$.content[0].status").value("PUBLICADO"));
 
         mockMvc.perform(get("/api/v1/articulos").param("status", "INEXISTENTE").with(comoEditor()))

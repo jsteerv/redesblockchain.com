@@ -9,22 +9,45 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import org.junit.jupiter.api.Test;
 
 /**
- * El sitio publico se ve con el contenido de ejemplo: portada, listado, articulo,
- * glosario, DevLog, Acerca de, sitemap y robots. Se apoya en los seeds de V3.
+ * El sitio publico se ve con el contenido propio: portada, listado, articulo, glosario,
+ * DevLog, Acerca de, sitemap y robots. Se apoya en el contenido de V16 y V17.
  */
 class SitioPublicoTest extends IntegrationTest {
 
-    private static final String SLUG_AAVE =
+    private static final String SLUG_BLOQUES =
+            "bloques-hashes-y-cadena-por-que-alterar-el-pasado-sale-tan-caro";
+    private static final String SLUG_MICA =
+            "mica-que-cambia-en-europa-para-quien-opera-con-criptoactivos";
+    private static final String SLUG_SEED =
             "aave-como-un-protocolo-de-lending-mueve-capital-entre-depositos-y-prestamos";
     private static final String BASE = "http://localhost:8080";
 
     @Test
-    void shouldMostrarArticulosDeEjemploWhenSePideLaPortada() throws Exception {
+    void shouldMostrarLosArticulosPropiosWhenSePideLaPortada() throws Exception {
         mockMvc.perform(get("/"))
             .andExpect(status().isOk())
             .andExpect(content().string(containsString("Últimos artículos")))
-            .andExpect(content().string(containsString("Aave: cómo un protocolo de lending")))
-            .andExpect(content().string(containsString("href=\"/articulos/" + SLUG_AAVE + "\"")));
+            .andExpect(content().string(containsString("MiCA: qué cambia en Europa")))
+            .andExpect(content().string(containsString("href=\"/articulos/" + SLUG_MICA + "\"")))
+            .andExpect(content().string(not(containsString("Aave: cómo un protocolo"))));
+    }
+
+    @Test
+    void shouldMostrarElEsloganWhenSePideLaPortada() throws Exception {
+        mockMvc.perform(get("/"))
+            .andExpect(status().isOk())
+            .andExpect(content().string(containsString("La red, explicada")))
+            .andExpect(content().string(containsString("nodo a nodo")));
+    }
+
+    @Test
+    void shouldNoMostrarLosArticulosDeEjemploWhenSePideElListado() throws Exception {
+        mockMvc.perform(get("/articulos"))
+            .andExpect(status().isOk())
+            .andExpect(content().string(not(containsString("Aave: cómo un protocolo"))));
+
+        mockMvc.perform(get("/articulos/" + SLUG_SEED))
+            .andExpect(status().isNotFound());
     }
 
     @Test
@@ -43,27 +66,27 @@ class SitioPublicoTest extends IntegrationTest {
             .andExpect(status().isOk())
             .andExpect(content().string(containsString("<h1>Artículos</h1>")))
             .andExpect(content().string(containsString("<h2 class=\"tarjeta__titulo\">")))
-            .andExpect(content().string(containsString("Auditoría de contratos")));
+            .andExpect(content().string(containsString("Stablecoins: el dinero estable")));
     }
 
     @Test
     void shouldMostrarElArticuloConEtiquetasWhenElSlugExiste() throws Exception {
-        mockMvc.perform(get("/articulos/" + SLUG_AAVE))
+        mockMvc.perform(get("/articulos/" + SLUG_BLOQUES))
             .andExpect(status().isOk())
-            .andExpect(content().string(containsString("<h2>Lending en DeFi</h2>")))
-            .andExpect(content().string(containsString("href=\"/etiquetas/defi\"")))
-            .andExpect(content().string(containsString("27 de noviembre de 2026")))
-            .andExpect(content().string(containsString("href=\"/categorias/protocolos\"")));
+            .andExpect(content().string(containsString("<h3>El hash: un resumen que no se puede deshacer</h3>")))
+            .andExpect(content().string(containsString("href=\"/etiquetas/hash\"")))
+            .andExpect(content().string(containsString("19 de noviembre de 2026")))
+            .andExpect(content().string(containsString("href=\"/categorias/fundamentos\"")));
     }
 
     @Test
     void shouldIncluirMetadatosYOpenGraphWhenSePideUnArticulo() throws Exception {
-        mockMvc.perform(get("/articulos/" + SLUG_AAVE))
+        mockMvc.perform(get("/articulos/" + SLUG_BLOQUES))
             .andExpect(status().isOk())
             .andExpect(content().string(containsString("property=\"og:type\" content=\"article\"")))
             .andExpect(content().string(containsString("property=\"og:title\"")))
             .andExpect(content().string(containsString("name=\"description\"")))
-            .andExpect(content().string(containsString("rel=\"canonical\" href=\"" + BASE + "/articulos/" + SLUG_AAVE + "\"")));
+            .andExpect(content().string(containsString("rel=\"canonical\" href=\"" + BASE + "/articulos/" + SLUG_BLOQUES + "\"")));
     }
 
     @Test
@@ -83,16 +106,16 @@ class SitioPublicoTest extends IntegrationTest {
         mockMvc.perform(get("/categorias/seguridad"))
             .andExpect(status().isOk())
             .andExpect(content().string(containsString("<h1>Seguridad</h1>")))
-            .andExpect(content().string(containsString("Auditoría de contratos")))
-            .andExpect(content().string(not(containsString("Nodos y RPC"))));
+            .andExpect(content().string(containsString("Llaves, semillas y billeteras")))
+            .andExpect(content().string(not(containsString("Capas 2 y rollups"))));
     }
 
     @Test
     void shouldFiltrarPorEtiquetaWhenSePideUnaEtiqueta() throws Exception {
-        mockMvc.perform(get("/etiquetas/nodos"))
+        mockMvc.perform(get("/etiquetas/ethereum"))
             .andExpect(status().isOk())
-            .andExpect(content().string(containsString("Nodos y RPC")))
-            .andExpect(content().string(not(containsString("Aave: cómo un protocolo"))));
+            .andExpect(content().string(containsString("Consenso: cómo se ponen de acuerdo")))
+            .andExpect(content().string(not(containsString("Bloques, hashes y cadena"))));
     }
 
     @Test
@@ -106,7 +129,11 @@ class SitioPublicoTest extends IntegrationTest {
         mockMvc.perform(get("/glosario"))
             .andExpect(status().isOk())
             .andExpect(content().string(containsString("Colateral")))
-            .andExpect(content().string(containsString("id=\"contrato-inteligente\"")));
+            .andExpect(content().string(containsString("id=\"contrato-inteligente\"")))
+            // Los terminos de V17 se agrupan por inicial y el indice lleva a cada grupo.
+            .andExpect(content().string(containsString("Validador")))
+            .andExpect(content().string(containsString("id=\"letra-V\"")))
+            .andExpect(content().string(containsString("href=\"#letra-V\"")));
     }
 
     @Test
@@ -178,6 +205,15 @@ class SitioPublicoTest extends IntegrationTest {
     }
 
     @Test
+    void shouldMostrarLaEntradaDeS6WhenSePideElDevLog() throws Exception {
+        mockMvc.perform(get("/devlog"))
+            .andExpect(status().isOk())
+            .andExpect(content().string(containsString(">S6</span>")))
+            .andExpect(content().string(containsString("Darle al sitio su identidad y su propio contenido")))
+            .andExpect(content().string(containsString("tests 568")));
+    }
+
+    @Test
     void shouldMostrarLosFormulariosWhenSePideContacto() throws Exception {
         mockMvc.perform(get("/contacto"))
             .andExpect(status().isOk())
@@ -190,10 +226,11 @@ class SitioPublicoTest extends IntegrationTest {
             .andExpect(status().isOk())
             .andExpect(content().contentTypeCompatibleWith("application/xml"))
             .andExpect(content().string(containsString("<loc>" + BASE + "/</loc>")))
-            .andExpect(content().string(containsString("<loc>" + BASE + "/articulos/" + SLUG_AAVE + "</loc>")))
+            .andExpect(content().string(containsString("<loc>" + BASE + "/articulos/" + SLUG_MICA + "</loc>")))
             .andExpect(content().string(containsString("<loc>" + BASE + "/acerca-de</loc>")))
             .andExpect(content().string(containsString("<loc>" + BASE + "/contacto</loc>")))
-            .andExpect(content().string(containsString("<lastmod>2026-11-27</lastmod>")));
+            .andExpect(content().string(containsString("<lastmod>2026-12-06</lastmod>")))
+            .andExpect(content().string(not(containsString(SLUG_SEED))));
     }
 
     @Test

@@ -23,15 +23,15 @@ class PanelApiTest extends ApiTest {
 
         mockMvc.perform(get("/api/v1/panel/resumen").with(comoEditor()))
             .andExpect(status().isOk())
-            // El contenido de ejemplo trae cuatro articulos publicados.
-            .andExpect(jsonPath("$.articulos.publicados").value(4))
+            // El contenido propio trae seis articulos publicados; los cuatro de ejemplo quedaron archivados.
+            .andExpect(jsonPath("$.articulos.publicados").value(6))
             .andExpect(jsonPath("$.articulos.borradores").value(1))
-            .andExpect(jsonPath("$.articulos.archivados").value(0))
+            .andExpect(jsonPath("$.articulos.archivados").value(4))
             .andExpect(jsonPath("$.medios").value(0))
             .andExpect(jsonPath("$.outbox.pendientes").value(0))
             .andExpect(jsonPath("$.outbox.publicados").value(0))
             .andExpect(jsonPath("$.outbox.fallidos").value(0))
-            .andExpect(jsonPath("$.ultimosPublicados.length()").value(4))
+            .andExpect(jsonPath("$.ultimosPublicados.length()").value(6))
             .andExpect(jsonPath("$.ultimosPublicados[0].slug").isNotEmpty())
             .andExpect(jsonPath("$.ultimosPublicados[0].fecha").isNotEmpty())
             .andExpect(jsonPath("$.visitas30dias").value(0))
@@ -47,7 +47,7 @@ class PanelApiTest extends ApiTest {
 
         mockMvc.perform(get("/api/v1/panel/resumen").with(comoEditor()))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.articulos.publicados").value(5))
+            .andExpect(jsonPath("$.articulos.publicados").value(7))
             .andExpect(jsonPath("$.outbox.pendientes").value(1));
     }
 

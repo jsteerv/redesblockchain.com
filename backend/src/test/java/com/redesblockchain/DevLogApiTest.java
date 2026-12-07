@@ -25,12 +25,12 @@ class DevLogApiTest extends ApiTest {
             """;
 
     @Test
-    void shouldListarLasEntradasPublicadasDeEjemploWhenSePideElListado() throws Exception {
+    void shouldListarLasEntradasPublicadasWhenSePideElListado() throws Exception {
         mockMvc.perform(get("/api/v1/devlog/entradas").with(comoEditor()))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.totalElements").value(6))
+            .andExpect(jsonPath("$.totalElements").value(7))
             .andExpect(jsonPath("$.content[*].sessionCode").value(hasItem("S1")))
-            .andExpect(jsonPath("$.content[0].sessionCode").value("S5"))
+            .andExpect(jsonPath("$.content[0].sessionCode").value("S6"))
             .andExpect(jsonPath("$.content[0].status").value("PUBLICADO"));
     }
 
