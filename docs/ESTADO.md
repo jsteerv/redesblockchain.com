@@ -81,11 +81,10 @@
 ## Pendiente
 
 - [ ] **S6 (opcional):** pulido. Estética definitiva del sitio y del panel, eslogan y textos de marca, contenido propio en lugar de seeds, glosario ampliado y README final. Nada de S5 depende de esta sesión.
-- [ ] **Mensaje de prueba en la bandeja de contacto** («Prueba S5», de la verificación visual): se archiva desde el panel.
 - [ ] **Copias de seguridad fuera del servidor:** las copias viven en el disco del VPS. Si el sitio crece, hay que sacarlas a otro destino.
 - [ ] **`.rollback.yml`** en la carpeta del proyecto (ignorado por git): lo generó la prueba de rollback y se puede borrar.
-- [ ] Contraseña del ADMIN: el propietario la considera pública para probar la aplicación. **Decisión del 2026-12-07: el panel se publica en `www` con la contraseña actual**; el propietario la cambiará cuando quiera desde el panel. Riesgo asumido: quien la conozca puede entrar como ADMIN hasta que se cambie.
-- [ ] **Fotografía de «Acerca de»:** el marcador de posición se sustituye por la foto del propietario cuando la envíe (subida por el panel y edición de la página).
+- [ ] Contraseña del ADMIN: el propietario considera que el sitio es de pruebas y no la cambia. El correo del ADMIN viene relleno en el login del panel desde el 2026-12-07.
+- [ ] **Fotografía de «Acerca de»:** el propietario ya la tiene. Se sube por el panel («Medios») y se enlaza en la página con una migración, porque el panel no tiene editor de páginas.
 - [ ] Aviso de Flyway: PostgreSQL 18 es más nuevo que la versión de Flyway que gestiona Spring Boot 3.5.16. Las migraciones se aplican sin error; se vigila.
 
 ## Bloqueos pendientes de decisión del propietario
@@ -113,7 +112,7 @@
 - **S3 (2026-12-06):** el login fallido responde 401 o 423 a la SPA; `ManejadorCsrfSpa` acepta el token real de la cookie en la cabecera.
 - **S3 (2026-12-06):** pnpm como gestor de paquetes del frontend; los tests del frontend solo se ejecutan en el CI.
 - **S4 (2026-12-06):** la foto de «Acerca de» es un marcador de posición hasta que el propietario envíe la suya; no se usa la foto de otra persona. El texto de la página no menciona la empresa ni la vacante.
-- **S5 (2026-12-07):** las métricas son propias y no guardan IP ni cookies; contacto y newsletter se guardan en la base de datos y no se envía correo; los mensajes y los suscriptores son solo del ADMIN; los límites de tasa son en memoria y por IP; las copias se hacen con `pg_dump` por el socket local y se programan con cron en el host; el rollback es por imagen, con un override temporal; el panel se publica en `www` con la contraseña actual del ADMIN (decisión del propietario); la raíz del dominio redirige a `www`; los demás subdominios no se sirven.
+- **S5 (2026-12-07):** las métricas son propias y no guardan IP ni cookies; contacto y newsletter se guardan en la base de datos y no se envía correo; los mensajes y los suscriptores son solo del ADMIN; los límites de tasa son en memoria y por IP; las copias se hacen con `pg_dump` por el socket local y se programan con cron en el host; el rollback es por imagen, con un override temporal; el panel se publica en `www` con la contraseña actual del ADMIN (decisión del propietario); la raíz del dominio redirige a `www`; los demás subdominios no se sirven; el login del panel trae relleno el correo del ADMIN, a petición del propietario.
 
 ## Primera acción de la próxima sesión
 

@@ -329,6 +329,7 @@
 - Desplegado en el VPS el 2026-12-07: copia previa, V13 aplicada y revisión visual en `127.0.0.1:8090` (diez páginas, móvil y modo oscuro; sin errores de consola ni infracciones de accesibilidad). Dos hallazgos corregidos en el PR #31: los botones del formulario sin la clase `boton` y el campo del boletín con el mismo nombre que el del mensaje.
 - Rollback probado: la imagen de S4 arrancó sana con el esquema ya migrado y se volvió a la imagen nueva.
 - Publicación en `www`: el propietario añadió el bloque al Caddyfile del host (copia previa, `caddy validate` y recarga). Comprobado desde fuera: cabeceras, `/actuator` 404, `X-Robots-Tag` en `/admin`, límites de tasa con `X-Forwarded-For` falseada y revisión visual en `https://www.redesblockchain.com`.
+- Tras el cierre, a petición del propietario: el login del panel trae relleno el correo del ADMIN (PR #36).
 - Tests: 564 de backend en verde en el contenedor de tests (189 unitarios, 368 de integración y 7 reglas de ArchUnit); 26 de Vitest en el CI. La entrada del DevLog de S5 sube el recuento de 563 a 564: el test que la comprueba.
 
 **Decisiones**

@@ -42,6 +42,7 @@ describe('Login', () => {
     const user = userEvent.setup()
     renderApp('/login', RUTAS)
 
+    await user.clear(screen.getByLabelText('Correo'))
     await user.type(screen.getByLabelText('Correo'), 'editor@pruebas.local')
     await user.type(screen.getByLabelText('Contraseña'), 'secreta')
     await user.click(screen.getByRole('button', { name: 'Entrar' }))
@@ -66,6 +67,7 @@ describe('Login', () => {
     const user = userEvent.setup()
     renderApp('/login', RUTAS)
 
+    await user.clear(screen.getByLabelText('Correo'))
     await user.type(screen.getByLabelText('Correo'), 'editor@pruebas.local')
     await user.type(screen.getByLabelText('Contraseña'), 'incorrecta')
     await user.click(screen.getByRole('button', { name: 'Entrar' }))
@@ -89,11 +91,21 @@ describe('Login', () => {
     const user = userEvent.setup()
     renderApp('/login', RUTAS)
 
+    await user.clear(screen.getByLabelText('Correo'))
     await user.type(screen.getByLabelText('Correo'), 'editor@pruebas.local')
     await user.type(screen.getByLabelText('Contraseña'), 'secreta')
     await user.click(screen.getByRole('button', { name: 'Entrar' }))
 
     expect((await screen.findByRole('alert')).textContent).toContain('limite de intentos')
+  })
+
+  it('rellena el correo del ADMIN por defecto', async () => {
+    simularApi(rutasConLogin({ abierta: false, respuesta: {} }))
+    renderApp('/login', RUTAS)
+    await screen.findByRole('button', { name: 'Entrar' })
+
+    expect((screen.getByLabelText('Correo') as HTMLInputElement).value).toBe('admin@redesblockchain.com')
+    expect((screen.getByLabelText('Contraseña') as HTMLInputElement).value).toBe('')
   })
 
   it('no muestra el formulario si ya hay sesión', async () => {

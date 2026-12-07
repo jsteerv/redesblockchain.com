@@ -3,10 +3,13 @@ import { Navigate, useNavigate } from 'react-router-dom'
 import { useSesion } from '../auth'
 import { mensajeDe } from '../errores'
 
+/** Correo del ADMIN con el que arranca el campo: el sitio es de pruebas y no hay que escribirlo. */
+const CORREO_POR_DEFECTO = 'admin@redesblockchain.com'
+
 export default function Login() {
   const { usuario, cargando, entrar } = useSesion()
   const navigate = useNavigate()
-  const [email, setEmail] = useState('')
+  const [email, setEmail] = useState(CORREO_POR_DEFECTO)
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
