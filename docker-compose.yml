@@ -78,6 +78,62 @@ services:
     cap_drop:
       - ALL
 
+  # ---- Restauración de prueba (perfil "restore") ----
+  # Restaura una copia de la base de datos en un PostgreSQL efímero y compara los
+  # recuentos con la base del host. No toca la base real: los datos viven en memoria.
+  # Las variables las pone tools/verificar_restauracion.sh; el script limpia los contenedores.
+  #   docker compose --profile restore up restore --abort-on-container-exit --exit-code-from restore
+  restore-db:
+    image: postgres:18-alpine
+    container_name: rbc-restore-db
+    profiles: ["restore"]
+    environment:
+      POSTGRES_DB: redesblockchain
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: solo-para-la-prueba
+    # En PostgreSQL 18 el punto de montaje es /var/lib/postgresql (los datos van a un
+    # subdirectorio con la versión); montar /var/lib/postgresql/data hace que la imagen
+    # rechace el arranque.
+    tmpfs:
+      - /var/lib/postgresql
+    networks: [rbc]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d redesblockchain"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  restore:
+    image: postgres:18-alpine
+    container_name: rbc-restore
+    profiles: ["restore"]
+    depends_on:
+      restore-db:
+        condition: service_healthy
+    # El dump tiene permisos 600 y es del usuario del host: el contenedor corre con su
+    # identificador para poder leerlo.
+    user: "${RBC_UID:-1000}:${RBC_GID:-1000}"
+    environment:
+      PGPASSWORD: solo-para-la-prueba
+      ESPERADO: ${RBC_ESPERADO:-}
+      CONSULTA: ${RBC_CONSULTA:-}
+    volumes:
+      # El dump lo elige el script; por defecto, un archivo vacío que pg_restore rechaza.
+      - ${RBC_DUMP:-/dev/null}:/entrada/dump:ro
+    networks: [rbc]
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        pg_restore --no-owner --no-privileges -h restore-db -U postgres -d redesblockchain /entrada/dump
+        restaurado=$(psql -h restore-db -U postgres -d redesblockchain -Atc "$$CONSULTA")
+        echo "recuentos restaurados: $$restaurado"
+        if [ "$$restaurado" != "$$ESPERADO" ]; then
+          echo "ERROR: no coinciden con la base original ($$ESPERADO)"
+          exit 1
+        fi
+        echo "OK: la copia restaurada coincide con la base original"
+
   # ---- PostgreSQL: solo para desarrollo local (perfil). En el servidor se usa el del host ----
   db:
     image: postgres:16-alpine

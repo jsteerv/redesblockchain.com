@@ -31,3 +31,6 @@ tmp/
 
 # Documentos locales con detalle de infraestructura: nunca se suben
 docs/*.local.md
+
+# Override temporal que genera tools/rollback.sh
+.rollback.yml
