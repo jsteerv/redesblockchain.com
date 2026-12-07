@@ -4,10 +4,10 @@
 > Si algo no está aquí, la sesión siguiente no lo sabe.
 
 - **Última actualización:** 2026-12-07
-- **Sesión actual:** S6 cerrada y desplegada
+- **Sesión actual:** desarrollo cerrado (tras S6)
 - **Hito:** M4 (pulido) cerrado · el plan S0–S6 está completo
 - **Repositorio:** <https://github.com/jsteerv/redesblockchain.com> (público)
-- **Rama:** `main` — S6 integrada (PR #38) y desplegada el 2026-12-07; CI en verde
+- **Rama:** `main` — S6 (PR #38), cierre de documentación (PR #39), criterios del plan (PR #40) y enlace al panel (PR #41); desplegado el 2026-12-07; CI en verde
 - **Plan:** siete sesiones, S0–S6 (`docs/SESIONES.md`)
 
 ## Hecho
@@ -43,10 +43,13 @@
   - Contenido propio: `V16` archiva los cuatro seeds y publica seis artículos, cada uno con su revisión inicial. `V17` amplía el glosario de 8 a 40 términos. ADR 0016.
   - `PanelWebController`: `/admin/` y `/admin/comunidad` devolvían 404 al recargar; añadidas a las rutas de la SPA con sus casos en `PanelWebTest`.
   - README final con diagrama, índice de ADRs (`docs/adr/README.md`), ADR 0015 y 0016, y `docs/PRD.md` con el eslogan en D9.
-  - 569 tests de backend en verde (189 unitarios, 373 de integración y 7 reglas de ArchUnit); 27 de Vitest.
+  - 570 tests de backend en verde (189 unitarios, 374 de integración y 7 reglas de ArchUnit); 27 de Vitest.
   - Revisión visual en una instancia de desarrollo aparte (puerto 8091): diez páginas en escritorio y móvil, sin errores de consola ni infracciones de accesibilidad.
   - Desplegado el 2026-12-07 (PR #38): copia de seguridad previa (`rbc-redesblockchain-20261207-1328.dump`), V16, V17 y V18 aplicadas, y revisión visual en `127.0.0.1:8090` y a través de Cloudflare, sin hallazgos.
   - Los seis artículos y la entrada del DevLog de S6 se publicaron con la aprobación del propietario.
+  - PR #40: marcadas las casillas de criterio de salida del plan. PR #41: enlace «Administración» en el pie del sitio, que lleva a `/admin`.
+  - Desplegado el 2026-12-07 con el enlace al panel (copia `rbc-redesblockchain-20261207-1448.dump`): revisión visual en producción sin hallazgos.
+  - Ramas: borradas las 36 ramas remotas y las 36 locales de los PR fusionados. No quedan PR ni issues abiertos.
 
 - [x] **S2 · Identidad y API del panel (M2a):**
   - Módulo `users`: sesión con cookie `RBCSESSION` (HttpOnly, SameSite=Lax, Secure), CSRF, bcrypt con coste 12, roles ADMIN y EDITOR. Bloqueo de la cuenta 15 minutos tras 5 fallos y límite de tasa por IP (10 fallos por minuto → 429). El ADMIN inicial se crea al arrancar con `ADMIN_EMAIL` y `ADMIN_PASSWORD`.
@@ -86,13 +89,14 @@
 
 ## En curso
 
-- Nada a medias: S6 está cerrada y desplegada. El cierre de documentación (este archivo y `docs/BITACORA.md`) va en el PR `docs/cerrar-s6`.
+- Nada a medias. El cierre (este archivo, `docs/BITACORA.md` y el arreglo del script de restauración) va en el PR `chore/cerrar-desarrollo`.
 
 ## Pendiente
 
 - [ ] **Indexación:** el sitemap cambió con V16 (seis artículos nuevos, cuatro dados de baja). Conviene pedir la indexación en los buscadores.
 - [ ] **Copias de seguridad fuera del servidor:** las copias viven en el disco del VPS. Si el sitio crece, hay que sacarlas a otro destino.
-- [ ] **`.rollback.yml`** en la carpeta del proyecto (ignorado por git): lo generó la prueba de rollback y se puede borrar.
+- [ ] **Limpieza del servidor:** quitar los contenedores `rbc-restore-db` y `rbc-test` y los volúmenes `rbc-dev_db_data` y `rbc-dev_media`. El guardián de comandos del servidor bloquea el borrado: los ejecuta el propietario.
+- [ ] **Ramas en GitHub:** activar «borrar la rama al fusionar» en los ajustes del repositorio, para que no vuelvan a acumularse.
 - [ ] Contraseña del ADMIN: el propietario considera que el sitio es de pruebas y no la cambia. El correo del ADMIN viene relleno en el login del panel desde el 2026-12-07.
 - [x] **Fotografía de «Acerca de»:** subida por el panel el 2026-12-07 (`DSC_1949-1.JPG`). `V15` la enlaza en la página y la muestra centrada, con el ancho completo del texto. El propietario la aprobó y está desplegada (PR #37).
 - [ ] Aviso de Flyway: PostgreSQL 18 es más nuevo que la versión de Flyway que gestiona Spring Boot 3.5.16. Las migraciones se aplican sin error; se vigila.
@@ -127,7 +131,7 @@
 
 ## Primera acción de la próxima sesión
 
-No hay una sesión pendiente: el plan S0–S6 está completo y el sitio está publicado con la identidad y el contenido definitivos. Si se retoma el proyecto, empezar por los pendientes: indexación del sitemap, copias de seguridad fuera del servidor y volúmenes de la instancia de desarrollo (`rbc-dev_db_data`, `rbc-dev_media`).
+No hay desarrollo pendiente: el plan S0–S6 está completo y el sitio está publicado con la identidad y el contenido definitivos. Si se retoma el proyecto, empezar por los pendientes: limpieza del servidor, indexación del sitemap y copias de seguridad fuera del servidor.
 
 ## Entorno conocido
 
