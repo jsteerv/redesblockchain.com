@@ -3,11 +3,11 @@
 > **Única fuente de verdad del estado del proyecto.** La lee el agente al empezar cada sesión y la actualiza al cerrarla (y en cada punto de control si algo queda a medias).
 > Si algo no está aquí, la sesión siguiente no lo sabe.
 
-- **Última actualización:** 2026-12-06
-- **Sesión actual:** S5 en curso
-- **Hito:** M3 (sesión S5)
+- **Última actualización:** 2026-12-07
+- **Sesión actual:** S5 cerrada y desplegada
+- **Hito:** M3 cerrado · siguiente: M4 (sesión S6, opcional)
 - **Repositorio:** <https://github.com/jsteerv/redesblockchain.com> (público)
-- **Rama:** `chore/operacion` (bloque 3 de S5, apilada sobre `feat/engagement` y `chore/hardening`) sobre `main` — S4 integrada (PR #25, #26 y #27) y desplegada el 2026-12-06; CI en verde
+- **Rama:** `main` — S5 integrada (PR #28, #29, #30, #31 y #32) y desplegada el 2026-12-07; CI en verde
 - **Plan:** siete sesiones, S0–S6 (`docs/SESIONES.md`)
 
 ## Hecho
@@ -66,23 +66,32 @@
   - Revisión del DevLog acumulado (S0–S2): entradas legibles, dentro del límite de longitud y con las métricas comprobadas.
   - 442 tests de backend en verde.
   - PR #25 integrado. Desplegado el 2026-12-06: copia de seguridad previa, V10 y V11 aplicadas. Revisión visual sin hallazgos, salvo el nivel de los encabezados de «Acerca de», corregido en V12. PR #26 integrado y desplegado: V12 aplicada y auditoría de accesibilidad sin infracciones en «Acerca de» y en el DevLog.
+- [x] **S5 · Operación y publicación (M3):**
+  - Módulo `engagement`: visitas por artículo y día (`INSERT ... ON CONFLICT`, sin IP ni cookies), contacto y newsletter guardados en la base de datos, página «Comunidad» del panel y dashboard con visitas, suscriptores y mensajes sin leer. `V13__engagement_moderacion.sql`, solo aditiva. ADR 0011.
+  - Hardening: CSP sin `unsafe-inline`, `Permissions-Policy`, límites de tasa por IP (login, contacto, newsletter, visitas y búsqueda) y Actuator reducido a `health`. ADR 0012.
+  - Operación: `tools/backup.sh` (base de datos y volumen de medios en `~/rbc-backups`, retención de 14 copias, cron a las 03:00), `tools/verificar_restauracion.sh` (restauración probada en un PostgreSQL 18 efímero), `tools/rollback.sh` y `docs/OPERACION.md`. ADR 0013.
+  - Publicación: bloque del sitio añadido al Caddy del host; `https://www.redesblockchain.com` la sirve la aplicación detrás de Cloudflare. ADR 0014.
+  - 563 tests de backend en verde (189 unitarios, 367 de integración y 7 reglas de ArchUnit); 26 tests de Vitest en el CI.
+  - PR #28 a #32 integrados. Desplegado el 2026-12-07: copias de seguridad previas, V13 aplicada, rollback probado (imagen de S4 y vuelta a la nueva) y revisión visual en `127.0.0.1:8090` y en `www`, sin hallazgos abiertos.
 
 ## En curso
 
-- **EN CURSO (S5, bloque 4):** despliegue y publicación. Los bloques 1 a 3 están en los PR #28, #29 y #30 (apilados, en ese orden), con el CI en verde. La primera copia de seguridad y la prueba de restauración se hicieron en el VPS el 2026-12-07, y la copia diaria está programada a las 03:00.
-- **Pendiente del bloque 4:** merge de los PR (lo hace el propietario), despliegue de la imagen nueva en `127.0.0.1:8090`, revisión visual interna, prueba de rollback y publicación en `www` con autorización explícita.
+- Nada a medias: S5 está cerrada y desplegada. La entrada del DevLog de S5 (`V14`) se publica al integrar el PR de cierre, con la aprobación del propietario.
 
 ## Pendiente
 
-- [ ] **S5** — Cloudflare: el DNS está en Cloudflare con el proxy activo (comprobado el 2026-12-06) y el propietario puso el modo SSL/TLS Full (strict). Queda el bloque de Caddy del host, que se prepara en S5.
+- [ ] **S6 (opcional):** pulido. Estética definitiva del sitio y del panel, eslogan y textos de marca, contenido propio en lugar de seeds, glosario ampliado y README final. Nada de S5 depende de esta sesión.
+- [ ] **Mensaje de prueba en la bandeja de contacto** («Prueba S5», de la verificación visual): se archiva desde el panel.
+- [ ] **Copias de seguridad fuera del servidor:** las copias viven en el disco del VPS. Si el sitio crece, hay que sacarlas a otro destino.
+- [ ] **Raíz del dominio:** `https://redesblockchain.com` no tiene bloque en el Caddy del host. El fragmento incluye uno, comentado, que redirige a `www`; se activa si el propietario lo quiere.
+- [ ] **`.rollback.yml`** en la carpeta del proyecto (ignorado por git): lo generó la prueba de rollback y se puede borrar.
 - [ ] Contraseña del ADMIN: el propietario la considera pública para probar la aplicación. **Decisión del 2026-12-07: el panel se publica en `www` con la contraseña actual**; el propietario la cambiará cuando quiera desde el panel. Riesgo asumido: quien la conozca puede entrar como ADMIN hasta que se cambie.
 - [ ] **Fotografía de «Acerca de»:** el marcador de posición se sustituye por la foto del propietario cuando la envíe (subida por el panel y edición de la página).
 - [ ] Aviso de Flyway: PostgreSQL 18 es más nuevo que la versión de Flyway que gestiona Spring Boot 3.5.16. Las migraciones se aplican sin error; se vigila.
 
 ## Bloqueos pendientes de decisión del propietario
 
-- **Ninguno para S5.**
-- **S5 (no bloquea S4):** el DNS ya está en Cloudflare con el proxy activo (comprobado el 2026-12-06) y el propietario puso el modo SSL/TLS Full (strict). Queda el bloque de Caddy del host.
+- **Ninguno.**
 
 ## Decisiones ya tomadas que no se re-litigan
 
@@ -105,10 +114,11 @@
 - **S3 (2026-12-06):** el login fallido responde 401 o 423 a la SPA; `ManejadorCsrfSpa` acepta el token real de la cookie en la cabecera.
 - **S3 (2026-12-06):** pnpm como gestor de paquetes del frontend; los tests del frontend solo se ejecutan en el CI.
 - **S4 (2026-12-06):** la foto de «Acerca de» es un marcador de posición hasta que el propietario envíe la suya; no se usa la foto de otra persona. El texto de la página no menciona la empresa ni la vacante.
+- **S5 (2026-12-07):** las métricas son propias y no guardan IP ni cookies; contacto y newsletter se guardan en la base de datos y no se envía correo; los mensajes y los suscriptores son solo del ADMIN; los límites de tasa son en memoria y por IP; las copias se hacen con `pg_dump` por el socket local y se programan con cron en el host; el rollback es por imagen, con un override temporal; el panel se publica en `www` con la contraseña actual del ADMIN (decisión del propietario); la raíz del dominio no redirige a `www`.
 
 ## Primera acción de la próxima sesión
 
-Arrancar **S5**: pegar el prompt de S5 de `docs/PROMPTS_SESIONES.md`. La aplicación corre en el VPS (`127.0.0.1:8090`) con el sitio público y el panel desplegados, y la base migrada hasta V12. Queda pendiente la fotografía real de «Acerca de» si el propietario ya la ha enviado.
+Arrancar **S6** (opcional): pegar el prompt de S6 de `docs/PROMPTS_SESIONES.md`. El sitio está publicado en `https://www.redesblockchain.com`, la base migrada hasta V14 y la operación resuelta (`docs/OPERACION.md`). Queda pendiente la fotografía real de «Acerca de» si el propietario ya la ha enviado.
 
 ## Entorno conocido
 
@@ -117,13 +127,13 @@ Arrancar **S5**: pegar el prompt de S5 de `docs/PROMPTS_SESIONES.md`. La aplicac
 | VPS | Host `timberwolf`, usuario `phantom`. Entorno de producción con servicios existentes |
 | Carpeta del proyecto | `~/Webs/redesblockchain.com` |
 | KB | `/home/phantom/Sync/KB` — **solo lectura** |
-| PostgreSQL | 18.3 en el host, puerto 5432. Base `redesblockchain` (propiedad de `rbc_migrator`), migraciones V1–V12 aplicadas. `rbc_app` solo tiene `SELECT` e `INSERT` sobre `audit_log` y `article_revision` |
-| Caddy | 2.11.2 en el host; sirve otros dominios; no hay bloque del proyecto |
-| Docker | 29.4.2 + Compose v5.1.3. Contenedor `rbc-app` con la imagen de GHCR (`latest`) |
+| PostgreSQL | 18.3 en el host, puerto 5432. Base `redesblockchain` (propiedad de `rbc_migrator`), migraciones V1–V14 aplicadas. `rbc_app` solo tiene `SELECT` e `INSERT` sobre `audit_log` y `article_revision` |
+| Caddy | 2.11.2 en el host; sirve otros dominios. El bloque del sitio (`infra/Caddyfile`) está añadido al final del Caddyfile del host; lo aplica el propietario porque `sudo` pide contraseña. Copia previa: `/etc/caddy/Caddyfile.bak-20261207-0155` |
+| Docker | 29.4.2 + Compose v5.1.3. Contenedor `rbc-app` con la imagen de GHCR (`latest`). `postgres:18-alpine` para la prueba de restauración (perfil `restore`) |
 | Redis | 7 en el host (la KB lo llama broker). **No se usa** |
 | Puerto de la app | `127.0.0.1:8090` (el 8080 del host está ocupado por otro servicio) |
 | Tests en el VPS | Backend: `docker compose --profile test up test --abort-on-container-exit --exit-code-from test`. El host no tiene Maven; el nombre del servicio es obligatorio. Frontend: `pnpm install && pnpm test && pnpm run build`; el host tiene pnpm, no npm, y en el VPS solo se compila dentro de la imagen |
 | Copia de seguridad | `tools/backup.sh` (base de datos y volumen de medios) en `~/rbc-backups`, permisos 700, retención de 14 copias. Programada en cron a las 03:00. Primera copia: `rbc-redesblockchain-20261207-0123.dump`; restauración probada el 2026-12-07 con `tools/verificar_restauracion.sh` |
-| Dominio | `www.redesblockchain.com` — DNS en Cloudflare con el proxy activo (comprobado el 2026-12-06 con resolvers públicos); el modo SSL/TLS Full (strict) lo puso el propietario. El resolver del VPS devuelve datos antiguos (caché) |
+| Dominio | `www.redesblockchain.com` — DNS en Cloudflare con el proxy activo y modo SSL/TLS Full (strict). Publicado el 2026-12-07. El resolver del VPS devuelve datos antiguos (caché): para probar desde el VPS se usa `curl --resolve www.redesblockchain.com:443:<IP de Cloudflare>` |
 | GitHub | Remoto por SSH (`github-jsteerv`). `gh` tiene guardada la cuenta `jsteerv`: se usa con `env -u GITHUB_TOKEN gh …`, porque la variable `GITHUB_TOKEN` es de otra cuenta |
 | Archivo local | `docs/PREFLIGHT.local.md` (ignorado por git): versión detallada del preflight. **No se sube** |

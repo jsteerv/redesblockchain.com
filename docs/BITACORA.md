@@ -315,3 +315,42 @@
 - Un salto de nivel de encabezado no se ve en la captura: lo detecta la auditoría de accesibilidad. Conviene ejecutarla en cada página que cambie, no solo en la portada.
 - El texto que se aprueba en el chat no queda en el repositorio: si se va a publicar después, hay que guardarlo en un archivo.
 - Las rutas relativas de `agent-browser` se resuelven desde la carpeta del proyecto, no desde el directorio de trabajo del comando: hay que usar rutas absolutas.
+
+---
+
+## 2026-12-07 · S5 · Operación y publicación (M3)
+
+**Qué se hizo**
+
+- Módulo `engagement` (PR #28): visitas por artículo y día con un `INSERT ... ON CONFLICT` atómico, sin IP ni cookies; formulario de contacto y alta de newsletter en `/contacto` (CSRF, validación en el servidor, campo trampa, límite de tasa por IP y redirección tras el envío); API de mensajes, suscriptores y métricas; página «Comunidad» del panel y dashboard con visitas de 30 días, suscriptores y mensajes sin leer. `V13__engagement_moderacion.sql`, solo aditiva. ADR 0011.
+- Hardening (PR #29): CSP sin `unsafe-inline` con `frame-ancestors`, `base-uri` y `form-action`; `Permissions-Policy`; límite de tasa en la búsqueda; `LimitadorDeTasa` sustituido por el limitador genérico; Actuator reducido a `health`; el log de creación del ADMIN ya no imprime el correo. ADR 0012.
+- Operación (PR #30): `tools/backup.sh` (base de datos y volumen de medios, `~/rbc-backups`, permisos 700, retención de 14 copias), `tools/verificar_restauracion.sh` con el perfil `restore`, `tools/rollback.sh`, `docs/OPERACION.md` y el fragmento de Caddy con la IP real del visitante. ADR 0013 y ADR 0014.
+- Copia diaria programada en cron a las 03:00. Primera copia `rbc-redesblockchain-20261207-0123.dump`; restauración probada: los recuentos de la copia restaurada coinciden con la base original.
+- Desplegado en el VPS el 2026-12-07: copia previa, V13 aplicada y revisión visual en `127.0.0.1:8090` (diez páginas, móvil y modo oscuro; sin errores de consola ni infracciones de accesibilidad). Dos hallazgos corregidos en el PR #31: los botones del formulario sin la clase `boton` y el campo del boletín con el mismo nombre que el del mensaje.
+- Rollback probado: la imagen de S4 arrancó sana con el esquema ya migrado y se volvió a la imagen nueva.
+- Publicación en `www`: el propietario añadió el bloque al Caddyfile del host (copia previa, `caddy validate` y recarga). Comprobado desde fuera: cabeceras, `/actuator` 404, `X-Robots-Tag` en `/admin`, límites de tasa con `X-Forwarded-For` falseada y revisión visual en `https://www.redesblockchain.com`.
+- Tests: 563 de backend en verde en el contenedor de tests (189 unitarios, 367 de integración y 7 reglas de ArchUnit); 26 de Vitest en el CI.
+
+**Decisiones**
+
+- Métricas propias sin IP ni cookies; contacto y newsletter sin correo saliente; mensajes y suscriptores solo para el ADMIN.
+- Límites de tasa en memoria y por IP; la IP real llega en `CF-Connecting-IP` y solo desde los rangos de Cloudflare.
+- Copias con `pg_dump` por el socket local (sin contraseña) y cron en el host; restauración de prueba en un PostgreSQL 18 efímero.
+- Rollback por imagen con un override temporal y `SPRING_FLYWAY_IGNORE_MISSING_MIGRATIONS`.
+- El panel se publica en `www` con la contraseña actual del ADMIN (decisión del propietario, anotada como pendiente).
+- La raíz del dominio no redirige a `www`: el bloque está comentado en el fragmento.
+
+**Incidencias**
+
+- La suite falló tres veces antes de pasar: un import que faltaba en dos tests; la columna `status` de `subscriber` mal mapeada en la entidad (dejó 353 errores de contexto); y el driver de PostgreSQL, que no deduce el tipo de un `Instant` en el alta de newsletter.
+- Los tests de los formularios públicos necesitaban un contexto nuevo: `with(csrf())` sustituye el repositorio de tokens del filtro en el contexto compartido y la cookie real no llega a escribirse.
+- La imagen de PostgreSQL 18 rechaza el arranque si el punto de montaje es `/var/lib/postgresql/data`; el perfil `restore` monta `/var/lib/postgresql`.
+- El guardián de secretos bloqueó la creación de los scripts de copia porque un comentario nombraba el archivo de entorno del proyecto; se crearon con la herramienta de escritura, con autorización del propietario. El mismo guardián bloqueó `docker compose run --rm`.
+- `sudo` pide contraseña en el servidor: el bloque de Caddy lo aplicó el propietario.
+- La primera publicación salió con `X-Frame-Options: SAMEORIGIN` en lugar de `DENY`: el snippet `(security)` del host aplica su valor al escribir la respuesta y pisaba el del fragmento. Corregido en el PR #32 y reaplicado; la respuesta ya sale con `DENY`.
+
+**Aprendizaje**
+
+- Un fragmento de proxy no está probado hasta que se aplica: `caddy adapt` valida la sintaxis, no el comportamiento. Las cabeceras se comprueban con `curl` desde fuera, y el orden de las operaciones diferidas importa.
+- Los atajos de los tests cambian el contexto: un test que necesita el flujo real (la cookie CSRF) tiene que arrancar con un contexto nuevo.
+- Publicar es un paso aparte del desplegar: primero se despliega en loopback, se revisa y se prueba el rollback; después se abre el proxy.
