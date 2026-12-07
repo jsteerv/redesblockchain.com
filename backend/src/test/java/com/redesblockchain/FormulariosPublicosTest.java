@@ -117,6 +117,24 @@ class FormulariosPublicosTest extends IntegrationTest {
     }
 
     @Test
+    void shouldNoRellenarElCorreoDeLaNewsletterWhenFallaElEnvioDelMensaje() throws Exception {
+        Formulario formulario = abrirFormulario();
+
+        MvcResult resultado = enviar(formulario, CONTACTO, "203.0.113.11",
+                "nombre", "Ana", "correo", "ana@ejemplo.c", "asunto", "",
+                "cuerpo", "Quiero escribirte sobre el sitio.", "sitioWeb", "")
+            .andExpect(status().isBadRequest())
+            .andReturn();
+
+        // Los dos formularios están en la misma página: el del boletín no debe recoger el
+        // correo del mensaje que se ha enviado mal.
+        Matcher valor = Pattern.compile("id=\"correo-newsletter\"[^>]*value=\"([^\"]*)\"").matcher(
+                resultado.getResponse().getContentAsString());
+        assertThat(valor.find()).isTrue();
+        assertThat(valor.group(1)).isEmpty();
+    }
+
+    @Test
     void shouldDevolver400WhenElMensajeEsDemasiadoCorto() throws Exception {
         Formulario formulario = abrirFormulario();
 
@@ -166,7 +184,7 @@ class FormulariosPublicosTest extends IntegrationTest {
         Formulario formulario = abrirFormulario();
 
         for (int alta = 0; alta < 2; alta++) {
-            enviar(formulario, NEWSLETTER, "203.0.113.7", "correo", "Ana@Ejemplo.com", "sitioWeb", "")
+            enviar(formulario, NEWSLETTER, "203.0.113.7", "correoBoletin", "Ana@Ejemplo.com", "sitioWeb", "")
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/contacto?suscrito=1"));
         }
@@ -188,7 +206,7 @@ class FormulariosPublicosTest extends IntegrationTest {
     void shouldDevolver400WhenElCorreoDeLaNewsletterNoEsValido() throws Exception {
         Formulario formulario = abrirFormulario();
 
-        enviar(formulario, NEWSLETTER, "203.0.113.8", "correo", "ana@ejemplo", "sitioWeb", "")
+        enviar(formulario, NEWSLETTER, "203.0.113.8", "correoBoletin", "ana@ejemplo", "sitioWeb", "")
             .andExpect(status().isBadRequest())
             .andExpect(content().string(containsString("indica un correo electrónico válido")));
 
@@ -199,7 +217,7 @@ class FormulariosPublicosTest extends IntegrationTest {
     void shouldNoGuardarWhenElAltaEsAutomatizada() throws Exception {
         Formulario formulario = abrirFormulario();
 
-        enviar(formulario, NEWSLETTER, "203.0.113.9", "correo", "robot@spam.example", "sitioWeb", "http://spam")
+        enviar(formulario, NEWSLETTER, "203.0.113.9", "correoBoletin", "robot@spam.example", "sitioWeb", "http://spam")
             .andExpect(status().is3xxRedirection());
 
         assertThat(suscriptores.findAll()).isEmpty();
@@ -210,10 +228,10 @@ class FormulariosPublicosTest extends IntegrationTest {
         Formulario formulario = abrirFormulario();
 
         for (int alta = 0; alta < PoliticaDeEnvio.MAX_ALTAS_POR_IP; alta++) {
-            enviar(formulario, NEWSLETTER, "203.0.113.10", "correo", "alta" + alta + "@ejemplo.com", "sitioWeb", "")
+            enviar(formulario, NEWSLETTER, "203.0.113.10", "correoBoletin", "alta" + alta + "@ejemplo.com", "sitioWeb", "")
                 .andExpect(status().is3xxRedirection());
         }
-        enviar(formulario, NEWSLETTER, "203.0.113.10", "correo", "otra@ejemplo.com", "sitioWeb", "")
+        enviar(formulario, NEWSLETTER, "203.0.113.10", "correoBoletin", "otra@ejemplo.com", "sitioWeb", "")
             .andExpect(status().isTooManyRequests());
 
         assertThat(suscriptores.count()).isEqualTo(PoliticaDeEnvio.MAX_ALTAS_POR_IP);

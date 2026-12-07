@@ -57,7 +57,7 @@ public class NewsletterService {
             throw new LimiteDeEnvioExcedido(limitador.esperaSegundos(ip));
         }
         limitador.registrar(ip);
-        altas.insertarSiNoExiste(Correo.de(datos.correo()).valor(), clock.instant());
+        altas.insertarSiNoExiste(Correo.de(datos.correoBoletin()).valor(), clock.instant());
         return true;
     }
 
