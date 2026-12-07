@@ -63,11 +63,16 @@ El propietario decidió el 2026-12-07 publicar `/admin` y `/api` en `www` con la
 actual del ADMIN, que ya no es secreta. Es una decisión suya, anotada en `docs/ESTADO.md`
 como pendiente de cambiar.
 
-### La raíz del dominio
+### La raíz del dominio redirige a `www`
 
-El DNS de la raíz también apunta al servidor. Sin un bloque propio, una petición a
-`https://redesblockchain.com` no encuentra sitio. El fragmento incluye, comentado, un
-bloque que redirige la raíz a `www`; se activa si el propietario lo quiere.
+El DNS de la raíz también apunta al servidor. Sin un bloque propio, el Caddy del host no
+tiene certificado para `https://redesblockchain.com` y Cloudflare devuelve un 525. El
+fragmento incluye un bloque que redirige la raíz a `www`.
+
+El registro comodín `*.redesblockchain.com` también apunta al servidor. Los demás
+subdominios no tienen certificado: Cloudflare devuelve un 525 y no se sirve contenido. No
+se pide un certificado comodín (haría falta un token de Cloudflare en la configuración
+global del Caddy del host, que no es del proyecto).
 
 ## Alternativas descartadas
 

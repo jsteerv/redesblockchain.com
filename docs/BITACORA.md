@@ -338,7 +338,7 @@
 - Copias con `pg_dump` por el socket local (sin contraseña) y cron en el host; restauración de prueba en un PostgreSQL 18 efímero.
 - Rollback por imagen con un override temporal y `SPRING_FLYWAY_IGNORE_MISSING_MIGRATIONS`.
 - El panel se publica en `www` con la contraseña actual del ADMIN (decisión del propietario, anotada como pendiente).
-- La raíz del dominio no redirige a `www`: el bloque está comentado en el fragmento.
+- La raíz del dominio redirige a `www`. El registro comodín `*.redesblockchain.com` sigue apuntando al servidor: los demás subdominios no tienen certificado y devuelven un 525; no se sirven.
 
 **Incidencias**
 
