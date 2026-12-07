@@ -7,7 +7,7 @@
 - **Sesión actual:** S5 en curso
 - **Hito:** M3 (sesión S5)
 - **Repositorio:** <https://github.com/jsteerv/redesblockchain.com> (público)
-- **Rama:** `feat/engagement` (bloque 1 de S5) sobre `main` — S4 integrada (PR #25, #26 y #27) y desplegada el 2026-12-06; CI en verde
+- **Rama:** `chore/operacion` (bloque 3 de S5, apilada sobre `feat/engagement` y `chore/hardening`) sobre `main` — S4 integrada (PR #25, #26 y #27) y desplegada el 2026-12-06; CI en verde
 - **Plan:** siete sesiones, S0–S6 (`docs/SESIONES.md`)
 
 ## Hecho
@@ -69,7 +69,8 @@
 
 ## En curso
 
-- **EN CURSO (S5, bloque 1):** módulo `engagement` — visitas por artículo y día, contacto y newsletter en la base de datos, y su vista en el panel. Plan de S5 aprobado por el propietario el 2026-12-07: cuatro bloques (engagement, hardening, operación, despliegue).
+- **EN CURSO (S5, bloque 4):** despliegue y publicación. Los bloques 1 a 3 están en los PR #28, #29 y #30 (apilados, en ese orden), con el CI en verde. La primera copia de seguridad y la prueba de restauración se hicieron en el VPS el 2026-12-07, y la copia diaria está programada a las 03:00.
+- **Pendiente del bloque 4:** merge de los PR (lo hace el propietario), despliegue de la imagen nueva en `127.0.0.1:8090`, revisión visual interna, prueba de rollback y publicación en `www` con autorización explícita.
 
 ## Pendiente
 
@@ -122,7 +123,7 @@ Arrancar **S5**: pegar el prompt de S5 de `docs/PROMPTS_SESIONES.md`. La aplicac
 | Redis | 7 en el host (la KB lo llama broker). **No se usa** |
 | Puerto de la app | `127.0.0.1:8090` (el 8080 del host está ocupado por otro servicio) |
 | Tests en el VPS | Backend: `docker compose --profile test up test --abort-on-container-exit --exit-code-from test`. El host no tiene Maven; el nombre del servicio es obligatorio. Frontend: `pnpm install && pnpm test && pnpm run build`; el host tiene pnpm, no npm, y en el VPS solo se compila dentro de la imagen |
-| Copia de seguridad | Las de S1 a S4 están en el home del usuario del VPS, fuera del repositorio; las de S4 son `~/rbc-redesblockchain-20261206-1823.dump` y `~/rbc-redesblockchain-20261206-1906.dump`. Las copias automáticas se definen en S5 |
+| Copia de seguridad | `tools/backup.sh` (base de datos y volumen de medios) en `~/rbc-backups`, permisos 700, retención de 14 copias. Programada en cron a las 03:00. Primera copia: `rbc-redesblockchain-20261207-0123.dump`; restauración probada el 2026-12-07 con `tools/verificar_restauracion.sh` |
 | Dominio | `www.redesblockchain.com` — DNS en Cloudflare con el proxy activo (comprobado el 2026-12-06 con resolvers públicos); el modo SSL/TLS Full (strict) lo puso el propietario. El resolver del VPS devuelve datos antiguos (caché) |
 | GitHub | Remoto por SSH (`github-jsteerv`). `gh` tiene guardada la cuenta `jsteerv`: se usa con `env -u GITHUB_TOKEN gh …`, porque la variable `GITHUB_TOKEN` es de otra cuenta |
 | Archivo local | `docs/PREFLIGHT.local.md` (ignorado por git): versión detallada del preflight. **No se sube** |
