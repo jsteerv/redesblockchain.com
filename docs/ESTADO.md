@@ -4,10 +4,10 @@
 > Si algo no está aquí, la sesión siguiente no lo sabe.
 
 - **Última actualización:** 2026-12-07
-- **Sesión actual:** S6 terminada; pendiente de integrar y desplegar
-- **Hito:** M4 (pulido) cerrado en la rama
+- **Sesión actual:** S6 cerrada y desplegada
+- **Hito:** M4 (pulido) cerrado · el plan S0–S6 está completo
 - **Repositorio:** <https://github.com/jsteerv/redesblockchain.com> (público)
-- **Rama:** `feat/identidad-visual` (S6, PR #38). `main` tiene S5 y la fotografía de «Acerca de» (PR #36 y #37), desplegadas el 2026-12-07
+- **Rama:** `main` — S6 integrada (PR #38) y desplegada el 2026-12-07; CI en verde
 - **Plan:** siete sesiones, S0–S6 (`docs/SESIONES.md`)
 
 ## Hecho
@@ -45,6 +45,8 @@
   - README final con diagrama, índice de ADRs (`docs/adr/README.md`), ADR 0015 y 0016, y `docs/PRD.md` con el eslogan en D9.
   - 569 tests de backend en verde (189 unitarios, 373 de integración y 7 reglas de ArchUnit); 27 de Vitest.
   - Revisión visual en una instancia de desarrollo aparte (puerto 8091): diez páginas en escritorio y móvil, sin errores de consola ni infracciones de accesibilidad.
+  - Desplegado el 2026-12-07 (PR #38): copia de seguridad previa (`rbc-redesblockchain-20261207-1328.dump`), V16, V17 y V18 aplicadas, y revisión visual en `127.0.0.1:8090` y a través de Cloudflare, sin hallazgos.
+  - Los seis artículos y la entrada del DevLog de S6 se publicaron con la aprobación del propietario.
 
 - [x] **S2 · Identidad y API del panel (M2a):**
   - Módulo `users`: sesión con cookie `RBCSESSION` (HttpOnly, SameSite=Lax, Secure), CSRF, bcrypt con coste 12, roles ADMIN y EDITOR. Bloqueo de la cuenta 15 minutos tras 5 fallos y límite de tasa por IP (10 fallos por minuto → 429). El ADMIN inicial se crea al arrancar con `ADMIN_EMAIL` y `ADMIN_PASSWORD`.
@@ -84,10 +86,11 @@
 
 ## En curso
 
-- Nada a medias. S6 está terminada en la rama `feat/identidad-visual` (PR #38), con la suite en verde y los textos aprobados por el propietario. Falta integrar el PR y desplegar en `www`, con copia de seguridad previa.
+- Nada a medias: S6 está cerrada y desplegada. El cierre de documentación (este archivo y `docs/BITACORA.md`) va en el PR `docs/cerrar-s6`.
 
 ## Pendiente
 
+- [ ] **Indexación:** el sitemap cambió con V16 (seis artículos nuevos, cuatro dados de baja). Conviene pedir la indexación en los buscadores.
 - [ ] **Copias de seguridad fuera del servidor:** las copias viven en el disco del VPS. Si el sitio crece, hay que sacarlas a otro destino.
 - [ ] **`.rollback.yml`** en la carpeta del proyecto (ignorado por git): lo generó la prueba de rollback y se puede borrar.
 - [ ] Contraseña del ADMIN: el propietario considera que el sitio es de pruebas y no la cambia. El correo del ADMIN viene relleno en el login del panel desde el 2026-12-07.
@@ -124,7 +127,7 @@
 
 ## Primera acción de la próxima sesión
 
-Integrar el PR #38 y desplegar en `www`: copia de seguridad previa, `docker compose -f docker-compose.yml -f docker-compose.vps.yml pull` y `up -d --no-build` (las dos `-f` son obligatorias), y revisión visual con la skill `verificar-sitio`. El sitio está publicado en `https://www.redesblockchain.com` con la base migrada hasta V15; el PR lleva V16, V17 y V18.
+No hay una sesión pendiente: el plan S0–S6 está completo y el sitio está publicado con la identidad y el contenido definitivos. Si se retoma el proyecto, empezar por los pendientes: indexación del sitemap, copias de seguridad fuera del servidor y volúmenes de la instancia de desarrollo (`rbc-dev_db_data`, `rbc-dev_media`).
 
 ## Entorno conocido
 
@@ -133,7 +136,7 @@ Integrar el PR #38 y desplegar en `www`: copia de seguridad previa, `docker comp
 | VPS | Host `timberwolf`, usuario `phantom`. Entorno de producción con servicios existentes |
 | Carpeta del proyecto | `~/Webs/redesblockchain.com` |
 | KB | `/home/phantom/Sync/KB` — **solo lectura** |
-| PostgreSQL | 18.3 en el host, puerto 5432. Base `redesblockchain` (propiedad de `rbc_migrator`), migraciones V1–V15 aplicadas. V16, V17 y V18 llegan con el PR de S6 | `rbc_app` solo tiene `SELECT` e `INSERT` sobre `audit_log` y `article_revision` |
+| PostgreSQL | 18.3 en el host, puerto 5432. Base `redesblockchain` (propiedad de `rbc_migrator`), migraciones V1–V18 aplicadas | `rbc_app` solo tiene `SELECT` e `INSERT` sobre `audit_log` y `article_revision` |
 | Caddy | 2.11.2 en el host; sirve otros dominios. El bloque del sitio (`infra/Caddyfile`) está añadido al final del Caddyfile del host; lo aplica el propietario porque `sudo` pide contraseña. Copia previa: `/etc/caddy/Caddyfile.bak-20261207-0155` |
 | Docker | 29.4.2 + Compose v5.1.3. Contenedor `rbc-app` con la imagen de GHCR (`latest`). `postgres:18-alpine` para la prueba de restauración (perfil `restore`) |
 | Redis | 7 en el host (la KB lo llama broker). **No se usa** |
