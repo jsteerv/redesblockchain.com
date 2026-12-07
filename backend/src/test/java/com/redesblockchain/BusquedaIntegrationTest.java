@@ -22,13 +22,13 @@ import java.time.Instant;
 
 /**
  * Busqueda de texto completo (tsvector + GIN) contra PostgreSQL real.
- * Cada test crea sus propios articulos con una palabra que no esta en los seeds.
+ * Cada test crea sus propios articulos con una palabra que no esta en el contenido del sitio.
  */
 @Transactional
 class BusquedaIntegrationTest extends IntegrationTest {
 
-    private static final String SLUG_AAVE =
-            "aave-como-un-protocolo-de-lending-mueve-capital-entre-depositos-y-prestamos";
+    private static final String SLUG_CONSENSO =
+            "consenso-como-se-ponen-de-acuerdo-los-nodos-sin-un-jefe";
     private static final Instant AHORA = Instant.parse("2026-12-05T10:00:00Z");
     private static final String IP = "203.0.113.30";
 
@@ -75,24 +75,24 @@ class BusquedaIntegrationTest extends IntegrationTest {
 
     @Test
     void shouldEncontrarElArticuloWhenLaConsultaNoLlevaTildes() {
-        Pagina<SearchResult> resultados = busqueda.buscar("liquidacion", 0, IP);
+        Pagina<SearchResult> resultados = busqueda.buscar("participacion", 0, IP);
 
-        assertThat(resultados.contenido()).extracting(SearchResult::slug).contains(SLUG_AAVE);
+        assertThat(resultados.contenido()).extracting(SearchResult::slug).contains(SLUG_CONSENSO);
     }
 
     @Test
     void shouldEncontrarElArticuloWhenLaConsultaLlevaTildes() {
-        Pagina<SearchResult> resultados = busqueda.buscar("liquidación", 0, IP);
+        Pagina<SearchResult> resultados = busqueda.buscar("participación", 0, IP);
 
-        assertThat(resultados.contenido()).extracting(SearchResult::slug).contains(SLUG_AAVE);
+        assertThat(resultados.contenido()).extracting(SearchResult::slug).contains(SLUG_CONSENSO);
     }
 
     @Test
     void shouldMostrarLosResultadosWhenSeBuscaDesdeLaRuta() throws Exception {
-        mockMvc.perform(get("/buscar").param("q", "liquidacion"))
+        mockMvc.perform(get("/buscar").param("q", "participacion"))
             .andExpect(status().isOk())
-            .andExpect(content().string(containsString("resultado(s) para «liquidacion»")))
-            .andExpect(content().string(containsString("Aave: cómo un protocolo de lending")));
+            .andExpect(content().string(containsString("resultado(s) para «participacion»")))
+            .andExpect(content().string(containsString("Consenso: cómo se ponen de acuerdo")));
     }
 
     @Test

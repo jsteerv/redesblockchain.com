@@ -2,16 +2,33 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{fragments/layout :: pagina(${titulo}, ${descripcion}, ${canonical}, 'website', ~{::main})}">
 <body>
-<main class="contenedor">
+<main id="contenido" class="contenedor">
     <div class="glosario">
-        <h1>Glosario</h1>
-        <p class="vacio" th:if="${terminos.isEmpty()}">Todavía no hay términos en el glosario.</p>
-        <dl th:unless="${terminos.isEmpty()}">
-            <div class="glosario__termino" th:each="termino : ${terminos}">
-                <dt th:id="${termino.slug}" th:text="${termino.termino}">Término</dt>
-                <dd th:text="${termino.definicion}">Definición</dd>
-            </div>
-        </dl>
+        <header class="cabecera-pagina">
+            <p class="hud">Referencia</p>
+            <h1>Glosario</h1>
+            <p>Términos de blockchain y finanzas descentralizadas, explicados de forma breve.</p>
+        </header>
+        <p class="vacio" th:if="${glosario.grupos.isEmpty()}">Todavía no hay términos en el glosario.</p>
+        <th:block th:unless="${glosario.grupos.isEmpty()}">
+            <nav aria-label="Índice del glosario">
+                <ul class="glosario__indice">
+                    <li th:each="letra : ${glosario.letras}">
+                        <a th:href="'#letra-' + ${letra}" th:text="${letra}">A</a>
+                    </li>
+                </ul>
+            </nav>
+            <!-- Un <dl> por inicial: cada bloque de términos queda dentro de su propia lista. -->
+            <th:block th:each="grupo : ${glosario.grupos}">
+                <h2 class="glosario__letra" th:id="'letra-' + ${grupo.letra}" th:text="${grupo.letra}">A</h2>
+                <dl>
+                    <div class="glosario__termino" th:each="termino : ${grupo.terminos}">
+                        <dt th:id="${termino.slug}" th:text="${termino.termino}">Término</dt>
+                        <dd th:text="${termino.definicion}">Definición</dd>
+                    </div>
+                </dl>
+            </th:block>
+        </th:block>
     </div>
 </main>
 </body>

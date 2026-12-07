@@ -18,7 +18,7 @@ public class GlosarioController {
     public String glosario(Model model) {
         model.addAttribute("titulo", "Glosario · Redes Blockchain");
         model.addAttribute("descripcion", "Términos de blockchain y finanzas descentralizadas, explicados de forma breve.");
-        model.addAttribute("terminos", glosario.listar());
+        model.addAttribute("glosario", glosario.listar());
         return "glosario";
     }
 }

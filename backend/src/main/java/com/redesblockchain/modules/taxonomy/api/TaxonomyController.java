@@ -33,6 +33,7 @@ public class TaxonomyController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Categoría no encontrada"));
         model.addAttribute("titulo", categoria.nombre() + " · Redes Blockchain");
         model.addAttribute("descripcion", "Artículos de la categoría " + categoria.nombre() + ".");
+        model.addAttribute("eyebrow", "Categoría");
         model.addAttribute("encabezado", categoria.nombre());
         model.addAttribute("pagina", articulos.listarPorCategoria(slug, pagina));
         return "articulos/lista";
@@ -45,7 +46,8 @@ public class TaxonomyController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Etiqueta no encontrada"));
         model.addAttribute("titulo", etiqueta.nombre() + " · Redes Blockchain");
         model.addAttribute("descripcion", "Artículos con la etiqueta " + etiqueta.nombre() + ".");
-        model.addAttribute("encabezado", "Etiqueta: " + etiqueta.nombre());
+        model.addAttribute("eyebrow", "Etiqueta");
+        model.addAttribute("encabezado", etiqueta.nombre());
         model.addAttribute("pagina", articulos.listarPorEtiqueta(slug, pagina));
         return "articulos/lista";
     }

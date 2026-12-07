@@ -24,8 +24,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class PanelWebTest extends IntegrationTest {
 
     @ParameterizedTest
-    @ValueSource(strings = {"/admin", "/admin/articulos", "/admin/articulos/nuevo", "/admin/articulos/5",
-            "/admin/medios"})
+    @ValueSource(strings = {"/admin", "/admin/", "/admin/articulos", "/admin/articulos/nuevo",
+            "/admin/articulos/5", "/admin/medios", "/admin/comunidad"})
     void shouldServirLaSpaWhenSePideUnaRutaDelPanelConSesion(String ruta) throws Exception {
         mockMvc.perform(get(ruta).with(conSesion()))
             .andExpect(status().isOk())

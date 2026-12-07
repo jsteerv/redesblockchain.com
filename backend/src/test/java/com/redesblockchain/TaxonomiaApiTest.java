@@ -35,8 +35,9 @@ class TaxonomiaApiTest extends ApiTest {
     private static final String CATEGORIA = """
             {"name": "Consenso", "slug": "consenso"}
             """;
+    // Un nombre que no existe en el contenido del sitio: si coincidiera, el alta devolveria 409.
     private static final String ETIQUETA = """
-            {"name": "Prueba de trabajo", "slug": "prueba-de-trabajo"}
+            {"name": "Mempool", "slug": "mempool"}
             """;
 
     @Autowired
@@ -52,12 +53,12 @@ class TaxonomiaApiTest extends ApiTest {
     private PlatformTransactionManager gestorTransacciones;
 
     @Test
-    void shouldListarLasCategoriasDelContenidoDeEjemploWhenSePideElListado() throws Exception {
+    void shouldListarLasCategoriasDelSitioWhenSePideElListado() throws Exception {
         mockMvc.perform(get("/api/v1/categorias").with(comoEditor()))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$", hasSize(4)))
+            .andExpect(jsonPath("$", hasSize(5)))
             .andExpect(jsonPath("$[0].id").isNumber())
-            .andExpect(jsonPath("$[0].name").value("Infraestructura"));
+            .andExpect(jsonPath("$[0].name").value("Fundamentos"));
     }
 
     @Test
@@ -154,7 +155,7 @@ class TaxonomiaApiTest extends ApiTest {
         MvcResult creada = mockMvc.perform(post("/api/v1/etiquetas").with(comoEditor()).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content(ETIQUETA))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.slug").value("prueba-de-trabajo"))
+                .andExpect(jsonPath("$.slug").value("mempool"))
                 .andReturn();
         Long id = idDe(creada);
 

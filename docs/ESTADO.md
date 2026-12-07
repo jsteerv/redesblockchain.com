@@ -4,10 +4,10 @@
 > Si algo no está aquí, la sesión siguiente no lo sabe.
 
 - **Última actualización:** 2026-12-07
-- **Sesión actual:** S5 cerrada y desplegada
-- **Hito:** M3 cerrado · siguiente: M4 (sesión S6, opcional)
+- **Sesión actual:** S6 terminada; pendiente de integrar y desplegar
+- **Hito:** M4 (pulido) cerrado en la rama
 - **Repositorio:** <https://github.com/jsteerv/redesblockchain.com> (público)
-- **Rama:** `main` — S5 integrada (PR #28, #29, #30, #31 y #32) y desplegada el 2026-12-07; CI en verde
+- **Rama:** `feat/identidad-visual` (S6, PR #38). `main` tiene S5 y la fotografía de «Acerca de» (PR #36 y #37), desplegadas el 2026-12-07
 - **Plan:** siete sesiones, S0–S6 (`docs/SESIONES.md`)
 
 ## Hecho
@@ -37,6 +37,14 @@
   - PR #8 integrado y desplegado en el VPS, con copia de seguridad previa de la base del proyecto.
 
 - [x] DNS del dominio en Cloudflare: `www` y la raíz apuntan al VPS. Lo hizo el propietario; comprobado el 2026-12-05 con resolvers públicos.
+- [x] **S6 · Pulido (M4):**
+  - Identidad visual «TRON + HUD ámbar» en el sitio y en el panel: `site.css` y `frontend/src/styles.css` con los mismos tokens, cuatro fuentes autoalojadas en `static/fonts`, logotipo nuevo, portada con suelo de rejilla, DevLog como línea de tiempo y glosario agrupado por inicial. Solo oscura. ADR 0015.
+  - Textos de marca: eslogan «La red, explicada nodo a nodo» y descripción del sitio.
+  - Contenido propio: `V16` archiva los cuatro seeds y publica seis artículos, cada uno con su revisión inicial. `V17` amplía el glosario de 8 a 40 términos. ADR 0016.
+  - `PanelWebController`: `/admin/` y `/admin/comunidad` devolvían 404 al recargar; añadidas a las rutas de la SPA con sus casos en `PanelWebTest`.
+  - README final con diagrama, índice de ADRs (`docs/adr/README.md`), ADR 0015 y 0016, y `docs/PRD.md` con el eslogan en D9.
+  - 569 tests de backend en verde (189 unitarios, 373 de integración y 7 reglas de ArchUnit); 27 de Vitest.
+  - Revisión visual en una instancia de desarrollo aparte (puerto 8091): diez páginas en escritorio y móvil, sin errores de consola ni infracciones de accesibilidad.
 
 - [x] **S2 · Identidad y API del panel (M2a):**
   - Módulo `users`: sesión con cookie `RBCSESSION` (HttpOnly, SameSite=Lax, Secure), CSRF, bcrypt con coste 12, roles ADMIN y EDITOR. Bloqueo de la cuenta 15 minutos tras 5 fallos y límite de tasa por IP (10 fallos por minuto → 429). El ADMIN inicial se crea al arrancar con `ADMIN_EMAIL` y `ADMIN_PASSWORD`.
@@ -76,15 +84,14 @@
 
 ## En curso
 
-- Nada a medias: S5 está cerrada y desplegada. La entrada del DevLog de S5 (`V14`) se publica al integrar el PR de cierre, con la aprobación del propietario.
+- Nada a medias. S6 está terminada en la rama `feat/identidad-visual` (PR #38), con la suite en verde y los textos aprobados por el propietario. Falta integrar el PR y desplegar en `www`, con copia de seguridad previa.
 
 ## Pendiente
 
-- [ ] **S6 (opcional):** pulido. Estética definitiva del sitio y del panel, eslogan y textos de marca, contenido propio en lugar de seeds, glosario ampliado y README final. Nada de S5 depende de esta sesión.
 - [ ] **Copias de seguridad fuera del servidor:** las copias viven en el disco del VPS. Si el sitio crece, hay que sacarlas a otro destino.
 - [ ] **`.rollback.yml`** en la carpeta del proyecto (ignorado por git): lo generó la prueba de rollback y se puede borrar.
 - [ ] Contraseña del ADMIN: el propietario considera que el sitio es de pruebas y no la cambia. El correo del ADMIN viene relleno en el login del panel desde el 2026-12-07.
-- [ ] **Fotografía de «Acerca de»:** subida por el panel el 2026-12-07 (`DSC_1949-1.JPG`). `V15` la enlaza en la página y la muestra centrada, con el ancho completo del texto, en lugar del retrato circular. El propietario quiere verla antes de darla por buena.
+- [x] **Fotografía de «Acerca de»:** subida por el panel el 2026-12-07 (`DSC_1949-1.JPG`). `V15` la enlaza en la página y la muestra centrada, con el ancho completo del texto. El propietario la aprobó y está desplegada (PR #37).
 - [ ] Aviso de Flyway: PostgreSQL 18 es más nuevo que la versión de Flyway que gestiona Spring Boot 3.5.16. Las migraciones se aplican sin error; se vigila.
 
 ## Bloqueos pendientes de decisión del propietario
@@ -112,11 +119,12 @@
 - **S3 (2026-12-06):** el login fallido responde 401 o 423 a la SPA; `ManejadorCsrfSpa` acepta el token real de la cookie en la cabecera.
 - **S3 (2026-12-06):** pnpm como gestor de paquetes del frontend; los tests del frontend solo se ejecutan en el CI.
 - **S4 (2026-12-06):** la foto de «Acerca de» es un marcador de posición hasta que el propietario envíe la suya; no se usa la foto de otra persona. El texto de la página no menciona la empresa ni la vacante.
+- **S6 (2026-12-07):** identidad solo oscura, con fuentes autoalojadas; los seeds se archivan y se publican seis artículos propios sin cifras volátiles; el glosario se agrupa por inicial; la entrada del DevLog de S6 (`V18`) y los seis artículos se publican con la aprobación del propietario.
 - **S5 (2026-12-07):** las métricas son propias y no guardan IP ni cookies; contacto y newsletter se guardan en la base de datos y no se envía correo; los mensajes y los suscriptores son solo del ADMIN; los límites de tasa son en memoria y por IP; las copias se hacen con `pg_dump` por el socket local y se programan con cron en el host; el rollback es por imagen, con un override temporal; el panel se publica en `www` con la contraseña actual del ADMIN (decisión del propietario); la raíz del dominio redirige a `www`; los demás subdominios no se sirven; el login del panel trae relleno el correo del ADMIN, a petición del propietario.
 
 ## Primera acción de la próxima sesión
 
-Arrancar **S6** (opcional): pegar el prompt de S6 de `docs/PROMPTS_SESIONES.md`. El sitio está publicado en `https://www.redesblockchain.com`, la base migrada hasta V14 y la operación resuelta (`docs/OPERACION.md`). Queda pendiente la fotografía real de «Acerca de» si el propietario ya la ha enviado.
+Integrar el PR #38 y desplegar en `www`: copia de seguridad previa, `docker compose -f docker-compose.yml -f docker-compose.vps.yml pull` y `up -d --no-build` (las dos `-f` son obligatorias), y revisión visual con la skill `verificar-sitio`. El sitio está publicado en `https://www.redesblockchain.com` con la base migrada hasta V15; el PR lleva V16, V17 y V18.
 
 ## Entorno conocido
 
@@ -125,7 +133,7 @@ Arrancar **S6** (opcional): pegar el prompt de S6 de `docs/PROMPTS_SESIONES.md`.
 | VPS | Host `timberwolf`, usuario `phantom`. Entorno de producción con servicios existentes |
 | Carpeta del proyecto | `~/Webs/redesblockchain.com` |
 | KB | `/home/phantom/Sync/KB` — **solo lectura** |
-| PostgreSQL | 18.3 en el host, puerto 5432. Base `redesblockchain` (propiedad de `rbc_migrator`), migraciones V1–V14 aplicadas. `rbc_app` solo tiene `SELECT` e `INSERT` sobre `audit_log` y `article_revision` |
+| PostgreSQL | 18.3 en el host, puerto 5432. Base `redesblockchain` (propiedad de `rbc_migrator`), migraciones V1–V15 aplicadas. V16, V17 y V18 llegan con el PR de S6 | `rbc_app` solo tiene `SELECT` e `INSERT` sobre `audit_log` y `article_revision` |
 | Caddy | 2.11.2 en el host; sirve otros dominios. El bloque del sitio (`infra/Caddyfile`) está añadido al final del Caddyfile del host; lo aplica el propietario porque `sudo` pide contraseña. Copia previa: `/etc/caddy/Caddyfile.bak-20261207-0155` |
 | Docker | 29.4.2 + Compose v5.1.3. Contenedor `rbc-app` con la imagen de GHCR (`latest`). `postgres:18-alpine` para la prueba de restauración (perfil `restore`) |
 | Redis | 7 en el host (la KB lo llama broker). **No se usa** |
@@ -135,3 +143,4 @@ Arrancar **S6** (opcional): pegar el prompt de S6 de `docs/PROMPTS_SESIONES.md`.
 | Dominio | `www.redesblockchain.com` — DNS en Cloudflare con el proxy activo y modo SSL/TLS Full (strict). Publicado el 2026-12-07; la raíz redirige a `www`. El registro comodín `*.redesblockchain.com` también apunta al servidor: un subdominio que no sea `www` no tiene certificado y Cloudflare devuelve un 525. El resolver del VPS devuelve datos antiguos (caché): para probar desde el VPS se usa `curl --resolve www.redesblockchain.com:443:<IP de Cloudflare>` |
 | GitHub | Remoto por SSH (`github-jsteerv`). `gh` tiene guardada la cuenta `jsteerv`: se usa con `env -u GITHUB_TOKEN gh …`, porque la variable `GITHUB_TOKEN` es de otra cuenta |
 | Archivo local | `docs/PREFLIGHT.local.md` (ignorado por git): versión detallada del preflight. **No se sube** |
+| Desarrollo en el VPS | `docker-compose.dev.yml` (ignorado por git): instancia aparte en el puerto 8091 con base propia, para revisar cambios sin tocar producción. Se levanta con `docker compose -p rbc-dev -f docker-compose.yml -f docker-compose.dev.yml --profile local up -d --build` y se apaga con `down`. El panel compilado se copia a `backend/src/main/resources/static/admin/` (ignorado por git) |

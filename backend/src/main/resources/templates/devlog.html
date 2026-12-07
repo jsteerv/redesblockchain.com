@@ -2,10 +2,13 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{fragments/layout :: pagina(${titulo}, ${descripcion}, ${canonical}, 'website', ~{::main})}">
 <body>
-<main class="contenedor">
+<main id="contenido" class="contenedor">
     <div class="devlog">
-        <h1>DevLog</h1>
-        <p>Cómo se construyó este sitio, sesión a sesión.</p>
+        <header class="cabecera-pagina">
+            <p class="hud">Bitácora de construcción</p>
+            <h1>DevLog</h1>
+            <p>Cómo se construyó este sitio, sesión a sesión.</p>
+        </header>
         <p class="vacio" th:if="${entradas.isEmpty()}">Todavía no hay entradas publicadas.</p>
         <article class="entrada" th:each="entrada : ${entradas}">
             <header class="entrada__cabecera">

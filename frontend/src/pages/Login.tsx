@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { useSesion } from '../auth'
 import { mensajeDe } from '../errores'
+import Marca from '../components/Marca'
 
 /** Correo del ADMIN con el que arranca el campo: el sitio es de pruebas y no hay que escribirlo. */
 const CORREO_POR_DEFECTO = 'admin@redesblockchain.com'
@@ -34,8 +35,12 @@ export default function Login() {
 
   return (
     <main className="acceso">
+      <div className="suelo" aria-hidden="true" />
+      <div className="horizonte" aria-hidden="true" />
       <form onSubmit={enviar} className="tarjeta">
-        <h1>Redes Blockchain</h1>
+        <h1>
+          <Marca className="marca--centro" />
+        </h1>
         <p className="muted">Panel de administración</p>
         <label htmlFor="email">Correo</label>
         <input

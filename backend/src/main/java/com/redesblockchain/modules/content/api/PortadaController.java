@@ -16,9 +16,9 @@ public class PortadaController {
 
     @GetMapping("/")
     public String portada(Model model) {
-        model.addAttribute("titulo", "Redes Blockchain");
+        model.addAttribute("titulo", "Redes Blockchain · La red, explicada nodo a nodo");
         model.addAttribute("descripcion",
-                "Artículos sobre blockchain: protocolos, infraestructura, seguridad y regulación.");
+                "La red, explicada nodo a nodo. Artículos sobre protocolos, infraestructura, seguridad y regulación de las redes blockchain.");
         model.addAttribute("articulos", articulos.ultimosPublicados());
         return "portada";
     }

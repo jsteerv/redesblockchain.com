@@ -2,10 +2,13 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{fragments/layout :: pagina('Página no encontrada · Redes Blockchain', 'La página que buscas no existe o se ha movido.', '', 'website', ~{::main})}">
 <body>
-<main class="contenedor">
-    <h1>Página no encontrada</h1>
-    <p>La página que buscas no existe o se ha movido.</p>
-    <p><a class="boton" th:href="@{/}">Volver al inicio</a></p>
+<main id="contenido" class="contenedor">
+    <div class="fallo">
+        <p class="fallo__codigo" aria-hidden="true">404</p>
+        <h1>Página no encontrada</h1>
+        <p>La página que buscas no existe o se ha movido.</p>
+        <a class="boton" th:href="@{/}">Volver al inicio</a>
+    </div>
 </main>
 </body>
 </html>
