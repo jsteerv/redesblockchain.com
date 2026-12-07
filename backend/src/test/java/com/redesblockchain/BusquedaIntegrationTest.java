@@ -15,6 +15,7 @@ import com.redesblockchain.modules.search.application.SearchService;
 import com.redesblockchain.shared.application.Pagina;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
@@ -29,6 +30,7 @@ class BusquedaIntegrationTest extends IntegrationTest {
     private static final String SLUG_AAVE =
             "aave-como-un-protocolo-de-lending-mueve-capital-entre-depositos-y-prestamos";
     private static final Instant AHORA = Instant.parse("2026-12-05T10:00:00Z");
+    private static final String IP = "203.0.113.30";
 
     @Autowired
     private SearchService busqueda;
@@ -44,7 +46,7 @@ class BusquedaIntegrationTest extends IntegrationTest {
         publicar("Zafiro brillante", "zafiro-brillante", "Un mineral.", "Un mineral.");
         publicar("Mineral común", "mineral-comun", "Otro mineral.", "El zafiro es un mineral.");
 
-        Pagina<SearchResult> resultados = busqueda.buscar("zafiro", 0);
+        Pagina<SearchResult> resultados = busqueda.buscar("zafiro", 0, IP);
 
         assertThat(resultados.totalElementos()).isEqualTo(2);
         assertThat(resultados.contenido()).extracting(SearchResult::titulo)
@@ -58,14 +60,14 @@ class BusquedaIntegrationTest extends IntegrationTest {
         articulos.crear(new ArticuloNuevo("Zafiro en borrador", "zafiro-borrador", "Resumen.", "zafiro",
                 null, null), null);
 
-        Pagina<SearchResult> resultados = busqueda.buscar("zafiro", 0);
+        Pagina<SearchResult> resultados = busqueda.buscar("zafiro", 0, IP);
 
         assertThat(resultados.totalElementos()).isZero();
     }
 
     @Test
     void shouldDevolverCeroResultadosWhenNoHayCoincidencias() {
-        Pagina<SearchResult> resultados = busqueda.buscar("palabraquenoexiste", 0);
+        Pagina<SearchResult> resultados = busqueda.buscar("palabraquenoexiste", 0, IP);
 
         assertThat(resultados.totalElementos()).isZero();
         assertThat(resultados.contenido()).isEmpty();
@@ -73,14 +75,14 @@ class BusquedaIntegrationTest extends IntegrationTest {
 
     @Test
     void shouldEncontrarElArticuloWhenLaConsultaNoLlevaTildes() {
-        Pagina<SearchResult> resultados = busqueda.buscar("liquidacion", 0);
+        Pagina<SearchResult> resultados = busqueda.buscar("liquidacion", 0, IP);
 
         assertThat(resultados.contenido()).extracting(SearchResult::slug).contains(SLUG_AAVE);
     }
 
     @Test
     void shouldEncontrarElArticuloWhenLaConsultaLlevaTildes() {
-        Pagina<SearchResult> resultados = busqueda.buscar("liquidación", 0);
+        Pagina<SearchResult> resultados = busqueda.buscar("liquidación", 0, IP);
 
         assertThat(resultados.contenido()).extracting(SearchResult::slug).contains(SLUG_AAVE);
     }
@@ -115,5 +117,23 @@ class BusquedaIntegrationTest extends IntegrationTest {
         Article articulo = new Article(titulo, slug, resumen, cuerpo, AHORA);
         articulo.publicar(AHORA);
         repository.saveAndFlush(articulo);
+    }
+
+    @Test
+    void shouldDevolver429WhenLaIpSuperaElLimiteDeBusquedas() throws Exception {
+        for (int busqueda = 0; busqueda < SearchService.MAX_BUSQUEDAS_POR_IP; busqueda++) {
+            mockMvc.perform(get("/buscar").param("q", "liquidacion").with(desde("203.0.113.31")))
+                .andExpect(status().isOk());
+        }
+
+        mockMvc.perform(get("/buscar").param("q", "liquidacion").with(desde("203.0.113.31")))
+            .andExpect(status().isTooManyRequests());
+    }
+
+    private static RequestPostProcessor desde(String ip) {
+        return peticion -> {
+            peticion.setRemoteAddr(ip);
+            return peticion;
+        };
     }
 }

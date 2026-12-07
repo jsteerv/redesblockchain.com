@@ -44,7 +44,8 @@ public class AdminInicial implements ApplicationRunner {
             return;
         }
         usuarios.crear(email, "Administrador", password, Set.of(Role.ADMIN), null);
-        LOG.info("Administrador inicial creado: {}", email);
+        // Sin el correo en el log: los logs no llevan datos personales.
+        LOG.info("Administrador inicial creado");
         if (password.length() < PoliticaDeAcceso.LONGITUD_MINIMA_PASSWORD) {
             LOG.warn("La contrasena del administrador inicial es mas corta de lo recomendado "
                     + "({} caracteres). Cambiala desde la API.", PoliticaDeAcceso.LONGITUD_MINIMA_PASSWORD);

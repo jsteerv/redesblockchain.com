@@ -17,11 +17,18 @@ import java.util.concurrent.ConcurrentLinkedDeque;
  * al tope, se vacia: es un limite de seguridad, no de exactitud.
  */
 public class LimitadorDeVentana {
+    /** Tope de claves recordadas por defecto. Si se supera, se vacia la memoria. */
+    public static final int MAXIMO_CLAVES_POR_DEFECTO = 10_000;
+
     private final int maximo;
     private final Duration ventana;
     private final int maximoClaves;
     private final Clock clock;
     private final Map<String, Deque<Instant>> eventosPorClave = new ConcurrentHashMap<>();
+
+    public LimitadorDeVentana(int maximo, Duration ventana, Clock clock) {
+        this(maximo, ventana, MAXIMO_CLAVES_POR_DEFECTO, clock);
+    }
 
     public LimitadorDeVentana(int maximo, Duration ventana, int maximoClaves, Clock clock) {
         this.maximo = maximo;
