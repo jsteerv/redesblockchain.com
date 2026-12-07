@@ -214,6 +214,13 @@ class SitioPublicoTest extends IntegrationTest {
     }
 
     @Test
+    void shouldEnlazarAlPanelWhenSePideUnaPaginaPublica() throws Exception {
+        mockMvc.perform(get("/"))
+            .andExpect(status().isOk())
+            .andExpect(content().string(containsString("href=\"/admin\">Administración</a>")));
+    }
+
+    @Test
     void shouldMostrarLosFormulariosWhenSePideContacto() throws Exception {
         mockMvc.perform(get("/contacto"))
             .andExpect(status().isOk())
