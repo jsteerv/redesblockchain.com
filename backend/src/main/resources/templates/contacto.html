@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina(${titulo}, ${descripcion}, ${canonical}, ${tipoOg}, ~{::main})}">
+<body>
+<main class="contenedor">
+    <div class="pagina contacto">
+        <h1>Contacto</h1>
+        <p>Escríbeme desde aquí. El mensaje se guarda en la base de datos del sitio y lo leo en el panel de
+            administración.</p>
+
+        <section aria-labelledby="titulo-mensaje">
+            <h2 id="titulo-mensaje">Escribir un mensaje</h2>
+            <p class="aviso" role="status" th:if="${enviado}">Tu mensaje se ha guardado. Gracias por escribir.</p>
+            <p class="error" role="alert" th:if="${errorContacto}" th:text="${errorContacto}"></p>
+            <form th:action="@{/contacto}" th:object="${contacto}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <div class="campo">
+                    <label for="nombre">Nombre</label>
+                    <input id="nombre" type="text" th:field="*{nombre}" autocomplete="name" maxlength="160" required
+                           aria-describedby="error-nombre" th:attr="aria-invalid=${#fields.hasErrors('nombre')}">
+                    <p class="campo__error" id="error-nombre" th:errors="*{nombre}"></p>
+                </div>
+                <div class="campo">
+                    <label for="correo">Correo electrónico</label>
+                    <input id="correo" type="email" th:field="*{correo}" autocomplete="email" maxlength="200" required
+                           aria-describedby="error-correo" th:attr="aria-invalid=${#fields.hasErrors('correo')}">
+                    <p class="campo__error" id="error-correo" th:errors="*{correo}"></p>
+                </div>
+                <div class="campo">
+                    <label for="asunto">Asunto <span class="opcional">(opcional)</span></label>
+                    <input id="asunto" type="text" th:field="*{asunto}" maxlength="200"
+                           aria-describedby="error-asunto" th:attr="aria-invalid=${#fields.hasErrors('asunto')}">
+                    <p class="campo__error" id="error-asunto" th:errors="*{asunto}"></p>
+                </div>
+                <div class="campo">
+                    <label for="cuerpo">Mensaje</label>
+                    <textarea id="cuerpo" th:field="*{cuerpo}" rows="8" maxlength="4000" required
+                              aria-describedby="error-cuerpo" th:attr="aria-invalid=${#fields.hasErrors('cuerpo')}"></textarea>
+                    <p class="campo__error" id="error-cuerpo" th:errors="*{cuerpo}"></p>
+                </div>
+                <!-- Campo trampa: no se ve ni se puede alcanzar con el teclado; lo rellenan los robots. -->
+                <div class="trampa" aria-hidden="true">
+                    <label for="trampa-contacto">No rellenes este campo</label>
+                    <input id="trampa-contacto" type="text" th:field="*{sitioWeb}" tabindex="-1" autocomplete="off">
+                </div>
+                <button type="submit">Enviar mensaje</button>
+            </form>
+        </section>
+
+        <section aria-labelledby="titulo-newsletter">
+            <h2 id="titulo-newsletter">Newsletter</h2>
+            <p>Deja tu correo si quieres recibir el boletín del sitio cuando esté disponible. El alta se guarda en
+                la base de datos; por ahora el sitio no envía correos.</p>
+            <p class="aviso" role="status" th:if="${suscrito}">Tu correo se ha guardado en la lista.</p>
+            <p class="error" role="alert" th:if="${errorNewsletter}" th:text="${errorNewsletter}"></p>
+            <form th:action="@{/newsletter}" th:object="${newsletter}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <div class="campo">
+                    <label for="correo-newsletter">Correo electrónico</label>
+                    <input id="correo-newsletter" type="email" th:field="*{correo}" autocomplete="email" maxlength="200"
+                           required aria-describedby="error-correo-newsletter"
+                           th:attr="aria-invalid=${#fields.hasErrors('correo')}">
+                    <p class="campo__error" id="error-correo-newsletter" th:errors="*{correo}"></p>
+                </div>
+                <div class="trampa" aria-hidden="true">
+                    <label for="trampa-newsletter">No rellenes este campo</label>
+                    <input id="trampa-newsletter" type="text" th:field="*{sitioWeb}" tabindex="-1" autocomplete="off">
+                </div>
+                <button type="submit">Suscribirme</button>
+            </form>
+        </section>
+    </div>
+</main>
+</body>
+</html>

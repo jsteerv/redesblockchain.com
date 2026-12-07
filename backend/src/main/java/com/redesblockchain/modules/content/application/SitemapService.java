@@ -52,6 +52,7 @@ public class SitemapService {
         urls.add(new SitemapUrl(baseUrl + "/articulos", null));
         urls.add(new SitemapUrl(baseUrl + "/glosario", null));
         urls.add(new SitemapUrl(baseUrl + "/devlog", null));
+        urls.add(new SitemapUrl(baseUrl + "/contacto", null));
 
         for (Article articulo : articulos.findByStatus(ArticleStatus.PUBLICADO,
                 PageRequest.of(0, MAXIMO_ARTICULOS, Sort.by(Sort.Direction.DESC, "publishedAt"))).getContent()) {

@@ -274,7 +274,7 @@ public class ArticleService {
         List<TaxonomiaView> etiquetas = article.getTags().stream()
                 .map(ArticleService::vista)
                 .toList();
-        return new ArticleDetail(article.getTitle(), article.getSlug(), article.getSummary(),
+        return new ArticleDetail(article.getId(), article.getTitle(), article.getSlug(), article.getSummary(),
                 markdown.aHtml(article.getContentMd()), Fechas.enEspanol(article.getPublishedAt()),
                 categoria == null ? null : categoria.getName(),
                 categoria == null ? null : categoria.getSlug(), etiquetas);

@@ -33,7 +33,10 @@ class PanelApiTest extends ApiTest {
             .andExpect(jsonPath("$.outbox.fallidos").value(0))
             .andExpect(jsonPath("$.ultimosPublicados.length()").value(4))
             .andExpect(jsonPath("$.ultimosPublicados[0].slug").isNotEmpty())
-            .andExpect(jsonPath("$.ultimosPublicados[0].fecha").isNotEmpty());
+            .andExpect(jsonPath("$.ultimosPublicados[0].fecha").isNotEmpty())
+            .andExpect(jsonPath("$.visitas30dias").value(0))
+            .andExpect(jsonPath("$.suscriptores").value(0))
+            .andExpect(jsonPath("$.mensajesSinLeer").value(0));
     }
 
     @Test

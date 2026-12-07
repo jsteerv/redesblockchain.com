@@ -169,6 +169,13 @@ class SitioPublicoTest extends IntegrationTest {
     }
 
     @Test
+    void shouldMostrarLosFormulariosWhenSePideContacto() throws Exception {
+        mockMvc.perform(get("/contacto"))
+            .andExpect(status().isOk())
+            .andExpect(content().string(containsString("<h1>Contacto</h1>")))
+            .andExpect(content().string(containsString("action=\"/newsletter\"")));
+    }
+    @Test
     void shouldIncluirLosArticulosPublicadosWhenSePideElSitemap() throws Exception {
         mockMvc.perform(get("/sitemap.xml"))
             .andExpect(status().isOk())
@@ -176,6 +183,7 @@ class SitioPublicoTest extends IntegrationTest {
             .andExpect(content().string(containsString("<loc>" + BASE + "/</loc>")))
             .andExpect(content().string(containsString("<loc>" + BASE + "/articulos/" + SLUG_AAVE + "</loc>")))
             .andExpect(content().string(containsString("<loc>" + BASE + "/acerca-de</loc>")))
+            .andExpect(content().string(containsString("<loc>" + BASE + "/contacto</loc>")))
             .andExpect(content().string(containsString("<lastmod>2026-11-27</lastmod>")));
     }
 
