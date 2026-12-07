@@ -2,17 +2,31 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{fragments/layout :: pagina(${titulo}, ${descripcion}, ${canonical}, 'website', ~{::main})}">
 <body>
-<main class="contenedor">
-    <section class="portada">
-        <h1>Redes Blockchain</h1>
-        <p>Artículos sobre protocolos, infraestructura, seguridad y regulación en blockchain.</p>
+<main id="contenido">
+    <section class="hero">
+        <div class="hero__cielo" aria-hidden="true"></div>
+        <div class="hero__suelo" aria-hidden="true"></div>
+        <div class="hero__horizonte" aria-hidden="true"></div>
+        <div class="hero__contenido">
+            <p class="hud">Redes Blockchain</p>
+            <h1>La red, explicada <b>nodo a nodo</b></h1>
+            <p class="hero__entrada">Artículos sobre protocolos, infraestructura, seguridad y regulación de las redes
+                blockchain.</p>
+            <div class="hero__acciones">
+                <a class="boton" th:href="@{/articulos}">Explorar artículos</a>
+                <a class="boton boton--fantasma" th:href="@{/glosario}">Glosario</a>
+            </div>
+        </div>
     </section>
-    <section aria-labelledby="ultimos-articulos">
-        <h2 id="ultimos-articulos">Últimos artículos</h2>
-        <p class="vacio" th:if="${articulos.isEmpty()}">Todavía no hay artículos publicados.</p>
-        <div th:replace="~{fragments/tarjeta :: rejilla(${articulos})}"></div>
-        <p><a class="boton" th:href="@{/articulos}">Ver todos los artículos</a></p>
-    </section>
+    <div class="contenedor portada">
+        <section aria-labelledby="ultimos-articulos">
+            <h2 class="seccion__titulo" id="ultimos-articulos">Últimos artículos</h2>
+            <p class="vacio" th:if="${articulos.isEmpty()}">Todavía no hay artículos publicados.</p>
+            <div th:replace="~{fragments/tarjeta :: rejilla(${articulos})}"></div>
+            <p class="portada__pie"><a class="boton boton--fantasma" th:href="@{/articulos}">Ver todos los artículos</a>
+            </p>
+        </section>
+    </div>
 </main>
 </body>
 </html>

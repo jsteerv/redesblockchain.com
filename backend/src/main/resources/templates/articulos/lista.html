@@ -2,8 +2,11 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{fragments/layout :: pagina(${titulo}, ${descripcion}, ${canonical}, 'website', ~{::main})}">
 <body>
-<main class="contenedor">
-    <h1 th:text="${encabezado}">Artículos</h1>
+<main id="contenido" class="contenedor">
+    <header class="cabecera-pagina">
+        <p class="hud" th:text="${eyebrow}">Archivo</p>
+        <h1 th:text="${encabezado}">Artículos</h1>
+    </header>
     <p class="vacio" th:if="${pagina.contenido.isEmpty()}">No hay artículos publicados en esta sección.</p>
     <div th:replace="~{fragments/tarjeta :: rejilla(${pagina.contenido})}"></div>
     <nav th:replace="~{fragments/paginacion :: paginacion(${pagina})}"></nav>

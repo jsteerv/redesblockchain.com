@@ -34,3 +34,7 @@ docs/*.local.md
 
 # Override temporal que genera tools/rollback.sh
 .rollback.yml
+
+# Override de la instancia de desarrollo (puerto 8091, base propia)
+docker-compose.dev.yml
+/backend/src/main/resources/static/admin/

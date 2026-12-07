@@ -13,13 +13,28 @@
     <meta property="og:description" th:content="${descripcion}">
     <meta property="og:url" th:if="${!#strings.isEmpty(canonical)}" th:content="${canonical}">
     <meta name="twitter:card" content="summary">
+    <meta name="theme-color" content="#05070d">
     <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <!-- La fuente del texto se precarga: es la primera que se pinta y la que evita el salto de línea. -->
+    <link rel="preload" as="font" type="font/woff2" crossorigin
+          th:href="@{/fonts/exo-2-latin-400-normal.woff2}">
     <link rel="stylesheet" th:href="@{/css/site.css}">
 </head>
 <body>
+<a class="saltar" th:href="@{#contenido}">Saltar al contenido</a>
 <header class="cabecera">
     <div class="contenedor cabecera__interior">
-        <a class="marca" th:href="@{/}">Redes Blockchain</a>
+        <a class="marca" th:href="@{/}">
+            <!-- Cubo con núcleo ámbar: un bloque dentro de la red. El texto del enlace ya da el nombre. -->
+            <svg class="marca__glifo" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+                <path d="M16 2.5 28 9.25v13.5L16 29.5 4 22.75V9.25z" fill="#00e5ff" fill-opacity=".1"
+                      stroke="#00e5ff" stroke-width="1.5" stroke-linejoin="round"/>
+                <path d="M4 9.25 16 16l12-6.75M16 16v13.5" fill="none" stroke="#00e5ff" stroke-width="1.2"
+                      stroke-linejoin="round" opacity=".55"/>
+                <circle cx="16" cy="16" r="2.4" fill="#ffb000"/>
+            </svg>
+            <span class="marca__nombre">Redes <b>Blockchain</b></span>
+        </a>
         <nav class="menu" aria-label="Principal">
             <a th:href="@{/articulos}" th:classappend="${menuActivo == 'articulos'} ? ' activo'">Artículos</a>
             <a th:href="@{/glosario}" th:classappend="${menuActivo == 'glosario'} ? ' activo'">Glosario</a>
@@ -28,12 +43,24 @@
         </nav>
     </div>
 </header>
-<main class="contenedor" th:replace="${contenido}">
+<main id="contenido" th:replace="${contenido}">
     <p>Contenido</p>
 </main>
 <footer class="pie">
-    <div class="contenedor">
-        <p>Redes Blockchain · Contenidos sobre blockchain, protocolos y finanzas descentralizadas. <a th:href="@{/contacto}">Contacto</a></p>
+    <div class="contenedor pie__interior">
+        <div>
+            <p class="pie__marca">Redes Blockchain</p>
+            <p class="pie__eslogan">La red, explicada nodo a nodo.</p>
+        </div>
+        <ul class="pie__enlaces">
+            <li><a th:href="@{/articulos}">Artículos</a></li>
+            <li><a th:href="@{/glosario}">Glosario</a></li>
+            <li><a th:href="@{/devlog}">DevLog</a></li>
+            <li><a th:href="@{/acerca-de}">Acerca de</a></li>
+            <li><a th:href="@{/contacto}">Contacto</a></li>
+        </ul>
+        <p class="pie__legal">Artículos sobre protocolos, infraestructura, seguridad y regulación de las redes
+            blockchain. <a href="https://github.com/jsteerv/redesblockchain.com">El código del sitio es abierto</a>.</p>
     </div>
 </footer>
 </body>

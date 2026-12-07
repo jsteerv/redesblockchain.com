@@ -2,9 +2,12 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{fragments/layout :: pagina(${titulo}, ${descripcion}, ${canonical}, 'website', ~{::main})}">
 <body>
-<main class="contenedor">
+<main id="contenido" class="contenedor">
     <div class="buscador">
-        <h1>Buscar</h1>
+        <header class="cabecera-pagina">
+            <p class="hud">Búsqueda</p>
+            <h1>Buscar</h1>
+        </header>
         <form th:action="@{/buscar}" method="get" role="search">
             <label for="q">Buscar en los artículos</label>
             <input type="search" id="q" name="q" th:value="${consulta}" maxlength="200"
