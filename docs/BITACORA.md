@@ -397,3 +397,29 @@
 - Una identidad visual se decide por contraste y por foco, no solo por color: el foco ámbar se distingue del cian de los enlaces, y los botones recortados lo dibujan por dentro porque el recorte se come el contorno.
 - El contenido de ejemplo y los tests se acoplan: al sustituir los seeds hubo que actualizar tres clases de test. Conviene que los tests de contenido apunten a algo que se pueda cambiar sin romperlos.
 - Un panel que navega sin recargar esconde rutas que el servidor no conoce: la lista de rutas de la SPA y la del controlador tienen que ir a la par.
+
+---
+
+## 2026-12-07 · Cierre del desarrollo (tras S6)
+
+**Qué se hizo**
+
+- PR #40: marcadas en `docs/SESIONES.md` las casillas de criterio de salida de S0, S1, S4, S5 y S6, que seguían sin marcar.
+- PR #41: enlace «Administración» en el pie de todas las páginas públicas, que lleva a `/admin`. Va en el pie y no en el menú para no mezclar la navegación pública con la de administración. 570 tests de backend en verde.
+- Desplegado el 2026-12-07 con el enlace al panel: copia de seguridad previa (`rbc-redesblockchain-20261207-1448.dump`) y revisión visual en producción (diez páginas, móvil, formulario de búsqueda y enlace del pie), sin errores de consola ni infracciones de accesibilidad.
+- Limpieza de ramas: borradas las 36 ramas remotas y las 36 locales de los PR fusionados. No quedan PR ni issues abiertos.
+- `tools/verificar_restauracion.sh`: el borrado final de los contenedores de prueba no detenía el que seguía en marcha, así que `rbc-restore-db` llevaba trece horas encendido. Se añade `-s` al borrado.
+
+**Decisiones**
+
+- El enlace al panel se muestra a todo el mundo: el login ya tiene límite de tasa por IP y bloqueo temporal de la cuenta, y `/admin` sigue con `Disallow` en `robots.txt` y `X-Robots-Tag: noindex`.
+
+**Incidencias**
+
+- El guardián de comandos del servidor bloqueó la limpieza de contenedores y volúmenes de desarrollo (`rbc-restore-db`, `rbc-test`, `rbc-dev_db_data` y `rbc-dev_media`). No se buscó otra forma de hacerlo: queda anotado en `docs/ESTADO.md` para que la ejecute el propietario.
+- El arreglo del script de restauración no se ha ejecutado: probarlo implica borrar los contenedores que el guardián bloquea.
+
+**Aprendizaje**
+
+- `docker compose rm` solo borra contenedores parados: en un perfil efímero hay que añadir `-s` o el contenedor se queda encendido.
+- Sin «borrar la rama al fusionar», cada PR deja una rama para siempre: al cerrar conviene revisar las ramas además de los PR.

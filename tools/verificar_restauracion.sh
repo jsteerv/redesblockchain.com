@@ -40,7 +40,8 @@ export RBC_UID="$(id -u)"
 export RBC_GID="$(id -g)"
 estado=0
 "${COMPOSE[@]}" --profile restore up restore --abort-on-container-exit --exit-code-from restore || estado=$?
-"${COMPOSE[@]}" --profile restore rm -f restore restore-db > /dev/null
+# -s detiene el que siga en marcha: sin él, el PostgreSQL efímero se quedaba encendido.
+"${COMPOSE[@]}" --profile restore rm -f -s restore restore-db > /dev/null
 
 # Medios: la copia es un tar con el contenido del volumen.
 if [ -n "$MEDIOS" ] && [ -f "$MEDIOS" ]; then

@@ -111,7 +111,7 @@ cd frontend && pnpm install && pnpm test && pnpm run build
 python3 tools/health_check.py --url http://localhost:8090/actuator/health
 ```
 
-569 tests de backend (unitarios, de integración sobre PostgreSQL real con
+570 tests de backend (unitarios, de integración sobre PostgreSQL real con
 Testcontainers y reglas de ArchUnit) y 27 de Vitest para el panel.
 
 ## Estructura del repositorio
