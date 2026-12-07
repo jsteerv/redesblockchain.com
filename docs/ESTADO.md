@@ -70,7 +70,7 @@
   - Módulo `engagement`: visitas por artículo y día (`INSERT ... ON CONFLICT`, sin IP ni cookies), contacto y newsletter guardados en la base de datos, página «Comunidad» del panel y dashboard con visitas, suscriptores y mensajes sin leer. `V13__engagement_moderacion.sql`, solo aditiva. ADR 0011.
   - Hardening: CSP sin `unsafe-inline`, `Permissions-Policy`, límites de tasa por IP (login, contacto, newsletter, visitas y búsqueda) y Actuator reducido a `health`. ADR 0012.
   - Operación: `tools/backup.sh` (base de datos y volumen de medios en `~/rbc-backups`, retención de 14 copias, cron a las 03:00), `tools/verificar_restauracion.sh` (restauración probada en un PostgreSQL 18 efímero), `tools/rollback.sh` y `docs/OPERACION.md`. ADR 0013.
-  - Publicación: bloque del sitio añadido al Caddy del host; `https://www.redesblockchain.com` la sirve la aplicación detrás de Cloudflare. ADR 0014.
+  - Publicación: bloque del sitio añadido al Caddy del host; `https://www.redesblockchain.com` la sirve la aplicación detrás de Cloudflare, y la raíz `https://redesblockchain.com` redirige a `www`. ADR 0014.
   - 563 tests de backend en verde (189 unitarios, 367 de integración y 7 reglas de ArchUnit); 26 tests de Vitest en el CI.
   - PR #28 a #32 integrados. Desplegado el 2026-12-07: copias de seguridad previas, V13 aplicada, rollback probado (imagen de S4 y vuelta a la nueva) y revisión visual en `127.0.0.1:8090` y en `www`, sin hallazgos abiertos.
 
@@ -83,7 +83,6 @@
 - [ ] **S6 (opcional):** pulido. Estética definitiva del sitio y del panel, eslogan y textos de marca, contenido propio en lugar de seeds, glosario ampliado y README final. Nada de S5 depende de esta sesión.
 - [ ] **Mensaje de prueba en la bandeja de contacto** («Prueba S5», de la verificación visual): se archiva desde el panel.
 - [ ] **Copias de seguridad fuera del servidor:** las copias viven en el disco del VPS. Si el sitio crece, hay que sacarlas a otro destino.
-- [ ] **Raíz del dominio:** `https://redesblockchain.com` no tiene bloque en el Caddy del host. El fragmento incluye uno, comentado, que redirige a `www`; se activa si el propietario lo quiere.
 - [ ] **`.rollback.yml`** en la carpeta del proyecto (ignorado por git): lo generó la prueba de rollback y se puede borrar.
 - [ ] Contraseña del ADMIN: el propietario la considera pública para probar la aplicación. **Decisión del 2026-12-07: el panel se publica en `www` con la contraseña actual**; el propietario la cambiará cuando quiera desde el panel. Riesgo asumido: quien la conozca puede entrar como ADMIN hasta que se cambie.
 - [ ] **Fotografía de «Acerca de»:** el marcador de posición se sustituye por la foto del propietario cuando la envíe (subida por el panel y edición de la página).
@@ -114,7 +113,7 @@
 - **S3 (2026-12-06):** el login fallido responde 401 o 423 a la SPA; `ManejadorCsrfSpa` acepta el token real de la cookie en la cabecera.
 - **S3 (2026-12-06):** pnpm como gestor de paquetes del frontend; los tests del frontend solo se ejecutan en el CI.
 - **S4 (2026-12-06):** la foto de «Acerca de» es un marcador de posición hasta que el propietario envíe la suya; no se usa la foto de otra persona. El texto de la página no menciona la empresa ni la vacante.
-- **S5 (2026-12-07):** las métricas son propias y no guardan IP ni cookies; contacto y newsletter se guardan en la base de datos y no se envía correo; los mensajes y los suscriptores son solo del ADMIN; los límites de tasa son en memoria y por IP; las copias se hacen con `pg_dump` por el socket local y se programan con cron en el host; el rollback es por imagen, con un override temporal; el panel se publica en `www` con la contraseña actual del ADMIN (decisión del propietario); la raíz del dominio no redirige a `www`.
+- **S5 (2026-12-07):** las métricas son propias y no guardan IP ni cookies; contacto y newsletter se guardan en la base de datos y no se envía correo; los mensajes y los suscriptores son solo del ADMIN; los límites de tasa son en memoria y por IP; las copias se hacen con `pg_dump` por el socket local y se programan con cron en el host; el rollback es por imagen, con un override temporal; el panel se publica en `www` con la contraseña actual del ADMIN (decisión del propietario); la raíz del dominio redirige a `www`; los demás subdominios no se sirven.
 
 ## Primera acción de la próxima sesión
 
@@ -134,6 +133,6 @@ Arrancar **S6** (opcional): pegar el prompt de S6 de `docs/PROMPTS_SESIONES.md`.
 | Puerto de la app | `127.0.0.1:8090` (el 8080 del host está ocupado por otro servicio) |
 | Tests en el VPS | Backend: `docker compose --profile test up test --abort-on-container-exit --exit-code-from test`. El host no tiene Maven; el nombre del servicio es obligatorio. Frontend: `pnpm install && pnpm test && pnpm run build`; el host tiene pnpm, no npm, y en el VPS solo se compila dentro de la imagen |
 | Copia de seguridad | `tools/backup.sh` (base de datos y volumen de medios) en `~/rbc-backups`, permisos 700, retención de 14 copias. Programada en cron a las 03:00. Primera copia: `rbc-redesblockchain-20261207-0123.dump`; restauración probada el 2026-12-07 con `tools/verificar_restauracion.sh` |
-| Dominio | `www.redesblockchain.com` — DNS en Cloudflare con el proxy activo y modo SSL/TLS Full (strict). Publicado el 2026-12-07. El resolver del VPS devuelve datos antiguos (caché): para probar desde el VPS se usa `curl --resolve www.redesblockchain.com:443:<IP de Cloudflare>` |
+| Dominio | `www.redesblockchain.com` — DNS en Cloudflare con el proxy activo y modo SSL/TLS Full (strict). Publicado el 2026-12-07; la raíz redirige a `www`. El registro comodín `*.redesblockchain.com` también apunta al servidor: un subdominio que no sea `www` no tiene certificado y Cloudflare devuelve un 525. El resolver del VPS devuelve datos antiguos (caché): para probar desde el VPS se usa `curl --resolve www.redesblockchain.com:443:<IP de Cloudflare>` |
 | GitHub | Remoto por SSH (`github-jsteerv`). `gh` tiene guardada la cuenta `jsteerv`: se usa con `env -u GITHUB_TOKEN gh …`, porque la variable `GITHUB_TOKEN` es de otra cuenta |
 | Archivo local | `docs/PREFLIGHT.local.md` (ignorado por git): versión detallada del preflight. **No se sube** |

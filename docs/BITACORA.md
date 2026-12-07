@@ -329,6 +329,7 @@
 - Desplegado en el VPS el 2026-12-07: copia previa, V13 aplicada y revisión visual en `127.0.0.1:8090` (diez páginas, móvil y modo oscuro; sin errores de consola ni infracciones de accesibilidad). Dos hallazgos corregidos en el PR #31: los botones del formulario sin la clase `boton` y el campo del boletín con el mismo nombre que el del mensaje.
 - Rollback probado: la imagen de S4 arrancó sana con el esquema ya migrado y se volvió a la imagen nueva.
 - Publicación en `www`: el propietario añadió el bloque al Caddyfile del host (copia previa, `caddy validate` y recarga). Comprobado desde fuera: cabeceras, `/actuator` 404, `X-Robots-Tag` en `/admin`, límites de tasa con `X-Forwarded-For` falseada y revisión visual en `https://www.redesblockchain.com`.
+- La raíz del dominio devolvía un 525 de Cloudflare (el Caddy del host no tenía certificado para ella). Se añadió al fragmento un bloque que redirige la raíz a `www` y se reaplicó.
 - Tests: 563 de backend en verde en el contenedor de tests (189 unitarios, 367 de integración y 7 reglas de ArchUnit); 26 de Vitest en el CI.
 
 **Decisiones**
@@ -338,7 +339,7 @@
 - Copias con `pg_dump` por el socket local (sin contraseña) y cron en el host; restauración de prueba en un PostgreSQL 18 efímero.
 - Rollback por imagen con un override temporal y `SPRING_FLYWAY_IGNORE_MISSING_MIGRATIONS`.
 - El panel se publica en `www` con la contraseña actual del ADMIN (decisión del propietario, anotada como pendiente).
-- La raíz del dominio no redirige a `www`: el bloque está comentado en el fragmento.
+- La raíz del dominio redirige a `www`. El registro comodín `*.redesblockchain.com` sigue apuntando al servidor: los demás subdominios no tienen certificado y devuelven un 525; no se sirven.
 
 **Incidencias**
 
