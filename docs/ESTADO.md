@@ -4,10 +4,10 @@
 > Si algo no está aquí, la sesión siguiente no lo sabe.
 
 - **Última actualización:** 2026-12-06
-- **Sesión actual:** S4 cerrada; queda integrar y desplegar el PR de cierre (V12)
+- **Sesión actual:** S4 cerrada y desplegada
 - **Hito:** M2.5 cerrado · siguiente: M3 (sesión S5)
 - **Repositorio:** <https://github.com/jsteerv/redesblockchain.com> (público)
-- **Rama:** `main` — S4 integrada (PR #25) y desplegada el 2026-12-06; CI en verde. El PR de cierre de la sesión está abierto
+- **Rama:** `main` — S4 integrada (PR #25 y #26) y desplegada el 2026-12-06; CI en verde
 - **Plan:** siete sesiones, S0–S6 (`docs/SESIONES.md`)
 
 ## Hecho
@@ -65,11 +65,11 @@
   - `V11__acerca_de.sql`: texto definitivo de «Acerca de», con un marcador de posición para la fotografía. La primera imagen de una página fija se muestra como retrato circular.
   - Revisión del DevLog acumulado (S0–S2): entradas legibles, dentro del límite de longitud y con las métricas comprobadas.
   - 442 tests de backend en verde.
-  - PR #25 integrado. Desplegado el 2026-12-06: copia de seguridad previa, V10 y V11 aplicadas. Revisión visual sin hallazgos, salvo el nivel de los encabezados de «Acerca de», corregido en V12.
+  - PR #25 integrado. Desplegado el 2026-12-06: copia de seguridad previa, V10 y V11 aplicadas. Revisión visual sin hallazgos, salvo el nivel de los encabezados de «Acerca de», corregido en V12. PR #26 integrado y desplegado: V12 aplicada y auditoría de accesibilidad sin infracciones en «Acerca de» y en el DevLog.
 
 ## En curso
 
-- **Cierre de S4:** el PR de cierre está abierto. Lleva `V12__devlog_s4.sql` (entrada del DevLog de S4 y ajuste de los encabezados de «Acerca de») y la documentación de la sesión. Falta integrarlo y desplegarlo con copia de seguridad previa.
+- Nada a medias: S4 está cerrada y desplegada. La fotografía real de «Acerca de» es un pendiente abierto, no un bloqueo.
 
 ## Pendiente
 
@@ -81,7 +81,6 @@
 ## Bloqueos pendientes de decisión del propietario
 
 - **Ninguno para S5.**
-- **Cierre de S4:** aprobación del texto de la entrada del DevLog de S4 (se muestra al propietario al cerrar la sesión).
 - **S5 (no bloquea S4):** el DNS ya está en Cloudflare con el proxy activo (comprobado el 2026-12-06) y el propietario puso el modo SSL/TLS Full (strict). Queda el bloque de Caddy del host.
 
 ## Decisiones ya tomadas que no se re-litigan
@@ -117,13 +116,13 @@ Arrancar **S5**: pegar el prompt de S5 de `docs/PROMPTS_SESIONES.md`. La aplicac
 | VPS | Host `timberwolf`, usuario `phantom`. Entorno de producción con servicios existentes |
 | Carpeta del proyecto | `~/Webs/redesblockchain.com` |
 | KB | `/home/phantom/Sync/KB` — **solo lectura** |
-| PostgreSQL | 18.3 en el host, puerto 5432. Base `redesblockchain` (propiedad de `rbc_migrator`), migraciones V1–V11 aplicadas; V12 en el PR de cierre. `rbc_app` solo tiene `SELECT` e `INSERT` sobre `audit_log` y `article_revision` |
+| PostgreSQL | 18.3 en el host, puerto 5432. Base `redesblockchain` (propiedad de `rbc_migrator`), migraciones V1–V12 aplicadas. `rbc_app` solo tiene `SELECT` e `INSERT` sobre `audit_log` y `article_revision` |
 | Caddy | 2.11.2 en el host; sirve otros dominios; no hay bloque del proyecto |
 | Docker | 29.4.2 + Compose v5.1.3. Contenedor `rbc-app` con la imagen de GHCR (`latest`) |
 | Redis | 7 en el host (la KB lo llama broker). **No se usa** |
 | Puerto de la app | `127.0.0.1:8090` (el 8080 del host está ocupado por otro servicio) |
 | Tests en el VPS | Backend: `docker compose --profile test up test --abort-on-container-exit --exit-code-from test`. El host no tiene Maven; el nombre del servicio es obligatorio. Frontend: `pnpm install && pnpm test && pnpm run build`; el host tiene pnpm, no npm, y en el VPS solo se compila dentro de la imagen |
-| Copia de seguridad | Las de S1 a S4 están en el home del usuario del VPS, fuera del repositorio; la de S4 es `~/rbc-redesblockchain-20261206-1823.dump`. Las copias automáticas se definen en S5 |
+| Copia de seguridad | Las de S1 a S4 están en el home del usuario del VPS, fuera del repositorio; las de S4 son `~/rbc-redesblockchain-20261206-1823.dump` y `~/rbc-redesblockchain-20261206-1906.dump`. Las copias automáticas se definen en S5 |
 | Dominio | `www.redesblockchain.com` — DNS en Cloudflare con el proxy activo (comprobado el 2026-12-06 con resolvers públicos); el modo SSL/TLS Full (strict) lo puso el propietario. El resolver del VPS devuelve datos antiguos (caché) |
 | GitHub | Remoto por SSH (`github-jsteerv`). `gh` tiene guardada la cuenta `jsteerv`: se usa con `env -u GITHUB_TOKEN gh …`, porque la variable `GITHUB_TOKEN` es de otra cuenta |
 | Archivo local | `docs/PREFLIGHT.local.md` (ignorado por git): versión detallada del preflight. **No se sube** |
