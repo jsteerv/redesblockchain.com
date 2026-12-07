@@ -137,7 +137,7 @@ proxy activo, `CNAME` de la raíz a `www` y modo SSL/TLS Full (strict).
 Comprobaciones después de recargar:
 
 ```bash
-curl -sI https://www.redesblockchain.com/ | grep -i -E "^(strict-transport|x-frame|x-content|content-security|permissions|referrer)"
+curl -sI https://www.redesblockchain.com/ | grep -i -E "^(strict-transport|x-frame|x-content|content-security|permissions|referrer)"   # x-frame-options: DENY
 curl -s -o /dev/null -w "%{http_code}\n" https://www.redesblockchain.com/actuator/health     # 404
 curl -sI https://www.redesblockchain.com/admin | grep -i x-robots-tag                           # noindex
 ```

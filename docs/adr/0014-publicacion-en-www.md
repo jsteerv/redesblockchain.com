@@ -44,9 +44,16 @@ del servidor, y el marcador `{client_ip}` depende de ella.
 
 - Se importa el snippet `(security)` del host (HSTS, `nosniff`, `Referrer-Policy`, sin
   `Server`).
-- El snippet fija `X-Frame-Options: SAMEORIGIN` y pisa el `DENY` de la aplicación. El
-  fragmento lo vuelve a fijar a `DENY` y el proxy quita el de la aplicación, para que la
-  cabecera no llegue duplicada (Caddy añade las cabeceras del upstream a las suyas).
+- El snippet fija `X-Frame-Options: SAMEORIGIN` con una operación diferida, que se
+  aplica al escribir la respuesta y pisa el `DENY` de la aplicación. El fragmento lo
+  vuelve a fijar a `DENY`, antes del `import` y también diferido (el prefijo `>`), para
+  que se aplique el último; el proxy quita el de la aplicación para que la cabecera no
+  llegue duplicada (Caddy añade las cabeceras del upstream a las suyas).
+
+  La primera vez que se aplicó el fragmento, el `DENY` iba después del `import` y sin
+  diferir: la respuesta salió con `SAMEORIGIN`. Se detectó al comprobar las cabeceras
+  con `curl` y se corrigió antes de dar la sesión por cerrada. La protección real no
+  depende de esta cabecera: la aplicación envía `frame-ancestors 'none'` en la CSP.
 - `/admin` y `/api` llevan `X-Robots-Tag: noindex`.
 - `/actuator/*` responde 404 desde fuera.
 
