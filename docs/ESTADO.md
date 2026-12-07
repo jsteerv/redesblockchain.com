@@ -4,10 +4,10 @@
 > Si algo no está aquí, la sesión siguiente no lo sabe.
 
 - **Última actualización:** 2026-12-06
-- **Sesión actual:** S3 cerrada; queda publicar la entrada del DevLog de S3, que espera la aprobación del propietario
-- **Hito:** M2b cerrado · siguiente: M2.5 (sesión S4)
+- **Sesión actual:** S4 cerrada; queda integrar y desplegar el PR de cierre (V12)
+- **Hito:** M2.5 cerrado · siguiente: M3 (sesión S5)
 - **Repositorio:** <https://github.com/jsteerv/redesblockchain.com> (público)
-- **Rama:** `main` — S3 integrada (PR #17–#23) y desplegada el 2026-12-06; CI en verde. El PR de cierre de la sesión está abierto
+- **Rama:** `main` — S4 integrada (PR #25) y desplegada el 2026-12-06; CI en verde. El PR de cierre de la sesión está abierto
 - **Plan:** siete sesiones, S0–S6 (`docs/SESIONES.md`)
 
 ## Hecho
@@ -59,22 +59,29 @@
   - PR #17–#23 integrados. Desplegado el 2026-12-06: copia de seguridad previa, V8 y V9 aplicadas y revisión visual sin hallazgos.
   - **Hito comprobado:** artículo creado en el panel, publicado, visible en el sitio y archivado. El artículo de prueba sigue archivado.
   - Decisiones en `docs/adr/0006` a `0010`.
+- [x] **S4 · Entrevista y página «Acerca de» (M2.5):**
+  - Entrevista por bloques siguiendo `docs/CONTENIDO.md` §2; borrador de 283 palabras revisado con el propietario en dos rondas.
+  - `V10__devlog_s3.sql`: entrada del DevLog de S3, aprobada y publicada.
+  - `V11__acerca_de.sql`: texto definitivo de «Acerca de», con un marcador de posición para la fotografía. La primera imagen de una página fija se muestra como retrato circular.
+  - Revisión del DevLog acumulado (S0–S2): entradas legibles, dentro del límite de longitud y con las métricas comprobadas.
+  - 442 tests de backend en verde.
+  - PR #25 integrado. Desplegado el 2026-12-06: copia de seguridad previa, V10 y V11 aplicadas. Revisión visual sin hallazgos, salvo el nivel de los encabezados de «Acerca de», corregido en V12.
 
 ## En curso
 
-- **Cierre de S3:** el PR de cierre está abierto. **Falta la entrada del DevLog de S3**, que espera la aprobación del propietario; al aprobarla se añade la migración `V10__devlog_s3.sql`, se integra el PR y se despliega con copia de seguridad previa.
+- **Cierre de S4:** el PR de cierre está abierto. Lleva `V12__devlog_s4.sql` (entrada del DevLog de S4 y ajuste de los encabezados de «Acerca de») y la documentación de la sesión. Falta integrarlo y desplegarlo con copia de seguridad previa.
 
 ## Pendiente
 
 - [ ] **S5** — Cloudflare: el DNS está en Cloudflare con el proxy activo (comprobado el 2026-12-06) y el propietario puso el modo SSL/TLS Full (strict). Queda el bloque de Caddy del host, que se prepara en S5.
 - [ ] Contraseña del ADMIN: el propietario la considera pública para probar la aplicación. Si el panel se publica en `www`, conviene cambiarla antes; se hace por la API de usuarios.
-- [ ] **S4** — entrevista para la página «Acerca de» (guía en `docs/CONTENIDO.md` §2). Requiere tiempo del propietario.
+- [ ] **Fotografía de «Acerca de»:** el marcador de posición se sustituye por la foto del propietario cuando la envíe (subida por el panel y edición de la página).
 - [ ] Aviso de Flyway: PostgreSQL 18 es más nuevo que la versión de Flyway que gestiona Spring Boot 3.5.16. Las migraciones se aplican sin error; se vigila.
 
 ## Bloqueos pendientes de decisión del propietario
 
-- **Ninguno para S4.**
-- **Cierre de S3:** aprobación del texto de la entrada del DevLog de S3 (se muestra al propietario al cerrar la sesión).
+- **Ninguno para S5.**
+- **Cierre de S4:** aprobación del texto de la entrada del DevLog de S4 (se muestra al propietario al cerrar la sesión).
 - **S5 (no bloquea S4):** el DNS ya está en Cloudflare con el proxy activo (comprobado el 2026-12-06) y el propietario puso el modo SSL/TLS Full (strict). Queda el bloque de Caddy del host.
 
 ## Decisiones ya tomadas que no se re-litigan
@@ -97,10 +104,11 @@
 - **S3 (2026-12-06):** la vista previa del editor la renderiza el servidor; el dashboard no muestra visitas (`page_view` está vacía); el formato de las imágenes se deduce del contenido.
 - **S3 (2026-12-06):** el login fallido responde 401 o 423 a la SPA; `ManejadorCsrfSpa` acepta el token real de la cookie en la cabecera.
 - **S3 (2026-12-06):** pnpm como gestor de paquetes del frontend; los tests del frontend solo se ejecutan en el CI.
+- **S4 (2026-12-06):** la foto de «Acerca de» es un marcador de posición hasta que el propietario envíe la suya; no se usa la foto de otra persona. El texto de la página no menciona la empresa ni la vacante.
 
 ## Primera acción de la próxima sesión
 
-Arrancar **S4**: pegar el prompt de S4 de `docs/PROMPTS_SESIONES.md`. Antes, si el propietario ya ha aprobado el texto, publicar la entrada del DevLog de S3 (migración `V10`). La aplicación corre en el VPS (`127.0.0.1:8090`) con el sitio público y el panel desplegados, y la base migrada hasta V9.
+Arrancar **S5**: pegar el prompt de S5 de `docs/PROMPTS_SESIONES.md`. La aplicación corre en el VPS (`127.0.0.1:8090`) con el sitio público y el panel desplegados, y la base migrada hasta V12. Queda pendiente la fotografía real de «Acerca de» si el propietario ya la ha enviado.
 
 ## Entorno conocido
 
@@ -109,13 +117,13 @@ Arrancar **S4**: pegar el prompt de S4 de `docs/PROMPTS_SESIONES.md`. Antes, si 
 | VPS | Host `timberwolf`, usuario `phantom`. Entorno de producción con servicios existentes |
 | Carpeta del proyecto | `~/Webs/redesblockchain.com` |
 | KB | `/home/phantom/Sync/KB` — **solo lectura** |
-| PostgreSQL | 18.3 en el host, puerto 5432. Base `redesblockchain` (propiedad de `rbc_migrator`), migraciones V1–V9 aplicadas. `rbc_app` solo tiene `SELECT` e `INSERT` sobre `audit_log` y `article_revision` |
+| PostgreSQL | 18.3 en el host, puerto 5432. Base `redesblockchain` (propiedad de `rbc_migrator`), migraciones V1–V11 aplicadas; V12 en el PR de cierre. `rbc_app` solo tiene `SELECT` e `INSERT` sobre `audit_log` y `article_revision` |
 | Caddy | 2.11.2 en el host; sirve otros dominios; no hay bloque del proyecto |
 | Docker | 29.4.2 + Compose v5.1.3. Contenedor `rbc-app` con la imagen de GHCR (`latest`) |
 | Redis | 7 en el host (la KB lo llama broker). **No se usa** |
 | Puerto de la app | `127.0.0.1:8090` (el 8080 del host está ocupado por otro servicio) |
 | Tests en el VPS | Backend: `docker compose --profile test up test --abort-on-container-exit --exit-code-from test`. El host no tiene Maven; el nombre del servicio es obligatorio. Frontend: `pnpm install && pnpm test && pnpm run build`; el host tiene pnpm, no npm, y en el VPS solo se compila dentro de la imagen |
-| Copia de seguridad | Las de S1, S2 y S3 están en el home del usuario del VPS, fuera del repositorio; la de S3 es `~/rbc-redesblockchain-20261206-1225.dump`. Las copias automáticas se definen en S5 |
+| Copia de seguridad | Las de S1 a S4 están en el home del usuario del VPS, fuera del repositorio; la de S4 es `~/rbc-redesblockchain-20261206-1823.dump`. Las copias automáticas se definen en S5 |
 | Dominio | `www.redesblockchain.com` — DNS en Cloudflare con el proxy activo (comprobado el 2026-12-06 con resolvers públicos); el modo SSL/TLS Full (strict) lo puso el propietario. El resolver del VPS devuelve datos antiguos (caché) |
 | GitHub | Remoto por SSH (`github-jsteerv`). `gh` tiene guardada la cuenta `jsteerv`: se usa con `env -u GITHUB_TOKEN gh …`, porque la variable `GITHUB_TOKEN` es de otra cuenta |
 | Archivo local | `docs/PREFLIGHT.local.md` (ignorado por git): versión detallada del preflight. **No se sube** |
