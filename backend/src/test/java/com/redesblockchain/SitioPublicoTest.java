@@ -169,6 +169,15 @@ class SitioPublicoTest extends IntegrationTest {
     }
 
     @Test
+    void shouldMostrarLaEntradaDeS5WhenSePideElDevLog() throws Exception {
+        mockMvc.perform(get("/devlog"))
+            .andExpect(status().isOk())
+            .andExpect(content().string(containsString(">S5</span>")))
+            .andExpect(content().string(containsString("Publicar el sitio y dejar la operación resuelta")))
+            .andExpect(content().string(containsString("tests 563")));
+    }
+
+    @Test
     void shouldMostrarLosFormulariosWhenSePideContacto() throws Exception {
         mockMvc.perform(get("/contacto"))
             .andExpect(status().isOk())
