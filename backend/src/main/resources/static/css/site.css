@@ -255,17 +255,15 @@ h1 {
 }
 
 /*
- * Retrato de una pagina fija: la foto de presentacion va sola en el primer parrafo.
- * La regla solo afecta a la primera imagen, para que el resto del contenido siga
- * el flujo normal de la prosa.
+ * Imagenes del contenido: centradas y sin pasarse del ancho del texto. La foto de
+ * presentacion de «Acerca de» ocupa el ancho completo del contenido; una imagen mas
+ * pequena que el texto se queda a su tamano, tambien centrada.
  */
-.pagina .prosa > p:first-child img {
+.prosa img {
     display: block;
-    width: 9rem;
-    height: 9rem;
-    margin-bottom: 1.5rem;
-    border-radius: 50%;
-    object-fit: cover;
+    max-width: 100%;
+    height: auto;
+    margin-inline: auto;
 }
 
 .etiquetas {
